@@ -1,0 +1,170 @@
+<!DOCTYPE html><html lang="en" class="dark"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Recognising — Sleeve Price</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'accent': '#EA6B19',
+        'accent-bright': '#FF8D4D',
+        'success': '#30D158',
+        'warning': '#FFD60A',
+        'light-primary': '#C25300',
+        'light-on-primary': '#FFFFFF',
+        'light-primary-container': '#FFDBCB',
+        'light-on-primary-container': '#341100',
+        'light-secondary': '#5E5E66',
+        'light-on-secondary': '#FFFFFF',
+        'light-background': '#F2F2F7',
+        'light-on-background': '#1C1C1E',
+        'light-surface': '#F2F2F7',
+        'light-surface-container-low': '#FFFFFF',
+        'light-surface-container': '#FFFFFF',
+        'light-surface-container-high': '#E5E5EA',
+        'light-surface-container-highest': '#D1D1D6',
+        'light-on-surface': '#1C1C1E',
+        'light-on-surface-variant': '#636366',
+        'light-outline': '#8E8E93',
+        'light-outline-variant': '#D1D1D6',
+        'light-error': '#D70015',
+        'light-on-error': '#FFFFFF',
+        'dark-primary': '#EA6B19',
+        'dark-on-primary': '#2A2A2A',
+        'dark-primary-container': '#552000',
+        'dark-on-primary-container': '#FFDBCB',
+        'dark-secondary': '#98989F',
+        'dark-on-secondary': '#121214',
+        'dark-background': '#121214',
+        'dark-on-background': '#F5F5F7',
+        'dark-surface': '#121214',
+        'dark-surface-container-low': '#1C1C1E',
+        'dark-surface-container': '#242426',
+        'dark-surface-container-high': '#2C2C2E',
+        'dark-surface-container-highest': '#3A3A3C',
+        'dark-on-surface': '#F5F5F7',
+        'dark-on-surface-variant': '#A1A1A6',
+        'dark-outline': '#636366',
+        'dark-outline-variant': '#38383A',
+        'dark-error': '#FF453A',
+        'dark-on-error': '#242424',
+      },
+      borderRadius: {
+        'sm': '8px',
+        'DEFAULT': '12px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '24px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '12px',
+        'gutter-lg': '16px',
+        'gutter-xl': '24px',
+        'section': '32px',
+        'page-margin': '16px',
+      },
+      fontFamily: {
+        'display': ['"Mulish"', 'sans-serif'],
+        'headline': ['"Mulish"', 'sans-serif'],
+        'title': ['"Instrument Sans"', 'sans-serif'],
+        'body': ['"Instrument Sans"', 'sans-serif'],
+        'label': ['"Instrument Sans"', 'sans-serif'],
+        'mono': ['"Spline Sans Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['44px', { lineHeight: '48px', letterSpacing: '-0.5px', fontWeight: '800' }],
+        'display-lg-mobile': ['36px', { lineHeight: '40px', letterSpacing: '-0.5px', fontWeight: '800' }],
+        'headline-lg': ['28px', { lineHeight: '34px', letterSpacing: '-0.3px', fontWeight: '700' }],
+        'headline-lg-mobile': ['24px', { lineHeight: '30px', letterSpacing: '-0.3px', fontWeight: '700' }],
+        'headline-md': ['20px', { lineHeight: '26px', letterSpacing: '-0.2px', fontWeight: '700' }],
+        'title-lg': ['18px', { lineHeight: '24px', fontWeight: '600' }],
+        'title-md': ['16px', { lineHeight: '22px', fontWeight: '600' }],
+        'body-lg': ['16px', { lineHeight: '24px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '20px', fontWeight: '400' }],
+        'label-lg': ['15px', { lineHeight: '20px', fontWeight: '600' }],
+        'label-md': ['13px', { lineHeight: '18px', fontWeight: '500' }],
+        'label-sm': ['12px', { lineHeight: '16px', fontWeight: '500' }],
+        'mono-sm': ['12px', { lineHeight: '16px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '100ms',
+        'surface-enter': '250ms',
+        'surface-exit': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Mulish:wght@700;800&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Spline+Sans+Mono:wght@500&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }
+    [hidden] { display: none !important; }
+    @keyframes scanBeam {
+      0% { transform: translateY(-20%); opacity: 0.2; }
+      50% { transform: translateY(220%); opacity: 0.9; }
+      100% { transform: translateY(-20%); opacity: 0.2; }
+    }
+    .scan-beam {
+      animation: scanBeam 2.2s ease-in-out infinite;
+    }
+  </style>
+</head>
+<body class="bg-dark-surface text-dark-on-surface font-body antialiased">
+  <div class="relative min-h-[884px] w-full overflow-hidden flex flex-col justify-between bg-dark-surface" data-stitch-vh="min-h-[884px]===min-h-screen">
+    <!-- Frozen captured photo, slightly dimmed -->
+    <img src="images/image_1.png" alt="Captured vinyl record cover being scanned" class="absolute inset-0 w-full h-full object-cover">
+    <div class="absolute inset-0 bg-dark-surface/65"></div>
+
+    <!-- Top spacer -->
+    <header class="relative z-10 flex items-center justify-between px-page-margin pt-gutter-xl pb-gutter-md">
+      <div class="flex items-center gap-gutter-sm px-gutter-md py-gutter-xs rounded-full bg-dark-surface/80 border border-dark-outline-variant">
+        <span class="w-2.5 h-2.5 rounded-full bg-accent"></span>
+        <span data-design-text-token="title-md" class="font-title text-title-md text-dark-on-surface tracking-tight">Sleeve Price</span>
+      </div>
+    </header>
+
+    <!-- Scanning frame with subtle shimmer -->
+    <main class="relative z-10 flex-1 flex flex-col items-center justify-center px-gutter-xl gap-gutter-xl">
+      <div class="relative w-full max-w-[300px] aspect-square rounded-xl border-2 border-accent overflow-hidden bg-dark-surface/20 shadow-xl">
+        <!-- Scanning shimmer beam -->
+        <div class="scan-beam absolute inset-x-0 top-0 h-24 bg-gradient-to-b from-transparent via-accent/40 to-transparent border-b-2 border-accent-bright"></div>
+      </div>
+
+      <div class="flex items-center gap-gutter-md px-gutter-xl py-gutter-md rounded-full bg-dark-surface-container/95 border border-dark-outline-variant shadow-lg">
+        <span class="material-symbols-outlined text-[20px] text-accent-bright animate-spin" aria-hidden="true">progress_activity</span>
+        <span data-design-text-token="title-md" class="font-title text-title-md text-dark-on-surface">Reading the cover…</span>
+      </div>
+    </main>
+
+    <!-- Bottom Cancel button -->
+    <footer class="relative z-10 flex items-center justify-center px-gutter-xl pb-section pt-gutter-lg">
+      <!-- COMPONENT: button-secondary -->
+      <button data-component-id="button-secondary" data-component-type="button" data-component-variant="secondary" type="button" class="inline-flex items-center justify-center gap-gutter-sm min-h-[48px] px-gutter-xl py-gutter-md rounded-md bg-dark-surface-container-high border border-dark-outline-variant text-dark-on-surface font-label text-label-lg transition-colors duration-state-change ease-state-change hover:bg-dark-surface-container-highest active:scale-[0.98]">
+        <span data-design-text-token="label-lg">Cancel</span>
+      </button>
+    </footer>
+  </div>
+
+
+</body></html>

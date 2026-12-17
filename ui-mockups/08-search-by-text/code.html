@@ -1,0 +1,304 @@
+<!DOCTYPE html><html lang="en" class="dark"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Search by Text — Sleeve Price</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'accent': '#EA6B19',
+        'accent-bright': '#FF8D4D',
+        'success': '#30D158',
+        'warning': '#FFD60A',
+        'light-primary': '#C25300',
+        'light-on-primary': '#FFFFFF',
+        'light-primary-container': '#FFDBCB',
+        'light-on-primary-container': '#341100',
+        'light-secondary': '#5E5E66',
+        'light-on-secondary': '#FFFFFF',
+        'light-background': '#F2F2F7',
+        'light-on-background': '#1C1C1E',
+        'light-surface': '#F2F2F7',
+        'light-surface-container-low': '#FFFFFF',
+        'light-surface-container': '#FFFFFF',
+        'light-surface-container-high': '#E5E5EA',
+        'light-surface-container-highest': '#D1D1D6',
+        'light-on-surface': '#1C1C1E',
+        'light-on-surface-variant': '#636366',
+        'light-outline': '#8E8E93',
+        'light-outline-variant': '#D1D1D6',
+        'light-error': '#D70015',
+        'light-on-error': '#FFFFFF',
+        'dark-primary': '#EA6B19',
+        'dark-on-primary': '#2A2A2A',
+        'dark-primary-container': '#552000',
+        'dark-on-primary-container': '#FFDBCB',
+        'dark-secondary': '#98989F',
+        'dark-on-secondary': '#121214',
+        'dark-background': '#121214',
+        'dark-on-background': '#F5F5F7',
+        'dark-surface': '#121214',
+        'dark-surface-container-low': '#1C1C1E',
+        'dark-surface-container': '#242426',
+        'dark-surface-container-high': '#2C2C2E',
+        'dark-surface-container-highest': '#3A3A3C',
+        'dark-on-surface': '#F5F5F7',
+        'dark-on-surface-variant': '#A1A1A6',
+        'dark-outline': '#636366',
+        'dark-outline-variant': '#38383A',
+        'dark-error': '#FF453A',
+        'dark-on-error': '#242424',
+      },
+      borderRadius: {
+        'sm': '8px',
+        'DEFAULT': '12px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '24px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '12px',
+        'gutter-lg': '16px',
+        'gutter-xl': '24px',
+        'section': '32px',
+        'page-margin': '16px',
+      },
+      fontFamily: {
+        'display': ['"Mulish"', 'sans-serif'],
+        'headline': ['"Mulish"', 'sans-serif'],
+        'title': ['"Instrument Sans"', 'sans-serif'],
+        'body': ['"Instrument Sans"', 'sans-serif'],
+        'label': ['"Instrument Sans"', 'sans-serif'],
+        'mono': ['"Spline Sans Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['44px', { lineHeight: '48px', letterSpacing: '-0.5px', fontWeight: '800' }],
+        'display-lg-mobile': ['36px', { lineHeight: '40px', letterSpacing: '-0.5px', fontWeight: '800' }],
+        'headline-lg': ['28px', { lineHeight: '34px', letterSpacing: '-0.3px', fontWeight: '700' }],
+        'headline-lg-mobile': ['24px', { lineHeight: '30px', letterSpacing: '-0.3px', fontWeight: '700' }],
+        'headline-md': ['20px', { lineHeight: '26px', letterSpacing: '-0.2px', fontWeight: '700' }],
+        'title-lg': ['18px', { lineHeight: '24px', fontWeight: '600' }],
+        'title-md': ['16px', { lineHeight: '22px', fontWeight: '600' }],
+        'body-lg': ['16px', { lineHeight: '24px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '20px', fontWeight: '400' }],
+        'label-lg': ['15px', { lineHeight: '20px', fontWeight: '600' }],
+        'label-md': ['13px', { lineHeight: '18px', fontWeight: '500' }],
+        'label-sm': ['12px', { lineHeight: '16px', fontWeight: '500' }],
+        'mono-sm': ['12px', { lineHeight: '16px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '100ms',
+        'surface-enter': '250ms',
+        'surface-exit': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Mulish:wght@700;800&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Spline+Sans+Mono:wght@500&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>.material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; } [hidden] { display: none !important; }</style>
+</head>
+<body class="bg-dark-surface text-dark-on-surface font-body antialiased">
+  <div class="relative min-h-[884px] w-full max-w-md mx-auto overflow-hidden flex flex-col justify-end bg-dark-surface" data-stitch-vh="min-h-[884px]===min-h-screen">
+    <!-- Dimmed camera preview behind the bottom sheet -->
+    <img src="images/image_1.png" alt="Dimmed camera view" class="absolute inset-0 w-full h-full object-cover">
+    <div class="absolute inset-0 bg-dark-surface/80"></div>
+
+    <!-- Bottom sheet container -->
+    <div class="relative z-10 flex flex-col rounded-t-xl bg-light-surface dark:bg-dark-surface border-t border-light-outline-variant dark:border-dark-outline-variant shadow-2xl">
+      <!-- Drag handle -->
+      <div class="flex justify-center pt-gutter-sm pb-gutter-xs" aria-hidden="true">
+        <span class="w-10 h-1 rounded-full bg-light-outline-variant dark:bg-dark-outline-variant"></span>
+      </div>
+
+      <!-- Sheet Header -->
+      <header class="flex items-center justify-between px-page-margin pt-gutter-xs pb-gutter-md">
+        <div class="w-11 h-11" aria-hidden="true"></div>
+        <h1 data-design-text-token="title-lg" class="font-title text-title-lg text-light-on-surface dark:text-dark-on-surface">Search by text</h1>
+        <button data-component-id="button-icon" data-component-type="button" data-component-variant="icon" type="button" aria-label="Close" class="inline-flex items-center justify-center w-11 h-11 rounded-full bg-light-surface-container-high dark:bg-dark-surface-container-high text-light-on-surface dark:text-dark-on-surface transition-colors duration-state-change hover:bg-dark-surface-container-highest">
+          <span class="material-symbols-outlined text-[22px]" aria-hidden="true">close</span>
+        </button>
+      </header>
+
+      <!-- Form & Recent Searches -->
+      <main class="flex flex-col gap-gutter-lg px-page-margin pb-gutter-lg">
+        <!-- Three stacked text fields -->
+        <div class="flex flex-col gap-gutter-md">
+          <div class="flex flex-col gap-gutter-xs">
+            <label for="artist-input" data-design-text-token="label-md" class="font-label text-label-md text-light-on-surface-variant dark:text-dark-on-surface-variant">
+              Artist
+            </label>
+            <input id="artist-input" type="text" placeholder="The Beatles" autofocus class="w-full min-h-12 px-gutter-lg py-gutter-md rounded-md bg-light-surface-container dark:bg-dark-surface-container border border-light-outline-variant dark:border-dark-outline-variant text-light-on-surface dark:text-dark-on-surface placeholder:text-light-on-surface-variant dark:placeholder:text-dark-on-surface-variant font-body text-body-lg focus:outline-none focus:ring-2 focus:ring-accent focus:border-accent">
+          </div>
+
+          <div class="flex flex-col gap-gutter-xs">
+            <label for="title-input" data-design-text-token="label-md" class="font-label text-label-md text-light-on-surface-variant dark:text-dark-on-surface-variant">
+              Album title
+            </label>
+            <input id="title-input" type="text" placeholder="Let It Be" class="w-full min-h-12 px-gutter-lg py-gutter-md rounded-md bg-light-surface-container dark:bg-dark-surface-container border border-light-outline-variant dark:border-dark-outline-variant text-light-on-surface dark:text-dark-on-surface placeholder:text-light-on-surface-variant dark:placeholder:text-dark-on-surface-variant font-body text-body-lg focus:outline-none focus:ring-2 focus:ring-accent focus:border-accent">
+          </div>
+
+          <div class="flex flex-col gap-gutter-xs">
+            <label for="barcode-input" data-design-text-token="label-sm" class="font-label text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">
+              Barcode or catalogue no.
+            </label>
+            <div class="relative flex items-center">
+              <span class="material-symbols-outlined text-[18px] text-light-on-surface-variant dark:text-dark-on-surface-variant absolute left-gutter-md pointer-events-none" aria-hidden="true">barcode</span>
+              <input id="barcode-input" type="text" placeholder="PCS 7096 or 509996..." class="w-full min-h-10 pl-10 pr-gutter-md py-gutter-sm rounded-md bg-light-surface-container dark:bg-dark-surface-container border border-light-outline-variant dark:border-dark-outline-variant text-light-on-surface dark:text-dark-on-surface placeholder:text-light-on-surface-variant dark:placeholder:text-dark-on-surface-variant font-body text-body-md focus:outline-none focus:ring-2 focus:ring-accent focus:border-accent">
+            </div>
+          </div>
+        </div>
+
+        <!-- Primary CTA (disabled when fields are empty) -->
+        <!-- COMPONENT: button-primary-disabled -->
+        <button id="search-submit-btn" data-component-id="button-primary-disabled" data-component-type="button" data-component-variant="primary" type="button" disabled class="w-full inline-flex items-center justify-center gap-gutter-sm min-h-[52px] px-gutter-xl py-gutter-md rounded-md bg-light-surface-container-high dark:bg-dark-surface-container-high text-light-on-surface-variant dark:text-dark-on-surface-variant opacity-50 cursor-not-allowed font-label text-label-lg transition-colors duration-state-change ease-state-change">
+          <span data-design-text-token="label-lg">Search on Discogs</span>
+        </button>
+
+        <!-- Recent searches -->
+        <section id="recent-section" class="flex flex-col gap-gutter-sm">
+          <div class="flex items-center justify-between px-gutter-xs">
+            <h2 data-design-text-token="label-md" class="font-label text-label-md text-light-on-surface-variant dark:text-dark-on-surface-variant">
+              Recent searches
+            </h2>
+            <button id="clear-recent-btn" type="button" class="font-label text-label-md text-accent-bright hover:underline">
+              <span data-design-text-token="label-md">Clear</span>
+            </button>
+          </div>
+
+          <ul id="recent-list" data-component-id="list-single" data-component-type="list" data-component-variant="single-line" class="rounded-lg bg-light-surface-container dark:bg-dark-surface-container border border-light-outline-variant dark:border-dark-outline-variant divide-y divide-light-outline-variant dark:divide-dark-outline-variant overflow-hidden">
+            <li>
+              <button type="button" class="recent-row w-full flex items-center gap-gutter-md min-h-11 px-gutter-lg py-gutter-sm text-left hover:bg-light-surface-container-high dark:hover:bg-dark-surface-container-high transition-colors duration-state-change">
+                <span class="material-symbols-outlined text-[18px] text-light-on-surface-variant dark:text-dark-on-surface-variant shrink-0" aria-hidden="true">schedule</span>
+                <span data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface dark:text-dark-on-surface">The Beatles – Let It Be</span>
+              </button>
+            </li>
+            <li>
+              <button type="button" class="recent-row w-full flex items-center gap-gutter-md min-h-11 px-gutter-lg py-gutter-sm text-left hover:bg-light-surface-container-high dark:hover:bg-dark-surface-container-high transition-colors duration-state-change">
+                <span class="material-symbols-outlined text-[18px] text-light-on-surface-variant dark:text-dark-on-surface-variant shrink-0" aria-hidden="true">schedule</span>
+                <span data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface dark:text-dark-on-surface">Miles Davis – Kind of Blue</span>
+              </button>
+            </li>
+            <li>
+              <button type="button" class="recent-row w-full flex items-center gap-gutter-md min-h-11 px-gutter-lg py-gutter-sm text-left hover:bg-light-surface-container-high dark:hover:bg-dark-surface-container-high transition-colors duration-state-change">
+                <span class="material-symbols-outlined text-[18px] text-light-on-surface-variant dark:text-dark-on-surface-variant shrink-0" aria-hidden="true">schedule</span>
+                <span data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface dark:text-dark-on-surface">Pink Floyd – Animals</span>
+              </button>
+            </li>
+          </ul>
+        </section>
+      </main>
+
+      <!-- iOS Dark Keyboard Open -->
+      <div class="bg-dark-surface-container-low border-t border-dark-outline-variant px-gutter-xs pt-gutter-sm pb-gutter-lg select-none" aria-hidden="true">
+        <div class="flex flex-col gap-gutter-sm">
+          <!-- Row 1 -->
+          <div class="grid grid-cols-10 gap-1.5 px-0.5">
+            <div class="h-10 rounded-sm bg-dark-surface-container-highest flex items-center justify-center font-body text-body-lg text-dark-on-surface">Q</div>
+            <div class="h-10 rounded-sm bg-dark-surface-container-highest flex items-center justify-center font-body text-body-lg text-dark-on-surface">W</div>
+            <div class="h-10 rounded-sm bg-dark-surface-container-highest flex items-center justify-center font-body text-body-lg text-dark-on-surface">E</div>
+            <div class="h-10 rounded-sm bg-dark-surface-container-highest flex items-center justify-center font-body text-body-lg text-dark-on-surface">R</div>
+            <div class="h-10 rounded-sm bg-dark-surface-container-highest flex items-center justify-center font-body text-body-lg text-dark-on-surface">T</div>
+            <div class="h-10 rounded-sm bg-dark-surface-container-highest flex items-center justify-center font-body text-body-lg text-dark-on-surface">Y</div>
+            <div class="h-10 rounded-sm bg-dark-surface-container-highest flex items-center justify-center font-body text-body-lg text-dark-on-surface">U</div>
+            <div class="h-10 rounded-sm bg-dark-surface-container-highest flex items-center justify-center font-body text-body-lg text-dark-on-surface">I</div>
+            <div class="h-10 rounded-sm bg-dark-surface-container-highest flex items-center justify-center font-body text-body-lg text-dark-on-surface">O</div>
+            <div class="h-10 rounded-sm bg-dark-surface-container-highest flex items-center justify-center font-body text-body-lg text-dark-on-surface">P</div>
+          </div>
+          <!-- Row 2 -->
+          <div class="grid grid-cols-9 gap-1.5 px-4">
+            <div class="h-10 rounded-sm bg-dark-surface-container-highest flex items-center justify-center font-body text-body-lg text-dark-on-surface">A</div>
+            <div class="h-10 rounded-sm bg-dark-surface-container-highest flex items-center justify-center font-body text-body-lg text-dark-on-surface">S</div>
+            <div class="h-10 rounded-sm bg-dark-surface-container-highest flex items-center justify-center font-body text-body-lg text-dark-on-surface">D</div>
+            <div class="h-10 rounded-sm bg-dark-surface-container-highest flex items-center justify-center font-body text-body-lg text-dark-on-surface">F</div>
+            <div class="h-10 rounded-sm bg-dark-surface-container-highest flex items-center justify-center font-body text-body-lg text-dark-on-surface">G</div>
+            <div class="h-10 rounded-sm bg-dark-surface-container-highest flex items-center justify-center font-body text-body-lg text-dark-on-surface">H</div>
+            <div class="h-10 rounded-sm bg-dark-surface-container-highest flex items-center justify-center font-body text-body-lg text-dark-on-surface">J</div>
+            <div class="h-10 rounded-sm bg-dark-surface-container-highest flex items-center justify-center font-body text-body-lg text-dark-on-surface">K</div>
+            <div class="h-10 rounded-sm bg-dark-surface-container-highest flex items-center justify-center font-body text-body-lg text-dark-on-surface">L</div>
+          </div>
+          <!-- Row 3 -->
+          <div class="flex items-center gap-1.5 px-0.5">
+            <div class="h-10 w-10 rounded-sm bg-dark-surface-container-high flex items-center justify-center text-dark-on-surface">
+              <span class="material-symbols-outlined text-[18px]">shift</span>
+            </div>
+            <div class="flex-1 grid grid-cols-7 gap-1.5">
+              <div class="h-10 rounded-sm bg-dark-surface-container-highest flex items-center justify-center font-body text-body-lg text-dark-on-surface">Z</div>
+              <div class="h-10 rounded-sm bg-dark-surface-container-highest flex items-center justify-center font-body text-body-lg text-dark-on-surface">X</div>
+              <div class="h-10 rounded-sm bg-dark-surface-container-highest flex items-center justify-center font-body text-body-lg text-dark-on-surface">C</div>
+              <div class="h-10 rounded-sm bg-dark-surface-container-highest flex items-center justify-center font-body text-body-lg text-dark-on-surface">V</div>
+              <div class="h-10 rounded-sm bg-dark-surface-container-highest flex items-center justify-center font-body text-body-lg text-dark-on-surface">B</div>
+              <div class="h-10 rounded-sm bg-dark-surface-container-highest flex items-center justify-center font-body text-body-lg text-dark-on-surface">N</div>
+              <div class="h-10 rounded-sm bg-dark-surface-container-highest flex items-center justify-center font-body text-body-lg text-dark-on-surface">M</div>
+            </div>
+            <div class="h-10 w-10 rounded-sm bg-dark-surface-container-high flex items-center justify-center text-dark-on-surface">
+              <span class="material-symbols-outlined text-[18px]">backspace</span>
+            </div>
+          </div>
+          <!-- Row 4 -->
+          <div class="flex items-center gap-1.5 px-0.5">
+            <div class="h-10 w-16 rounded-sm bg-dark-surface-container-high flex items-center justify-center font-label text-label-md text-dark-on-surface">123</div>
+            <div class="h-10 flex-1 rounded-sm bg-dark-surface-container-highest flex items-center justify-center font-label text-label-md text-dark-on-surface-variant">space</div>
+            <div class="h-10 w-20 rounded-sm bg-dark-primary flex items-center justify-center font-label text-label-md text-dark-on-primary">Search</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      var artist = document.getElementById('artist-input');
+      var title = document.getElementById('title-input');
+      var barcode = document.getElementById('barcode-input');
+      var submitBtn = document.getElementById('search-submit-btn');
+      var clearBtn = document.getElementById('clear-recent-btn');
+      var recentSection = document.getElementById('recent-section');
+
+      function updateSubmitState() {
+        var hasValue = (artist && artist.value.trim()) || (title && title.value.trim()) || (barcode && barcode.value.trim());
+        if (!submitBtn) return;
+        submitBtn.disabled = !hasValue;
+        submitBtn.classList.toggle('opacity-50', !hasValue);
+        submitBtn.classList.toggle('cursor-not-allowed', !hasValue);
+        submitBtn.classList.toggle('bg-dark-surface-container-high', !hasValue);
+        submitBtn.classList.toggle('text-dark-on-surface-variant', !hasValue);
+        submitBtn.classList.toggle('bg-dark-primary', !!hasValue);
+        submitBtn.classList.toggle('text-dark-on-primary', !!hasValue);
+      }
+
+      [artist, title, barcode].forEach(function (el) {
+        if (el) el.addEventListener('input', updateSubmitState);
+      });
+
+      if (clearBtn && recentSection) {
+        clearBtn.addEventListener('click', function () {
+          recentSection.hidden = true;
+        });
+      }
+    })();
+  </script>
+
+
+</body></html>
