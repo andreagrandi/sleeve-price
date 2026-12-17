@@ -72,13 +72,22 @@ refresh the affected IDs in [REFERENCE.md](REFERENCE.md) before using them.
 - Labels are minimal and do not duplicate the repository name or project
   fields.
 - MVP epics and their implementation tickets get exactly the `MVP` label.
-- Post-MVP roadmap epics get exactly the `enhancement` label until they are
-  groomed. Use `bug` or `documentation` instead when that is the actual issue
+- Post-MVP roadmap epics and their tickets get exactly the `enhancement`
+  label. Use `bug` or `documentation` instead when that is the actual issue
   type.
+- Split every epic, MVP or not, into native sub-issues when it is created.
+  When a decision is still open, the first child is the investigation and the
+  others are blocked by it.
 - Never apply `sleeve-price` or `size: <S|M|L|XL>` labels. Size belongs only in
   the project's dedicated Size field.
 - Project fields are required: Priority, Area, Status `Todo`, and Size.
 - Use the body and epic templates in [REFERENCE.md](REFERENCE.md).
+- Write every issue so an implementer with no other context can start work.
+  Every issue has a `## Context` section linking the exact `prd.md` sections
+  and mockups it implements. Every implementation issue also has
+  `## Implementation notes` naming files, shared types, API details, edge
+  cases and test helpers, using the same names as the issues it builds on.
+  An epic's Context also gives the order to work through its children.
 - For an epic or split, prefer one independently reviewable outcome per child,
   make dependencies explicit, classify every child independently, and preserve
   the native parent-child relationship.

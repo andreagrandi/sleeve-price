@@ -88,7 +88,21 @@ independent.
 
 ## Mockup
 
-<Only for UI work: the ui-mockups/ screen to follow, and any state that has no mockup>
+<Only for UI work: the ui-mockups/ screen to follow, or the mockup a new screen mimics>
+
+## Context
+
+- Product: <links to the prd.md sections this issue implements, as https://github.com/andreagrandi/sleeve-price/blob/master/prd.md#<anchor>>
+- Mockup: <links to the ui-mockups/<screen>/code.html files, for UI work>
+- Parent epic: <#number>
+
+## Implementation notes
+
+- <Files and folders to create or change>
+- <Types, functions and their signatures that other issues rely on>
+- <External API endpoints, parameters, response fields and their quirks>
+- <Edge cases and how to handle them>
+- <Launch arguments, fixtures or test helpers the tests need>
 
 ## Acceptance Criteria
 
