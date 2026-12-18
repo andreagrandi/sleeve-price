@@ -40,9 +40,23 @@ public struct DiscogsFixture: Sendable {
         let headers = root["headers"] as? [String: String] ?? [:]
         var body = Data()
         if let json = root["body"], !(json is NSNull) {
-            body = try JSONSerialization.data(withJSONObject: json, options: [.fragmentsAllowed])
+            body = try rawBody(in: file) ?? JSONSerialization.data(withJSONObject: json, options: [.fragmentsAllowed])
         }
         return DiscogsFixture(status: status, headers: headers, body: body)
+    }
+
+    /// Returns the body text as recorded, because re-serializing it turns 8.2 into a nearby Double.
+    /// The recorder writes `body` as the last key, so the body runs to the last closing brace of the file.
+    private static func rawBody(in file: URL) throws -> Data? {
+        let text = try String(contentsOf: file, encoding: .utf8)
+        guard
+            let key = text.range(of: #""body"\s*:"#, options: .regularExpression),
+            let end = text.range(of: "}", options: .backwards),
+            key.upperBound <= end.lowerBound
+        else { return nil }
+        let candidate = Data(text[key.upperBound..<end.lowerBound].utf8)
+        guard (try? JSONSerialization.jsonObject(with: candidate, options: [.fragmentsAllowed])) != nil else { return nil }
+        return candidate
     }
 
     public func response(for url: URL) -> HTTPURLResponse {
