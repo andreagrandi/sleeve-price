@@ -1,0 +1,52 @@
+import Foundation
+import Observation
+
+/// A screen pushed onto the navigation stack above the camera.
+enum Route: Hashable {
+    case confirmSearch
+    case pickAlbum
+    case result
+    case settings
+    case couldNotRead
+}
+
+/// A modal screen presented over the navigation stack.
+enum Sheet: String, Identifiable {
+    case searchByText
+
+    var id: String { rawValue }
+}
+
+/// Holds the navigation state so screens and tests can drive it without SwiftUI.
+@Observable
+@MainActor
+final class AppRouter {
+    var path: [Route] = []
+    var sheet: Sheet?
+
+    func push(_ route: Route) {
+        path.append(route)
+    }
+
+    func pop() {
+        guard !path.isEmpty else { return }
+        path.removeLast()
+    }
+
+    func openSettings() {
+        push(.settings)
+    }
+
+    func scanAnother() {
+        path.removeAll()
+        sheet = nil
+    }
+
+    func present(_ sheet: Sheet) {
+        self.sheet = sheet
+    }
+
+    func dismissSheet() {
+        sheet = nil
+    }
+}

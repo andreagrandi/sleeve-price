@@ -8,10 +8,10 @@ struct SleevePriceApp: App {
             if ProcessInfo.processInfo.arguments.contains("-componentGallery") {
                 ComponentGallery()
             } else {
-                HomeView()
+                RootView()
             }
             #else
-            HomeView()
+            RootView()
             #endif
         }
     }
