@@ -111,6 +111,23 @@ final class ResultModel {
         await pageTask?.value
     }
 
+    /// What the header headline shows, based on the stats loaded so far.
+    enum HeadlineState: Equatable {
+        case loading
+        case nothingForSale
+        case summary(PriceSummary)
+    }
+
+    var headline: HeadlineState {
+        let loaded = stats.values.compactMap { state -> PressingStats? in
+            if case .loaded(let value) = state { value } else { nil }
+        }
+        if let summary = PriceSummary.make(from: loaded) { return .summary(summary) }
+        // Keep shimmering only while some stats can still arrive, so failed requests do not shimmer forever.
+        let stillLoading = stats.isEmpty || stats.values.contains(.loading)
+        return loaded.isEmpty && stillLoading ? .loading : .nothingForSale
+    }
+
     /// The text for a row's price line, or nil while its stats are still loading.
     func priceLine(for pressing: Pressing, formatter: PriceFormatter = PriceFormatter()) -> String? {
         switch stats[pressing.releaseID] {
