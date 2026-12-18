@@ -47,7 +47,6 @@ final class NavigationUITests: XCTestCase {
         let app = launch()
         tap("camera.takePhoto", in: app)
         tap("confirmSearch.search", in: app)
-        tap("pickAlbum.openResult", in: app)
         expectTitle("result.title", in: app)
         tap("result.settings", in: app)
         expectTitle("settings.title", in: app)

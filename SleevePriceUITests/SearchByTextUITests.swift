@@ -148,3 +148,53 @@ final class RecentSearchesUITests: XCTestCase {
         XCTAssertFalse(app.buttons["searchByText.clearRecent"].exists)
     }
 }
+
+final class PickAlbumUITests: XCTestCase {
+    @MainActor
+    private func reachPickAlbum() -> XCUIApplication {
+        let app = XCUIApplication()
+        app.launchArguments = ["-UseDiscogsFixtures", "-ResetRecentSearches"]
+        app.launch()
+        let typeInstead = app.buttons["camera.typeInstead"]
+        XCTAssertTrue(typeInstead.waitForExistence(timeout: 5))
+        typeInstead.tap()
+        let artist = app.textFields["searchByText.artist"]
+        XCTAssertTrue(artist.waitForExistence(timeout: 5))
+        artist.tap()
+        artist.typeText("The Beatles\n")
+        app.textFields["searchByText.titleField"].typeText("Let It Be\n")
+        app.textFields["searchByText.code"].typeText("\n")
+        XCTAssertTrue(app.staticTexts["pickAlbum.title"].waitForExistence(timeout: 10))
+        return app
+    }
+
+    @MainActor
+    func testShowsCountLineAndRowDetails() {
+        let app = reachPickAlbum()
+        let count = app.staticTexts["pickAlbum.count"]
+        XCTAssertEqual(count.label, "10 matches found on Discogs. Tap a release to check prices.")
+        let row = app.buttons["pickAlbum.row.0"]
+        XCTAssertTrue(row.exists)
+        XCTAssertTrue(row.staticTexts["Let It Be"].exists)
+        XCTAssertTrue(row.staticTexts["The Beatles · 1970"].exists)
+        XCTAssertTrue(row.staticTexts["LP, Album, Stereo"].exists)
+    }
+
+    @MainActor
+    func testTappingARowOpensThatMastersResult() {
+        let app = reachPickAlbum()
+        app.buttons["pickAlbum.row.0"].tap()
+        XCTAssertTrue(app.staticTexts["result.title"].waitForExistence(timeout: 5))
+        XCTAssertEqual(app.staticTexts["result.masterID"].label, "24212")
+    }
+
+    @MainActor
+    func testEditSearchReturnsToTheSheetWithValuesKept() {
+        let app = reachPickAlbum()
+        app.buttons["pickAlbum.editSearch"].tap()
+        let artist = app.textFields["searchByText.artist"]
+        XCTAssertTrue(artist.waitForExistence(timeout: 5))
+        XCTAssertEqual(artist.value as? String, "The Beatles")
+        XCTAssertEqual(app.textFields["searchByText.titleField"].value as? String, "Let It Be")
+    }
+}

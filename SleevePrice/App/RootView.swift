@@ -3,9 +3,16 @@ import SwiftUI
 
 /// The root of the app: a navigation stack on the camera with a sheet for text search.
 struct RootView: View {
-    let discogsClient: DiscogsClient
     @State private var router = AppRouter()
-    @State private var recents = RecentSearchesStore()
+    /// One model for the app's lifetime, so the sheet reopens with the last typed values.
+    @State private var searchModel: SearchByTextModel
+
+    init(discogsClient: DiscogsClient) {
+        _searchModel = State(initialValue: SearchByTextModel(
+            recents: RecentSearchesStore(),
+            search: { query throws(DiscogsError) in try await discogsClient.search(query) }
+        ))
+    }
 
     var body: some View {
         NavigationStack(path: $router.path) {
@@ -19,9 +26,7 @@ struct RootView: View {
         .sheet(item: $router.sheet) { sheet in
             switch sheet {
             case .searchByText:
-                SearchByTextView(model: SearchByTextModel(recents: recents, search: { [discogsClient] query throws(DiscogsError) in
-                    try await discogsClient.search(query)
-                }))
+                SearchByTextView(model: searchModel)
             }
         }
         .environment(router)
