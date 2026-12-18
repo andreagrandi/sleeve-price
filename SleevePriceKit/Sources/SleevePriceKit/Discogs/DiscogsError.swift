@@ -6,4 +6,5 @@ public enum DiscogsError: Error, Equatable, Sendable {
     case server(status: Int)
     case unreadableResponse
     case missingCredentials
+    case cancelled
 }

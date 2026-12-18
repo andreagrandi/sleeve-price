@@ -9,7 +9,8 @@ func withFixtureClient(
     StubURLProtocol.installFixtures()
     let client = DiscogsClient(
         credentials: DiscogsCredentials(key: "fixtures", secret: "fixtures"),
-        session: StubURLProtocol.session()
+        session: StubURLProtocol.session(),
+        sleep: { _ in }
     )
     do {
         try await body(client)
