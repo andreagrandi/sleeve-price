@@ -105,7 +105,8 @@ private func respond(status: Int, body: String = "{}") -> StubURLProtocol.Handle
 private func makeClient(key: String = "key123", secret: String = "secret456") -> DiscogsClient {
     DiscogsClient(
         credentials: DiscogsCredentials(key: key, secret: secret),
-        session: StubURLProtocol.session()
+        session: StubURLProtocol.session(),
+        sleep: { _ in }
     )
 }
 
