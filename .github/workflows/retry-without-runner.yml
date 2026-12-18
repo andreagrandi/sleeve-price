@@ -1,0 +1,39 @@
+name: Retry CI without a runner
+
+# GitHub cancels a job when no hosted macOS runner picks it up within about
+# 15 minutes. This re-runs CI in that case only, up to three attempts in total.
+# Runs cancelled because a newer push superseded them are left alone, since
+# re-running one would cancel the newer run in the same concurrency group.
+
+on:
+  workflow_run:
+    workflows: [CI]
+    types: [completed]
+
+permissions:
+  actions: write
+  checks: read
+
+jobs:
+  retry:
+    if: github.event.workflow_run.conclusion != 'success' && github.event.workflow_run.run_attempt < 3
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Re-run if a job never got a runner
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          RUN_ID: ${{ github.event.workflow_run.id }}
+        run: |
+          jobs=$(gh api "repos/$REPO/actions/runs/$RUN_ID/jobs" \
+            --jq '.jobs[] | select(.conclusion == "cancelled" and (.runner_name // "") == "") | .id')
+          for job in $jobs; do
+            if gh api "repos/$REPO/check-runs/$job/annotations" --jq '.[].message' \
+              | grep -q "not acquired by Runner"; then
+              echo "Job $job never got a runner. Re-running run $RUN_ID."
+              gh run rerun "$RUN_ID" --repo "$REPO"
+              exit 0
+            fi
+          done
+          echo "No job was left without a runner. Nothing to re-run."
