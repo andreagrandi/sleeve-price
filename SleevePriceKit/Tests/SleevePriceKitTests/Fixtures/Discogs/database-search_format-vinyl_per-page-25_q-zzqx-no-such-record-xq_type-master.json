@@ -1,0 +1,28 @@
+{
+  "request": {
+    "path": "/database/search",
+    "query": {
+      "q": "zzqx no such record xq",
+      "type": "master",
+      "format": "Vinyl",
+      "per_page": "25"
+    }
+  },
+  "status": 200,
+  "headers": {
+    "content-type": "application/json",
+    "x-discogs-ratelimit": "60",
+    "x-discogs-ratelimit-remaining": "50",
+    "x-discogs-ratelimit-used": "10"
+  },
+  "body": {
+    "pagination": {
+      "page": 1,
+      "pages": 1,
+      "per_page": 25,
+      "items": 0,
+      "urls": {}
+    },
+    "results": []
+  }
+}

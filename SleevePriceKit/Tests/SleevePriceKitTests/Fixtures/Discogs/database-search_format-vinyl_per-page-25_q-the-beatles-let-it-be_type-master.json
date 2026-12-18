@@ -1,0 +1,1436 @@
+{
+  "request": {
+    "path": "/database/search",
+    "query": {
+      "q": "the beatles let it be",
+      "type": "master",
+      "format": "Vinyl",
+      "per_page": "25"
+    }
+  },
+  "status": 200,
+  "headers": {
+    "content-type": "application/json",
+    "x-discogs-ratelimit": "60",
+    "x-discogs-ratelimit-remaining": "52",
+    "x-discogs-ratelimit-used": "8"
+  },
+  "body": {
+    "pagination": {
+      "page": 1,
+      "pages": 10,
+      "per_page": 25,
+      "items": 241,
+      "urls": {
+        "last": "https://api.discogs.com/database/search?q=the+beatles+let+it+be&type=master&format=Vinyl&per_page=25&page=10",
+        "next": "https://api.discogs.com/database/search?q=the+beatles+let+it+be&type=master&format=Vinyl&per_page=25&page=2"
+      }
+    },
+    "results": [
+      {
+        "country": "UK",
+        "year": "1970",
+        "format": [
+          "Vinyl",
+          "LP",
+          "Album",
+          "Stereo"
+        ],
+        "label": [
+          "Apple Records",
+          "Apple Records",
+          "Garrod & Lofthouse",
+          "Northern Songs",
+          "Harrisongs"
+        ],
+        "type": "master",
+        "genre": [
+          "Rock"
+        ],
+        "style": [
+          "Pop Rock"
+        ],
+        "id": 24212,
+        "barcode": [
+          "NCB",
+          "YEX 773-2U AT 1 8",
+          "YEX 774-2U CP 2",
+          "YEX 773-2U",
+          "YEX 774-3U",
+          "YEX 773-2U GDP 1 6",
+          "YEX 774-2U GGM 2",
+          "YEX 773-2U GL 2",
+          "YEX 774-2U P [2] 1",
+          "YEX 773-2U GDR",
+          "YEX 774-3U GMG 6",
+          "YEX 773-2U TG",
+          "YEX 774-3U GRP 24",
+          "YEX 773-2U OO 1",
+          "YEX 774-2U GT 2",
+          "YEX 773-2U TT 1",
+          "YEX 774-3U GAP 2",
+          "YEX 773-3U  GMR 5",
+          "YEX 774-2U  TD 4",
+          "YEX  773-2U A0 1 7",
+          "YEX  773-2U 0 11 5",
+          "YEX 773-2U  PT 17",
+          "YEX 774-3U  GAP 2",
+          "YEX 773-2U GML 1",
+          "YEX 774-2U GDO 3",
+          "YEX 774-2U GGM 2",
+          "YEX 774-2U GGG 6",
+          "YEX 773-3U  GAA 2 4",
+          "YEX 774-3U  GLG 2",
+          "YEX 773-2U  GGD 1",
+          "YEX 774-2U  AT 2"
+        ],
+        "master_id": 24212,
+        "master_url": "https://api.discogs.com/masters/24212",
+        "uri": "/master/24212-The-Beatles-Let-It-Be",
+        "catno": "PCS 7096",
+        "title": "The Beatles - Let It Be",
+        "thumb": "https://i.discogs.com/fcPpnTrIfWrpSTa1bTS-AaTtgJFifysJibVIwTG7nls/rs:fit/g:sm/q:40/h:150/w:150/czM6Ly9kaXNjb2dz/LWRhdGFiYXNlLWlt/YWdlcy9SLTU3ODc5/NDQtMTYxNDU5MjYz/NS0xMDQ2LmpwZWc.jpeg",
+        "cover_image": "https://i.discogs.com/bQdMQbKkjypufFFF5VJ9HedX3M8xRP1LQNlEY2W_8q4/rs:fit/g:sm/q:90/h:592/w:600/czM6Ly9kaXNjb2dz/LWRhdGFiYXNlLWlt/YWdlcy9SLTU3ODc5/NDQtMTYxNDU5MjYz/NS0xMDQ2LmpwZWc.jpeg",
+        "resource_url": "https://api.discogs.com/masters/24212",
+        "community": {
+          "want": 266659,
+          "have": 283321
+        }
+      },
+      {
+        "country": "UK",
+        "year": "1970",
+        "format": [
+          "Vinyl",
+          "7\"",
+          "45 RPM",
+          "Single"
+        ],
+        "label": [
+          "Apple Records",
+          "Northern Songs",
+          "Apple Records",
+          "The Gramophone Co. Ltd."
+        ],
+        "type": "master",
+        "genre": [
+          "Rock"
+        ],
+        "style": [
+          "Rock & Roll",
+          "Pop Rock"
+        ],
+        "id": 54533,
+        "barcode": [
+          "NCB",
+          "KT",
+          "7YCE.21407",
+          "7YCE.21408",
+          "7YCE 21407-1U HM KT 5",
+          "A̷P̷P̷L̷E̷ ̷1̷0̷0̷2̷ ̷A̷-̷1̷  7YCE 21408-1U HP KT 7",
+          "7YCE 21407-1U PR KT 2",
+          "A̷P̷P̷L̷E̷ ̷1̷0̷0̷2̷ ̷A̷-̷1̷ 7YCE 21408-1U OM KT 3",
+          "7YCE 21407-1U LP KT 4",
+          "A̷P̷P̷L̷E̷ ̷1̷0̷0̷2̷ ̷A̷-̷1̷  7YCE 21408-1U PP KT 2",
+          "7YCE 21408-1U  GTH KT 6",
+          "A̷P̷P̷L̷E̷S ̷1̷0̷0̷2̷ ̷A̷-̷1̷ 7YCE 21408-1U  GLG KT 7"
+        ],
+        "master_id": 54533,
+        "master_url": "https://api.discogs.com/masters/54533",
+        "uri": "/master/54533-The-Beatles-Let-It-Be",
+        "catno": "R 5833",
+        "title": "The Beatles - Let It Be",
+        "thumb": "https://i.discogs.com/qHhCPwn7a885x0UUeM7rEkhRWKOmn3PZ6GYOVjthsNE/rs:fit/g:sm/q:40/h:150/w:150/czM6Ly9kaXNjb2dz/LWRhdGFiYXNlLWlt/YWdlcy9SLTQxNDI5/MzMtMTM1NjczNzY2/NC03OTgyLmpwZWc.jpeg",
+        "cover_image": "https://i.discogs.com/hkrAF7woOtjUi118o2gwIqQHvenBVcuH-gAZ6HYZNR8/rs:fit/g:sm/q:90/h:587/w:587/czM6Ly9kaXNjb2dz/LWRhdGFiYXNlLWlt/YWdlcy9SLTQxNDI5/MzMtMTM1NjczNzY2/NC03OTgyLmpwZWc.jpeg",
+        "resource_url": "https://api.discogs.com/masters/54533",
+        "community": {
+          "want": 10362,
+          "have": 28851
+        }
+      },
+      {
+        "country": "Europe",
+        "year": "2003",
+        "format": [
+          "Vinyl",
+          "LP",
+          "Album",
+          "Misprint",
+          "Stereo",
+          "Vinyl",
+          "7\"",
+          "33 ⅓ RPM",
+          "Misprint",
+          "Mono"
+        ],
+        "label": [
+          "Parlophone",
+          "Apple Records",
+          "EMI",
+          "EMI",
+          "Apple Corps Ltd.",
+          "EMI Records Ltd.",
+          "Apple Corps Ltd.",
+          "EMI Records Ltd.",
+          "Record Industry",
+          "Northern Songs Ltd.",
+          "Harrisongs Ltd.",
+          "Startling Music Ltd.",
+          "Lenono Music",
+          "MPL Communications Ltd."
+        ],
+        "type": "master",
+        "genre": [
+          "Rock",
+          "Non-Music",
+          "Pop"
+        ],
+        "style": [
+          "Pop Rock",
+          "Dialogue"
+        ],
+        "id": 59442,
+        "barcode": [
+          "724359543802",
+          "7 24359 54380 2",
+          "LC0299",
+          "BEL BIEM",
+          "PM",
+          "5954380 1A1 SRz",
+          "5954380 1B1 SRz",
+          "5954380 1A1",
+          "5954380 1B1"
+        ],
+        "master_id": 59442,
+        "master_url": "https://api.discogs.com/masters/59442",
+        "uri": "/master/59442-The-Beatles-Let-It-Be-Naked",
+        "catno": "07243 595438 0 2",
+        "title": "The Beatles - Let It Be... Naked",
+        "thumb": "https://i.discogs.com/qLXapmkCWz6eQmFGo3QX-ba7FVeGc50jYFe9VbUBQoA/rs:fit/g:sm/q:40/h:150/w:150/czM6Ly9kaXNjb2dz/LWRhdGFiYXNlLWlt/YWdlcy9SLTM3NTUw/MC0xNzUzNjI5OTA2/LTc3MTkuanBlZw.jpeg",
+        "cover_image": "https://i.discogs.com/gbX4uw3o2d7TW-nhBLB0x2Lcqm3pOhhTMsrAGlcgLSE/rs:fit/g:sm/q:90/h:589/w:600/czM6Ly9kaXNjb2dz/LWRhdGFiYXNlLWlt/YWdlcy9SLTM3NTUw/MC0xNzUzNjI5OTA2/LTc3MTkuanBlZw.jpeg",
+        "resource_url": "https://api.discogs.com/masters/59442",
+        "community": {
+          "want": 11041,
+          "have": 31442
+        }
+      },
+      {
+        "country": "UK",
+        "year": "1978",
+        "format": [
+          "Box Set",
+          "Compilation",
+          "Vinyl",
+          "LP",
+          "Stereo"
+        ],
+        "label": [
+          "Parlophone",
+          "Parlophone"
+        ],
+        "type": "master",
+        "genre": [
+          "Rock"
+        ],
+        "style": [
+          "Beat",
+          "Rock & Roll",
+          "Pop Rock",
+          "Psychedelic Rock"
+        ],
+        "id": 59435,
+        "barcode": [
+          "YEX 94-2",
+          "YEX 95-3",
+          "YEX 110-3",
+          "YEX 111-5",
+          "YEX 126-2",
+          "YEX 127-3 HTM",
+          "YEX 142-3 HTM",
+          "YEX 143-2",
+          "YEX 168-4 HTM",
+          "YEX 169-3 HTM",
+          "YEX 178-5 HTM",
+          "YEX 179-3",
+          "YEX 605-3 HTM",
+          "YEX 606-4 HTM",
+          "YEX 637-3 HTM",
+          "YEX 638-3 HTM",
+          "YEX 709-1",
+          "YEX 710-3",
+          "YEX 711-1",
+          "YEX 712-2",
+          "YEX 715-4",
+          "YEX 716-2 HTM",
+          "YEX 749-4",
+          "YEX 750-3 HTM",
+          "YEX 773-3U",
+          "YEX 774-4 HTM",
+          "SPSLP 261 A-1",
+          "SPSLP 261 B-2 HTM"
+        ],
+        "master_id": 59435,
+        "master_url": "https://api.discogs.com/masters/59435",
+        "uri": "/master/59435-The-Beatles-The-Beatles-Collection",
+        "catno": "BC 13",
+        "title": "The Beatles - The Beatles Collection",
+        "thumb": "https://i.discogs.com/JufF8fSwNMr6DwzbEvAOgSZSqrnPYRPBLE6v_WoyjC8/rs:fit/g:sm/q:40/h:150/w:150/czM6Ly9kaXNjb2dz/LWRhdGFiYXNlLWlt/YWdlcy9SLTIwMjM4/NDItMTcyODU0Nzcw/Mi04NjY1LmpwZWc.jpeg",
+        "cover_image": "https://i.discogs.com/eg5L0zDwe8ktKnTkdD97_T9-6MusAV_v4BQCM-rTr7E/rs:fit/g:sm/q:90/h:606/w:600/czM6Ly9kaXNjb2dz/LWRhdGFiYXNlLWlt/YWdlcy9SLTIwMjM4/NDItMTcyODU0Nzcw/Mi04NjY1LmpwZWc.jpeg",
+        "resource_url": "https://api.discogs.com/masters/59435",
+        "community": {
+          "want": 15664,
+          "have": 13526
+        }
+      },
+      {
+        "country": "UK",
+        "year": "1980",
+        "format": [
+          "Vinyl",
+          "LP",
+          "Compilation",
+          "Stereo"
+        ],
+        "label": [
+          "Parlophone",
+          "Parlophone",
+          "EMI Records Ltd.",
+          "EMI Records Ltd.",
+          "Garrod & Lofthouse Ltd."
+        ],
+        "type": "master",
+        "genre": [
+          "Rock"
+        ],
+        "style": [
+          "Pop Rock",
+          "Beat"
+        ],
+        "id": 81051,
+        "barcode": [
+          "TM 8010 GL",
+          "PCS 7214 A-2",
+          "PCS 7214 B-2",
+          "PCS 7214 A-4-1-2-0 ",
+          "PCS 7214 B-4-1-1 ",
+          "PCS 7214 A-4-1-1-1 ",
+          "PCS 7214 B-3 ",
+          "PCS 7214 A-3 59  1 ",
+          "PCS 7214 B-3 61 1 ",
+          "PCS 7214 A-2 44 2 ",
+          "PCS 7214 B-2 41 1 AM ",
+          "PCS 7214 A-3 81 3",
+          "PCS 7214 B-3 58 1",
+          "PCS 7214 A-3 83 3",
+          "PCS 7214 B-2 85 1 AM",
+          "PCS 7214 A-2 35 2",
+          "PCS 7214 B-3 36 1",
+          "PCS 7214 A-3 42 1",
+          "PCS 7214 B-3 45 1",
+          "PCS 7214 A-3 28 1",
+          "PCS 7214 B-3 34 1",
+          "PCS 7214 A-2 38 2",
+          "PCS 7214 B-2 77 2 AM"
+        ],
+        "master_id": 81051,
+        "master_url": "https://api.discogs.com/masters/81051",
+        "uri": "/master/81051-The-Beatles-The-Beatles-Ballads-20-Original-Tracks",
+        "catno": "PCS 7214",
+        "title": "The Beatles - The Beatles Ballads (20 Original Tracks)",
+        "thumb": "https://i.discogs.com/hIeADEsVN0QS8jLUWV5o_3Kp1BnOzSKb8mqtNoHNHZM/rs:fit/g:sm/q:40/h:150/w:150/czM6Ly9kaXNjb2dz/LWRhdGFiYXNlLWlt/YWdlcy9SLTIzNDc1/MzctMTc0NzA3Njg1/NS0yMzMxLmpwZWc.jpeg",
+        "cover_image": "https://i.discogs.com/p96vgI7yFYm9ofQnPIf7dggpHjxrTd-diWkJbK6lV-s/rs:fit/g:sm/q:90/h:598/w:600/czM6Ly9kaXNjb2dz/LWRhdGFiYXNlLWlt/YWdlcy9SLTIzNDc1/MzctMTc0NzA3Njg1/NS0yMzMxLmpwZWc.jpeg",
+        "resource_url": "https://api.discogs.com/masters/81051",
+        "community": {
+          "want": 5008,
+          "have": 17424
+        }
+      },
+      {
+        "country": "Australia",
+        "year": "1972",
+        "format": [
+          "Vinyl",
+          "LP",
+          "Compilation",
+          "Stereo",
+          "Mono"
+        ],
+        "label": [
+          "Apple Records",
+          "Apple Records",
+          "EMI (Australia) Limited",
+          "EMI (Australia) Limited",
+          "Northern Songs",
+          "Castle",
+          "B & H",
+          "Belinda"
+        ],
+        "type": "master",
+        "genre": [
+          "Rock",
+          "Pop"
+        ],
+        "style": [
+          "Rock & Roll",
+          "Pop Rock",
+          "Beat"
+        ],
+        "id": 293672,
+        "barcode": [
+          "YAPAX 1071-B",
+          "YAPAX 1072-A",
+          "YAPAX 1071-3",
+          "YAPAX 1072-2 CP",
+          "YAPAX1071-3B",
+          "YAPAX.1072.2 CQ",
+          "YAPAX 1071-3",
+          "YAPAX 1072-2B  CP",
+          "YAPAX 1071-3B",
+          "YAPAX 1072.2B  CP"
+        ],
+        "master_id": 293672,
+        "master_url": "https://api.discogs.com/masters/293672",
+        "uri": "/master/293672-The-Beatles-The-Essential-Beatles",
+        "catno": "TVSS8",
+        "title": "The Beatles - The Essential Beatles",
+        "thumb": "https://i.discogs.com/7UPqBlb6A_L_8vhEOLEGkk8ukzCuKml5UBLEtzI6NGQ/rs:fit/g:sm/q:40/h:150/w:150/czM6Ly9kaXNjb2dz/LWRhdGFiYXNlLWlt/YWdlcy9SLTI1OTg4/MjUtMTcyMTE2MTA5/MS0xMjYyLmpwZWc.jpeg",
+        "cover_image": "https://i.discogs.com/LNkvD7eaFjEN7O8rCmpp1L96-zC62jsLcIFdJWEL83I/rs:fit/g:sm/q:90/h:598/w:600/czM6Ly9kaXNjb2dz/LWRhdGFiYXNlLWlt/YWdlcy9SLTI1OTg4/MjUtMTcyMTE2MTA5/MS0xMjYyLmpwZWc.jpeg",
+        "resource_url": "https://api.discogs.com/masters/293672",
+        "community": {
+          "want": 431,
+          "have": 5396
+        }
+      },
+      {
+        "country": "UK",
+        "year": "1982",
+        "format": [
+          "Vinyl",
+          "7\"",
+          "45 RPM",
+          "Single",
+          "Box Set",
+          "Compilation",
+          "Vinyl",
+          "7\"",
+          "45 RPM",
+          "Single",
+          "Picture Disc"
+        ],
+        "label": [
+          "Parlophone",
+          "EMI Records Ltd.",
+          "Northern Songs Ltd.",
+          "MPL Communications Ltd.",
+          "Dick James Music Ltd.",
+          "Harrisongs",
+          "Essex International",
+          "Sherwin Music Ltd."
+        ],
+        "type": "master",
+        "genre": [
+          "Rock"
+        ],
+        "style": [
+          "Beat",
+          "Psychedelic Rock",
+          "Pop Rock"
+        ],
+        "id": 372379,
+        "barcode": [
+          "7XCE 17144-2 19  5",
+          "7XCE 17145-2  5  3",
+          "7XCE 17217-3  17  4",
+          "7XCE 17218-3  23  1",
+          "7XCE 17329-2",
+          "7XCE 17329-3-1-1-19",
+          "7XCE 17330-2  7  3",
+          "7XCE 17395-2  19  2",
+          "7XCE 17396-2  9  5",
+          "7XCE 17559-3  11  4",
+          "7XCE 17560-4-1-1-15",
+          "7XCE 17657-2  8  4",
+          "7XCE 17658-2  13  7",
+          "7XCE 17714-2  4  2",
+          "7XCE 17715-1N  21  19  KT",
+          "7XCE 18171-2  18  4",
+          "7XCE 18172-2  12  5",
+          "7XCE 18254-4  1+TM  11  2",
+          "7XCE 18255-2:  4  KT  13",
+          "7XCE 18280-4  25  1",
+          "7XCE 18281-4  9  2",
+          "7XCE 18341-6  8  2",
+          "7XCE 18342-1:  5  KT  10",
+          "7XCE 18380-4  13  4",
+          "7XCE 18381-4  10  2",
+          "7XCE 18396-3  17  3",
+          "7XCE 18395-3-1-5-15",
+          "7XCE 18415-4  4  6",
+          "7XCE 18416-4  28  5",
+          "7XCE 18425-3  7  9",
+          "7XCE 18426-3  17  2",
+          "7XCE 18433-1  6  KT  18",
+          "7XCE 18434-1  4  KT  21",
+          "7XCE 18438-5  15  1",
+          "7XCE 18439-3  10  1",
+          "7XCE 21185-2  8  1+TM  0",
+          "7XCE 21186-2  25  1+TM  3",
+          "7XCE 21296-1  9  BLAIRS  3",
+          "7XCE 21297-1U  1  KT  13",
+          "7XCE 21306 - 1U  242  KT  14",
+          "7XCE 21307-2  14  3",
+          "7YCE 21369-1U 1-14-2  KT",
+          "7YCE 21370-1U. 6  KT  12",
+          "7YCE 21407-1U.  7  KT  15",
+          "7YCE 21408-2  22  NICK W  1",
+          "7YCE 21783-1  BLAIR  13  6",
+          "7YCE 21784-1  8  5",
+          "7YCE 21787-1  14  HT. M  4",
+          "7YCE 21788-1  6  HTM  6",
+          "7YCE 21801-1U  1  4",
+          "7YCE 21802-1U  R11  3",
+          "R 6055 A-2-1-  1 - 2",
+          "R 6055 B-2-1-  1 - 1",
+          "RP+4949+A ORLAKE ",
+          "RP+4949+B ORLAKE",
+          "7XCE 17144-2  1",
+          "7XCE 17145-2",
+          "45-R 4949",
+          "45-R 4983",
+          "R 5015",
+          "R 5055",
+          "R 5084",
+          "R 5114",
+          "R 5160",
+          "R 5200",
+          "R 5265",
+          "R 5305",
+          "R 5389",
+          "R 5452",
+          "R 5493",
+          "R 5570",
+          "R 5620",
+          "R 5655",
+          "R 5675",
+          "R 5722",
+          "R 5777",
+          "R 5786",
+          "R 5814",
+          "R 5833",
+          "R 6013",
+          "R 6016",
+          "R 6022",
+          "R 6055",
+          "RP 4949"
+        ],
+        "master_id": 372379,
+        "master_url": "https://api.discogs.com/masters/372379",
+        "uri": "/master/372379-The-Beatles-The-Beatles-Singles-Collection",
+        "catno": "BSCP 1",
+        "title": "The Beatles - The Beatles Singles Collection",
+        "thumb": "https://i.discogs.com/lA-4aD5NuLIXRxvLdlyU5eVr7-i8r59qC4cIshGgwd8/rs:fit/g:sm/q:40/h:150/w:150/czM6Ly9kaXNjb2dz/LWRhdGFiYXNlLWlt/YWdlcy9SLTMwODI2/NjMtMTQxNjc2MDgy/MS0zNTU0LmpwZWc.jpeg",
+        "cover_image": "https://i.discogs.com/wp1qQLfQRQGDsTd01NVwKuCbv_GPv1glmJEls2GEa2U/rs:fit/g:sm/q:90/h:300/w:297/czM6Ly9kaXNjb2dz/LWRhdGFiYXNlLWlt/YWdlcy9SLTMwODI2/NjMtMTQxNjc2MDgy/MS0zNTU0LmpwZWc.jpeg",
+        "resource_url": "https://api.discogs.com/masters/372379",
+        "community": {
+          "want": 1846,
+          "have": 2911
+        }
+      },
+      {
+        "country": "US",
+        "year": "1988",
+        "format": [
+          "Vinyl",
+          "LP",
+          "Numbered",
+          "Remastered",
+          "Stereo",
+          "Mono",
+          "Box Set",
+          "Compilation",
+          "Limited Edition",
+          "Stereo"
+        ],
+        "label": [
+          "Capitol Records"
+        ],
+        "type": "master",
+        "genre": [
+          "Rock"
+        ],
+        "style": [
+          "Beat",
+          "Rock & Roll",
+          "Pop Rock",
+          "Psychedelic Rock"
+        ],
+        "id": 576374,
+        "barcode": [
+          "0 7777 91302-1 4",
+          "CLJ 46435/46441",
+          "C1 46442/46445/48062/46443/46446/91135",
+          "SW 11922"
+        ],
+        "master_id": 576374,
+        "master_url": "https://api.discogs.com/masters/576374",
+        "uri": "/master/576374-The-Beatles-The-Beatles-Box-Set",
+        "catno": "BBX1 - 91302",
+        "title": "The Beatles - The Beatles Box Set",
+        "thumb": "https://i.discogs.com/G6GWY30JG8EiDbaP2KkugiZCp_edyjpUhU77UvRJiNM/rs:fit/g:sm/q:40/h:150/w:150/czM6Ly9kaXNjb2dz/LWRhdGFiYXNlLWlt/YWdlcy9SLTQ1NTU4/MDAtMTQ2OTgxOTAy/OS05NTg3LmpwZWc.jpeg",
+        "cover_image": "https://i.discogs.com/cBrk5MvktvP1Fgfd0JxQZ3oiWDn5mjUqi22I6CFAuu0/rs:fit/g:sm/q:90/h:613/w:600/czM6Ly9kaXNjb2dz/LWRhdGFiYXNlLWlt/YWdlcy9SLTQ1NTU4/MDAtMTQ2OTgxOTAy/OS05NTg3LmpwZWc.jpeg",
+        "resource_url": "https://api.discogs.com/masters/576374",
+        "community": {
+          "want": 2176,
+          "have": 2002
+        }
+      },
+      {
+        "country": "UK",
+        "year": "1980",
+        "format": [
+          "Vinyl",
+          "LP",
+          "Compilation",
+          "Box Set"
+        ],
+        "label": [
+          "World Records",
+          "Parlophone",
+          "World Records Limited",
+          "Garrod & Lofthouse",
+          "Garrod & Lofthouse",
+          "EMI"
+        ],
+        "type": "master",
+        "genre": [
+          "Rock"
+        ],
+        "style": [
+          "Beat",
+          "Pop Rock",
+          "Psychedelic Rock"
+        ],
+        "id": 199472,
+        "barcode": [
+          "SM 701",
+          "SM 702",
+          "SM 703",
+          "SM 704",
+          "SM 705",
+          "SM 706",
+          "SM 707",
+          "SM 708",
+          "SW.10373",
+          "SW.10374",
+          "SW.10375",
+          "SW.10376",
+          "SW.10377",
+          "SW.10378",
+          "SW.10379",
+          "SW.10380",
+          "SW.10381",
+          "SW.10382",
+          "SW.10383",
+          "SW.10384",
+          "SW.10385",
+          "SW.10386",
+          "SW.10387",
+          "SW.10388",
+          "SW.10373-1",
+          "SW.10374-1",
+          "SW.10375-1",
+          "SW.10376-1",
+          "SW.10377-1",
+          "SW.10378-1",
+          "SW.10379-1",
+          "SW.10380-1",
+          "SW.10381-1",
+          "SW.10382-1",
+          "SW.10383-1",
+          "SW.10384-1",
+          "SW.10385-1",
+          "SW.10386-1",
+          "SW.10387-1",
+          "SW.10388-1",
+          "SW 10373-1 6 HTM 1",
+          "SW 10374-1 6 1",
+          "SW 10375-1 2 HTM 1",
+          "SW 10376-2 10 1",
+          "SW 10377-1 HTM 2 1",
+          "SW 10378-1 7 1",
+          "SW 10379-1 7 HTM 1",
+          "SW 10380-1 C 1",
+          "SW 10381-2 5 HTM 1",
+          "SW 10382-1 6 1",
+          "SW 10383-1 8 HTM 1",
+          "SW 10384-1 7 1",
+          "SW 10385-1 8 HTM 1",
+          "SW 10386-1 6 1",
+          "SW 10387-1 HTM 8 1",
+          "SW 10388-1 4 1",
+          "SW 10373-1 3 1 HTM 2",
+          "SW 10374-1 4 1 1",
+          "SW 10375-1 6 1 HTM 2",
+          "SW 10376-2 5 1 2",
+          "SW 10377-1 HTM 3 5 5 ",
+          "SW 10378-1 3 4 2",
+          "SW 10379-2 4 0 1 HTM",
+          "SW 10380-1 3 8 2",
+          "SW 10381-2 3 4 HTM 2 ",
+          "SW 10382-1 2 4 4",
+          "SW 10383-1 3 5 HTM 4",
+          "SW 10384-1 2 5 4",
+          "SW 10385-2 3 7 3",
+          "SW10386-1 2 6 1",
+          "SW 10387-1 HTM 5 4 1",
+          "SW10388-1 5 1 3"
+        ],
+        "master_id": 199472,
+        "master_url": "https://api.discogs.com/masters/199472",
+        "uri": "/master/199472-The-Beatles-From-Liverpool-The-Beatles-Box",
+        "catno": "none",
+        "title": "The Beatles - From Liverpool - The Beatles Box",
+        "thumb": "https://i.discogs.com/cbsQnYKXZdnpCptxG8QXrj_bXPJsAB1Bl16RGzqVtNM/rs:fit/g:sm/q:40/h:150/w:150/czM6Ly9kaXNjb2dz/LWRhdGFiYXNlLWlt/YWdlcy9SLTQ5NTQw/Ny0xNTE4Nzk1Njg3/LTU3MTAuanBlZw.jpeg",
+        "cover_image": "https://i.discogs.com/qIve-HJzP4xQRHERZ_iMJwvj9c8bEUROC3JRxmmEIdw/rs:fit/g:sm/q:90/h:600/w:600/czM6Ly9kaXNjb2dz/LWRhdGFiYXNlLWlt/YWdlcy9SLTQ5NTQw/Ny0xNTE4Nzk1Njg3/LTU3MTAuanBlZw.jpeg",
+        "resource_url": "https://api.discogs.com/masters/199472",
+        "community": {
+          "want": 2475,
+          "have": 6257
+        }
+      },
+      {
+        "country": "UK",
+        "year": "1981",
+        "format": [
+          "Vinyl",
+          "LP",
+          "Unofficial Release",
+          "Mono"
+        ],
+        "label": [
+          "Sunshine Sound"
+        ],
+        "type": "master",
+        "genre": [
+          "Rock"
+        ],
+        "style": [
+          "Rock & Roll",
+          "Pop Rock"
+        ],
+        "id": 612532,
+        "barcode": [
+          "TWK 0169-A AIYH010 L-4344",
+          "TWK 0169-B AIYH010 L-4344",
+          "TWK 0169-C AIYH010 L-4344",
+          "TWK 0169-D AIYH010 L-4344",
+          "TWK 0169-E AIYH010 L-4344",
+          "TWK 0169-F AIYH010 L-4344"
+        ],
+        "master_id": 612532,
+        "master_url": "https://api.discogs.com/masters/612532",
+        "uri": "/master/612532-The-Beatles-The-Beatles-Black-Album",
+        "catno": "TWK 0169 A IYHO-10",
+        "title": "The Beatles - The Beatles (Black Album)",
+        "thumb": "https://i.discogs.com/-25TykeIZWQqu8_pygsWI33qy5zwu-QR19tZu_vGeOc/rs:fit/g:sm/q:40/h:150/w:150/czM6Ly9kaXNjb2dz/LWRhdGFiYXNlLWlt/YWdlcy9SLTI4MDEx/MTMtMTMwMTYyODg1/OS5qcGVn.jpeg",
+        "cover_image": "https://i.discogs.com/5wlvqtMkcBPEokPp3cZnUl8w0z4wlVcStqVRz9DZKuc/rs:fit/g:sm/q:90/h:345/w:350/czM6Ly9kaXNjb2dz/LWRhdGFiYXNlLWlt/YWdlcy9SLTI4MDEx/MTMtMTMwMTYyODg1/OS5qcGVn.jpeg",
+        "resource_url": "https://api.discogs.com/masters/612532",
+        "community": {
+          "want": 1065,
+          "have": 1094
+        }
+      },
+      {
+        "country": "UK",
+        "year": "1982",
+        "format": [
+          "Vinyl",
+          "7\"",
+          "Single",
+          "45 RPM"
+        ],
+        "label": [
+          "Parlophone",
+          "EMI Records Ltd.",
+          "Northern Songs Ltd."
+        ],
+        "type": "master",
+        "genre": [
+          "Rock"
+        ],
+        "style": [
+          "Rock & Roll",
+          "Pop Rock"
+        ],
+        "id": 79858,
+        "barcode": [
+          "R 6055 A-1",
+          "R 6055 B-1",
+          "R 6055 A",
+          "R 6055 B"
+        ],
+        "master_id": 79858,
+        "master_url": "https://api.discogs.com/masters/79858",
+        "uri": "/master/79858-The-Beatles-The-Beatles-Movie-Medley",
+        "catno": "R 6055",
+        "title": "The Beatles - The Beatles' Movie Medley",
+        "thumb": "https://i.discogs.com/89dlGv7P9-OEDFhG0X8W8PT1GDuwc978Q548_N2HtTk/rs:fit/g:sm/q:40/h:150/w:150/czM6Ly9kaXNjb2dz/LWRhdGFiYXNlLWlt/YWdlcy9SLTExNDA2/MTgtMTUyNDc2NTQz/MS02NDk0LmpwZWc.jpeg",
+        "cover_image": "https://i.discogs.com/WQ56xlFuyqMfyO2bxuRNIZvxR0Y7Y7QZdXPR77I3w0c/rs:fit/g:sm/q:90/h:592/w:600/czM6Ly9kaXNjb2dz/LWRhdGFiYXNlLWlt/YWdlcy9SLTExNDA2/MTgtMTUyNDc2NTQz/MS02NDk0LmpwZWc.jpeg",
+        "resource_url": "https://api.discogs.com/masters/79858",
+        "community": {
+          "want": 1248,
+          "have": 5499
+        }
+      },
+      {
+        "country": "Mexico",
+        "year": "1978",
+        "format": [
+          "Vinyl",
+          "7\"",
+          "45 RPM",
+          "EP",
+          "Reissue",
+          "Stereo",
+          "Mono"
+        ],
+        "label": [
+          "Apple Records",
+          "EMI Capitol De Mexico, S.A. De C.V."
+        ],
+        "type": "master",
+        "genre": [
+          "Rock",
+          "Pop"
+        ],
+        "style": [
+          "Pop Rock"
+        ],
+        "id": 2056558,
+        "barcode": [
+          "EPEM1-10600",
+          "EPEM2-10600",
+          "EPEM-10600-1 13-VI-77 A.M.",
+          "EPEM-10600-2 16-XI-78 A A M."
+        ],
+        "master_id": 2056558,
+        "master_url": "https://api.discogs.com/masters/2056558",
+        "uri": "/master/2056558-The-Beatles-Let-It-Be",
+        "catno": "EPEM-10600",
+        "title": "The Beatles - Let It Be",
+        "thumb": "https://i.discogs.com/f_B_gGOlrUp2LO2bQbeYKl5x6GB0r4MqhGe9GDlMANo/rs:fit/g:sm/q:40/h:150/w:150/czM6Ly9kaXNjb2dz/LWRhdGFiYXNlLWlt/YWdlcy9SLTE5NDU3/ODUtMTI3MTM4ODA1/NS5qcGVn.jpeg",
+        "cover_image": "https://i.discogs.com/Km227W5b07dFT8XnSW7ozA9mCCW4fCsD37RWB3f9viY/rs:fit/g:sm/q:90/h:500/w:500/czM6Ly9kaXNjb2dz/LWRhdGFiYXNlLWlt/YWdlcy9SLTE5NDU3/ODUtMTI3MTM4ODA1/NS5qcGVn.jpeg",
+        "resource_url": "https://api.discogs.com/masters/2056558",
+        "community": {
+          "want": 109,
+          "have": 159
+        }
+      },
+      {
+        "country": "US",
+        "year": "1970",
+        "format": [
+          "Vinyl",
+          "7\"",
+          "Single Sided",
+          "45 RPM",
+          "Promo"
+        ],
+        "label": [
+          "Apple Records",
+          "Apple Records, Inc.",
+          "Capitol Records Pressing Plant, Los Angeles"
+        ],
+        "type": "master",
+        "genre": [
+          "Non-Music"
+        ],
+        "style": [
+          "Dialogue"
+        ],
+        "id": 558557,
+        "barcode": [
+          "PROMO 1970''D-1 ✲"
+        ],
+        "master_id": 558557,
+        "master_url": "https://api.discogs.com/masters/558557",
+        "uri": "/master/558557-The-Beatles-Dialogue-From-The-Motion-Picture-Let-It-Be",
+        "catno": "Beatles Promo-1970",
+        "title": "The Beatles - Dialogue From The Motion Picture \"Let It Be\"",
+        "thumb": "https://i.discogs.com/KND1LjeK2Tzd6e_aBfcfvFK8EXTLgVHfrsSOnFDQUbI/rs:fit/g:sm/q:40/h:150/w:150/czM6Ly9kaXNjb2dz/LWRhdGFiYXNlLWlt/YWdlcy9SLTMwOTE2/ODItMTMxNTMyMjM4/Ny5qcGVn.jpeg",
+        "cover_image": "https://i.discogs.com/Nr5wfNozr9RsziP1qE_cn7Uby0HVk7SunTmRR8Ml2lg/rs:fit/g:sm/q:90/h:597/w:599/czM6Ly9kaXNjb2dz/LWRhdGFiYXNlLWlt/YWdlcy9SLTMwOTE2/ODItMTMxNTMyMjM4/Ny5qcGVn.jpeg",
+        "resource_url": "https://api.discogs.com/masters/558557",
+        "community": {
+          "want": 165,
+          "have": 182
+        }
+      },
+      {
+        "country": "Taiwan",
+        "genre": [
+          "Pop"
+        ],
+        "format": [
+          "Vinyl",
+          "LP",
+          "Box Set",
+          "Unofficial Release"
+        ],
+        "style": [],
+        "id": 3218461,
+        "label": [
+          "KM 光美唱片",
+          "光美唱片企業有限公司"
+        ],
+        "type": "master",
+        "barcode": [],
+        "master_id": 3218461,
+        "master_url": "https://api.discogs.com/masters/3218461",
+        "uri": "/master/3218461-The-Beatles-The-Best-Of-Beatles",
+        "catno": "KM-1006",
+        "title": "The Beatles - The Best Of Beatles",
+        "thumb": "https://i.discogs.com/WcUBPbQcvswjqAuh__EWJavVtdy6xn_IsSPpC-GngjI/rs:fit/g:sm/q:40/h:150/w:150/czM6Ly9kaXNjb2dz/LWRhdGFiYXNlLWlt/YWdlcy9SLTc4OTEy/MjYtMTY5MzMyNTA1/MC0zNjU1LmpwZWc.jpeg",
+        "cover_image": "https://i.discogs.com/Vn8RQNPpmi5zm5vAORXAtyJGaXVo1y9fH_DOD1eLRw8/rs:fit/g:sm/q:90/h:618/w:600/czM6Ly9kaXNjb2dz/LWRhdGFiYXNlLWlt/YWdlcy9SLTc4OTEy/MjYtMTY5MzMyNTA1/MC0zNjU1LmpwZWc.jpeg",
+        "resource_url": "https://api.discogs.com/masters/3218461",
+        "community": {
+          "want": 1204,
+          "have": 60
+        }
+      },
+      {
+        "country": "Germany",
+        "genre": [
+          "Rock"
+        ],
+        "format": [
+          "Vinyl",
+          "LP",
+          "Limited Edition",
+          "Numbered",
+          "Unofficial Release"
+        ],
+        "style": [
+          "Rock & Roll",
+          "Pop Rock"
+        ],
+        "id": 642877,
+        "label": [
+          "The Swingin' Pig"
+        ],
+        "type": "master",
+        "barcode": [],
+        "master_id": 642877,
+        "master_url": "https://api.discogs.com/masters/642877",
+        "uri": "/master/642877-The-Beatles-Alternate-Let-It-Be",
+        "catno": "TSP 1000 - 4/2",
+        "title": "The Beatles - Alternate Let It Be",
+        "thumb": "https://i.discogs.com/j7bXWeBdYMRk1NcvjiBE71VoS7U7dfkxrkCVaWpUpI0/rs:fit/g:sm/q:40/h:150/w:150/czM6Ly9kaXNjb2dz/LWRhdGFiYXNlLWlt/YWdlcy9SLTM0NTUy/MjUtMTMzMTA0MjM3/OS5qcGVn.jpeg",
+        "cover_image": "https://i.discogs.com/7hidnnhD3AkqHmO069wKGfxHBYJzxPdP6938-L_V7l8/rs:fit/g:sm/q:90/h:499/w:500/czM6Ly9kaXNjb2dz/LWRhdGFiYXNlLWlt/YWdlcy9SLTM0NTUy/MjUtMTMzMTA0MjM3/OS5qcGVn.jpeg",
+        "resource_url": "https://api.discogs.com/masters/642877",
+        "community": {
+          "want": 105,
+          "have": 118
+        }
+      },
+      {
+        "country": "US",
+        "year": "1971",
+        "format": [
+          "Vinyl",
+          "LP",
+          "Unofficial Release"
+        ],
+        "label": [
+          "Silver Greatest"
+        ],
+        "type": "master",
+        "genre": [
+          "Rock"
+        ],
+        "style": [],
+        "id": 695902,
+        "barcode": [
+          "LB 11"
+        ],
+        "master_id": 695902,
+        "master_url": "https://api.discogs.com/masters/695902",
+        "uri": "/master/695902-The-Beatles-Let-It-Be-Live",
+        "catno": "LB-1",
+        "title": "The Beatles - Let It Be, Live",
+        "thumb": "https://i.discogs.com/sVMV9pHBo6VXtsPmK2B62RI5PlfxUblYom79ZivrZiY/rs:fit/g:sm/q:40/h:150/w:150/czM6Ly9kaXNjb2dz/LWRhdGFiYXNlLWlt/YWdlcy9SLTU3NTQ5/NDktMTQwMTc0NzEz/My03Njc0LmpwZWc.jpeg",
+        "cover_image": "https://i.discogs.com/-Z7RWI6e_uUhV1YZyqRsyeVON5LDM89S6dHAIiZDyiM/rs:fit/g:sm/q:90/h:336/w:446/czM6Ly9kaXNjb2dz/LWRhdGFiYXNlLWlt/YWdlcy9SLTU3NTQ5/NDktMTQwMTc0NzEz/My03Njc0LmpwZWc.jpeg",
+        "resource_url": "https://api.discogs.com/masters/695902",
+        "community": {
+          "want": 57,
+          "have": 111
+        }
+      },
+      {
+        "country": "US",
+        "year": "1970",
+        "format": [
+          "Vinyl",
+          "LP",
+          "Album",
+          "Stereo"
+        ],
+        "label": [
+          "Columbia",
+          "Columbia Records",
+          "CBS Inc.",
+          "Customatrix",
+          "Columbia Records Pressing Plant, Pitman"
+        ],
+        "type": "master",
+        "genre": [
+          "Jazz",
+          "Pop"
+        ],
+        "style": [
+          "Easy Listening"
+        ],
+        "id": 594382,
+        "barcode": [
+          "BMI",
+          "ASCAP",
+          "XSM 153520",
+          "XSM 153521",
+          "P",
+          "XSM 153520 1-B",
+          "XSM 15321 1B",
+          "P o XSM-153520 1C",
+          "P o XSM-153521 1C"
+        ],
+        "master_id": 594382,
+        "master_url": "https://api.discogs.com/masters/594382",
+        "uri": "/master/594382-The-Percy-Faith-Strings-The-Beatles-Album",
+        "catno": "C 30097",
+        "title": "The Percy Faith Strings - The Beatles Album",
+        "thumb": "https://i.discogs.com/_A6_dOTt1-pmT3oP7ORDpcH1SVfjiTFIVhHq1g5dAb0/rs:fit/g:sm/q:40/h:150/w:150/czM6Ly9kaXNjb2dz/LWRhdGFiYXNlLWlt/YWdlcy9SLTE2Njc0/NjAtMTQxMzgzMTk2/OC0xODY5LmpwZWc.jpeg",
+        "cover_image": "https://i.discogs.com/POva0VAMHpIWmYSZ36cHvyx7VlztBvQlFdmOfIXKu2c/rs:fit/g:sm/q:90/h:551/w:600/czM6Ly9kaXNjb2dz/LWRhdGFiYXNlLWlt/YWdlcy9SLTE2Njc0/NjAtMTQxMzgzMTk2/OC0xODY5LmpwZWc.jpeg",
+        "resource_url": "https://api.discogs.com/masters/594382",
+        "community": {
+          "want": 84,
+          "have": 1153
+        }
+      },
+      {
+        "country": "Japan",
+        "year": "1981",
+        "format": [
+          "Vinyl",
+          "7\"",
+          "45 RPM",
+          "Single"
+        ],
+        "label": [
+          "Odeon",
+          "EMI Records Ltd.",
+          "Toshiba EMI Ltd",
+          "Northern Songs Ltd."
+        ],
+        "type": "master",
+        "genre": [
+          "Rock",
+          "Pop"
+        ],
+        "style": [
+          "Ballad",
+          "Pop Rock"
+        ],
+        "id": 2579138,
+        "barcode": [
+          "JASRAC",
+          "¥ 700",
+          "EAS-17158-A",
+          "EAS-17158-B",
+          " EAS-17158-A 1S 23 〄",
+          "EAS-17158-B 1S 17 〄",
+          "EAS-17158-A 1S 2 〄 1-89",
+          "EAS-17158-B 1S 〄"
+        ],
+        "master_id": 2579138,
+        "master_url": "https://api.discogs.com/masters/2579138",
+        "uri": "/master/2579138-The-Beatles-Let-It-Be-Get-Back",
+        "catno": "EAS-17158",
+        "title": "The Beatles - Let It Be / Get Back",
+        "thumb": "https://i.discogs.com/LEOYjH0AVm4mMweLhyL8sOQByL0TIpmmiZctD15Ue3A/rs:fit/g:sm/q:40/h:150/w:150/czM6Ly9kaXNjb2dz/LWRhdGFiYXNlLWlt/YWdlcy9SLTQyNjUy/MzAtMTU4MzU1NTU0/OC02NTg3LmpwZWc.jpeg",
+        "cover_image": "https://i.discogs.com/-8s3yMFCMRUKotrO5nBMQWClGk29FjkaEn4vkpaaM58/rs:fit/g:sm/q:90/h:600/w:600/czM6Ly9kaXNjb2dz/LWRhdGFiYXNlLWlt/YWdlcy9SLTQyNjUy/MzAtMTU4MzU1NTU0/OC02NTg3LmpwZWc.jpeg",
+        "resource_url": "https://api.discogs.com/masters/2579138",
+        "community": {
+          "want": 54,
+          "have": 167
+        }
+      },
+      {
+        "country": "Europe",
+        "year": "2016",
+        "format": [
+          "Vinyl",
+          "LP",
+          "Unofficial Release"
+        ],
+        "label": [
+          "Phonofön Music"
+        ],
+        "type": "master",
+        "genre": [
+          "Pop"
+        ],
+        "style": [],
+        "id": 1714380,
+        "barcode": [],
+        "master_id": 1714380,
+        "master_url": "https://api.discogs.com/masters/1714380",
+        "uri": "/master/1714380-The-Beatles-Let-It-Be-The-Movie",
+        "catno": "PF 05",
+        "title": "The Beatles - Let It Be - The Movie",
+        "thumb": "https://i.discogs.com/JBkGMYwcxSBxDRVnL_86hv3gbEqUYko57WECV_cLmHY/rs:fit/g:sm/q:40/h:150/w:150/czM6Ly9kaXNjb2dz/LWRhdGFiYXNlLWlt/YWdlcy9SLTg0OTkx/MjAtMTQ2MjgyODY3/NC05NjYyLmpwZWc.jpeg",
+        "cover_image": "https://i.discogs.com/0GGA6BaMC3oC7Evv_HMt-Jkr6rrRimI1O9l3pRNJle4/rs:fit/g:sm/q:90/h:593/w:600/czM6Ly9kaXNjb2dz/LWRhdGFiYXNlLWlt/YWdlcy9SLTg0OTkx/MjAtMTQ2MjgyODY3/NC05NjYyLmpwZWc.jpeg",
+        "resource_url": "https://api.discogs.com/masters/1714380",
+        "community": {
+          "want": 33,
+          "have": 98
+        }
+      },
+      {
+        "country": "USA & Canada",
+        "year": "1974",
+        "format": [
+          "Vinyl",
+          "LP",
+          "Album",
+          "Quadraphonic"
+        ],
+        "label": [
+          "Longines Symphonette Society",
+          "Longines Symphonette Society",
+          "Longines Symphonette Society"
+        ],
+        "type": "master",
+        "genre": [
+          "Pop",
+          "Stage & Screen"
+        ],
+        "style": [
+          "Music Hall",
+          "Ballad"
+        ],
+        "id": 1354992,
+        "barcode": [
+          "(LWS 1146 A BW)",
+          "(LWS 1146 B BW)",
+          "LWS-1146-A-E-1 T v c A",
+          "LWS-1146-B-E-1 T v c A"
+        ],
+        "master_id": 1354992,
+        "master_url": "https://api.discogs.com/masters/1354992",
+        "uri": "/master/1354992-The-Longines-Symphonette-By-The-Beatles",
+        "catno": "LS 313-C",
+        "title": "The Longines Symphonette - By The Beatles",
+        "thumb": "https://i.discogs.com/-Oy9nQ1rLCgh_kKKF-JwlZ0SGFLUPXXEHex-NJBRDx0/rs:fit/g:sm/q:40/h:150/w:150/czM6Ly9kaXNjb2dz/LWRhdGFiYXNlLWlt/YWdlcy9SLTU4NDY5/MDItMTQ1NDcyODQ5/OS03ODMxLmpwZWc.jpeg",
+        "cover_image": "https://i.discogs.com/pAbYx9JDQEGm3WTYGVsVuMp28ydVYL9g8XEne8hVvOE/rs:fit/g:sm/q:90/h:597/w:600/czM6Ly9kaXNjb2dz/LWRhdGFiYXNlLWlt/YWdlcy9SLTU4NDY5/MDItMTQ1NDcyODQ5/OS03ODMxLmpwZWc.jpeg",
+        "resource_url": "https://api.discogs.com/masters/1354992",
+        "community": {
+          "want": 19,
+          "have": 346
+        }
+      },
+      {
+        "country": "UK",
+        "year": "1973",
+        "format": [
+          "Vinyl",
+          "LP",
+          "Compilation",
+          "Stereo"
+        ],
+        "label": [
+          "Apple Records",
+          "Apple Records",
+          "The Gramophone Co. Ltd.",
+          "Northern Songs Ltd.",
+          "Startling Music Ltd.",
+          "Harrisongs Ltd.",
+          "Northern Songs",
+          "Harrisongs Ltd.",
+          "Startling Music",
+          "Garrod & Lofthouse Ltd.",
+          "Garrod & Lofthouse Ltd.",
+          "The Gramophone Co. Ltd."
+        ],
+        "type": "master",
+        "genre": [
+          "Rock"
+        ],
+        "style": [
+          "Pop Rock",
+          "Psychedelic Rock"
+        ],
+        "id": 24155,
+        "barcode": [
+          "PCS 7181",
+          "PCS 7182",
+          "YEX 909",
+          "YEX 910",
+          "YEX 911",
+          "YEX 912",
+          "YEX 909-1",
+          "YEX 910-3",
+          "YEX 911-3",
+          "YEX 912-1",
+          "YEX 909-2",
+          "YEX 910-2",
+          "YEX 911-2",
+          "YEX 912-1",
+          "YEX 909-5",
+          "YEX 910-5",
+          "YEX 911-5",
+          "YEX 912-3",
+          "YEX 909-4  DTO  ж5",
+          "YEX 910-5  PPO   1",
+          "YEX 911-6   DH  1",
+          "YEX 912-3  PDH  1",
+          "YEX 909-4 MAP 2",
+          "YEX 910-2 MMA 1",
+          "YEX 911-3 MRH 51",
+          "YEX 912-1 MLR 8",
+          "YEX 909-4 MOL 1",
+          "YEX 910-3 MOM 1",
+          "YEX 911-3 MMT 5 1",
+          "YEX 912-1 ORT 8",
+          "YEX 909-1 GHO 2",
+          "YEX 910-3 GHD 2",
+          "YEX 911-2 GNR 4",
+          "YEX 912-1 RDT 4",
+          "YEX 909-4 MHD 2",
+          "YEX 910-3 MAG 8",
+          "YEX 911-3 MMM 5 1",
+          "YEX 912-1 OMG 5",
+          "YEX 909-1 ATD 3",
+          "YEX 910-3 MDG 1",
+          "YEX 911-3 AHH 5 1",
+          "YEX 912-1 MMM 8",
+          "YEX 909-2 AGR 1",
+          "YEX 910-3 ARD 5",
+          "YEX 911-3 RPR 5 1",
+          "YEX 912-1 AHR 5",
+          "YEX 909-1 GOO 3",
+          "YEX 910-3 RDH 2",
+          "YEX 911-3 GOD 1",
+          "YEX 912-1 RDO 4",
+          "YEX 909-4  MTR  2",
+          "YEX 910-3  MHP  3",
+          "YEX 911-3  MHG  5",
+          "YEX 912-1  OPG  8",
+          "YEX 909-4 MPT 2",
+          "YEX 910-3 DPM 3",
+          "YEX 911-2 OPM 6",
+          "YEX 912-1 AAO 5",
+          "YEX 909-1 GOG 3",
+          "YEX 910-3 RDL 1",
+          "YEX 911-2 GGG 2",
+          "YEX 912-1 GPD 1",
+          "YEX 909-2 RAR 1",
+          "YEX 910-3 RRT 1",
+          "YEX 911-3 GOD 1",
+          "YEX 912-1 RDO 1",
+          "YEX 909-2 ROG 3",
+          "YEX 910-3 RPGDG 5",
+          "YEX 911-2 RHO 4",
+          "YEX 912-1 ALD 6",
+          "YEX 909-2 GLR 3",
+          "YEX 910-2 GOL 1",
+          "YEX 911-2 GAD 3",
+          "YEX 912-1 GPL 1",
+          "YEX 909-2 RLM 1",
+          "YEX 910-3 RML 1",
+          "YEX 911-2 GRR 3",
+          "YEX 912-1 ADA 1",
+          "YEX 909-4 MOL 1",
+          "YEX 910-3 MOM 1",
+          "YEX 911-3 MPG 5 1",
+          "YEX 912-1 OAD 5"
+        ],
+        "master_id": 24155,
+        "master_url": "https://api.discogs.com/masters/24155",
+        "uri": "/master/24155-The-Beatles-1967-1970",
+        "catno": "PCSP 718",
+        "title": "The Beatles - 1967-1970",
+        "thumb": "https://i.discogs.com/tRVAeCJP2lmiH4cAzbbEaaBtf-_Hg-Ga49k0Tuvm8s8/rs:fit/g:sm/q:40/h:150/w:150/czM6Ly9kaXNjb2dz/LWRhdGFiYXNlLWlt/YWdlcy9SLTg1MTUx/OC0xNzYzODE1NTYy/LTc5ODQuanBlZw.jpeg",
+        "cover_image": "https://i.discogs.com/ekKuH8pOhlV8YODo_pmok2ytXo36-lerB96iYAOsYdI/rs:fit/g:sm/q:90/h:592/w:600/czM6Ly9kaXNjb2dz/LWRhdGFiYXNlLWlt/YWdlcy9SLTg1MTUx/OC0xNzYzODE1NTYy/LTc5ODQuanBlZw.jpeg",
+        "resource_url": "https://api.discogs.com/masters/24155",
+        "community": {
+          "want": 85140,
+          "have": 275617
+        }
+      },
+      {
+        "country": "UK",
+        "year": "1972",
+        "format": [
+          "Vinyl",
+          "LP",
+          "Album"
+        ],
+        "label": [
+          "Windmill",
+          "West Brothers Printers Limited",
+          "Northern Songs",
+          "Harrisongs Ltd."
+        ],
+        "type": "master",
+        "genre": [
+          "Rock",
+          "Pop"
+        ],
+        "style": [
+          "Pop Rock"
+        ],
+        "id": 790925,
+        "barcode": [
+          "MCPS",
+          "WMD+130+A 1",
+          "WMD+130+B F"
+        ],
+        "master_id": 790925,
+        "master_url": "https://api.discogs.com/masters/790925",
+        "uri": "/master/790925-Studio-Five-Orchestra-Singers-Chorus-The-Beatles-Golden-Songs",
+        "catno": "WMD 130",
+        "title": "Studio Five Orchestra Singers & Chorus - The Beatles Golden Songs",
+        "thumb": "https://i.discogs.com/Nzvs7Yr43iZ7gq_A3EQJFyUWXy_tNnjehKcyqjR8RIQ/rs:fit/g:sm/q:40/h:150/w:150/czM6Ly9kaXNjb2dz/LWRhdGFiYXNlLWlt/YWdlcy9SLTU3NDQ1/MTEtMTQ0ODMwNDg5/Ny01OTgyLm1wbw.jpeg",
+        "cover_image": "https://i.discogs.com/Wba0rmljE1KN5eL7Hfdx8QXr40MuGM9lwE-72SvrTjo/rs:fit/g:sm/q:90/h:608/w:600/czM6Ly9kaXNjb2dz/LWRhdGFiYXNlLWlt/YWdlcy9SLTU3NDQ1/MTEtMTQ0ODMwNDg5/Ny01OTgyLm1wbw.jpeg",
+        "resource_url": "https://api.discogs.com/masters/790925",
+        "community": {
+          "want": 41,
+          "have": 810
+        }
+      },
+      {
+        "country": "France",
+        "genre": [
+          "Pop",
+          "Classical"
+        ],
+        "format": [
+          "Vinyl",
+          "LP",
+          "Album"
+        ],
+        "style": [
+          "Neo-Classical",
+          "Easy Listening"
+        ],
+        "id": 399796,
+        "label": [
+          "La Voix De Son Maître",
+          "Les Industries Musicales Et Electriques Pathé Marconi",
+          "Pathé Marconi",
+          "Offset France"
+        ],
+        "type": "master",
+        "barcode": [
+          "Ⓣ",
+          "BIEM",
+          "11041 A 2 M6 273695",
+          "11041 B 21 M6 273696"
+        ],
+        "master_id": 399796,
+        "master_url": "https://api.discogs.com/masters/399796",
+        "uri": "/master/399796-Franck-Pourcel-Et-Son-Grand-Orchestre-Franck-Pourcel-Meets-The-Beatles",
+        "catno": "2 C 062-11041",
+        "title": "Franck Pourcel Et Son Grand Orchestre - Franck Pourcel Meets The Beatles",
+        "thumb": "https://i.discogs.com/uGA4U0sShXXcYvPjUs7yKHVCXBOP7WOOMfYtVvBwfiU/rs:fit/g:sm/q:40/h:150/w:150/czM6Ly9kaXNjb2dz/LWRhdGFiYXNlLWlt/YWdlcy9SLTE5MTc4/OTgwLTE2MjQ0NjQ0/MDAtNzg3Mi5qcGVn.jpeg",
+        "cover_image": "https://i.discogs.com/N35iFnm5qVtkBkmIifMNjnovD-0EVnDLEe6ef7X0sR4/rs:fit/g:sm/q:90/h:594/w:600/czM6Ly9kaXNjb2dz/LWRhdGFiYXNlLWlt/YWdlcy9SLTE5MTc4/OTgwLTE2MjQ0NjQ0/MDAtNzg3Mi5qcGVn.jpeg",
+        "resource_url": "https://api.discogs.com/masters/399796",
+        "community": {
+          "want": 337,
+          "have": 957
+        }
+      },
+      {
+        "country": "US",
+        "year": "1973",
+        "format": [
+          "Vinyl",
+          "LP",
+          "Unofficial Release",
+          "White Label"
+        ],
+        "label": [
+          "Contra Band Music"
+        ],
+        "type": "master",
+        "genre": [
+          "Rock",
+          "Pop"
+        ],
+        "style": [],
+        "id": 3782504,
+        "barcode": [
+          "Side A: TB-4020-A",
+          "Side B: TB-4020-B",
+          "Side C: TB-4020-C",
+          "Side D: TB-4020-D"
+        ],
+        "master_id": 3782504,
+        "master_url": "https://api.discogs.com/masters/3782504",
+        "uri": "/master/3782504-The-Beatles-Cinelogue-Let-It-Be",
+        "catno": "TB 4020",
+        "title": "The Beatles - Cinelogue Let It Be",
+        "thumb": "https://i.discogs.com/hUklvJmEZM4-oEoMLZcEzifUgVV1Cw_HC3pVxkROdYI/rs:fit/g:sm/q:40/h:150/w:150/czM6Ly9kaXNjb2dz/LWRhdGFiYXNlLWlt/YWdlcy9SLTg2NTYx/NTUtMTQ2NjAyMDg0/NS00NzI1LmpwZWc.jpeg",
+        "cover_image": "https://i.discogs.com/gXatX3CyON_5Zfqm3ST7Ors4CmouqKtb3qLt3owPifk/rs:fit/g:sm/q:90/h:596/w:600/czM6Ly9kaXNjb2dz/LWRhdGFiYXNlLWlt/YWdlcy9SLTg2NTYx/NTUtMTQ2NjAyMDg0/NS00NzI1LmpwZWc.jpeg",
+        "resource_url": "https://api.discogs.com/masters/3782504",
+        "community": {
+          "want": 22,
+          "have": 79
+        }
+      },
+      {
+        "country": "Germany",
+        "year": "1983",
+        "format": [
+          "Vinyl",
+          "LP",
+          "Album",
+          "Stereo"
+        ],
+        "label": [
+          "TELDEC",
+          "TELDEC Schallplatten GmbH",
+          "TELDEC Schallplatten GmbH",
+          "TELDEC Schallplatten GmbH",
+          "TELDEC Schallplatten GmbH",
+          "Teldec-Studio, Berlin",
+          "Teldec-Press GmbH"
+        ],
+        "type": "master",
+        "genre": [
+          "Pop",
+          "Classical"
+        ],
+        "style": [],
+        "id": 452221,
+        "barcode": [
+          "GEMA",
+          "LC 3706",
+          "AS",
+          "CS-B-I റ A C-6.25 579-01-1",
+          "CS-B-I A റ C-6.25 579-01-2"
+        ],
+        "master_id": 452221,
+        "master_url": "https://api.discogs.com/masters/452221",
+        "uri": "/master/452221-Die-12-Cellisten-Der-Berliner-Philharmoniker-The-Beatles-In-Classic",
+        "catno": "6.25 579 AS",
+        "title": "Die 12 Cellisten Der Berliner Philharmoniker - The Beatles In Classic",
+        "thumb": "https://i.discogs.com/p-OOXAaV-j-3Xy8FwXDJESaznxOUrAfqmlFMkBD_c2Y/rs:fit/g:sm/q:40/h:150/w:150/czM6Ly9kaXNjb2dz/LWRhdGFiYXNlLWlt/YWdlcy9SLTIzNTA4/NzAtMTUzNDY5NTI1/My04MTcyLmpwZWc.jpeg",
+        "cover_image": "https://i.discogs.com/u32sldC6RAWKAF5pvCykRxGOkbJfAXoYtuXdNXNVBVM/rs:fit/g:sm/q:90/h:600/w:600/czM6Ly9kaXNjb2dz/LWRhdGFiYXNlLWlt/YWdlcy9SLTIzNTA4/NzAtMTUzNDY5NTI1/My04MTcyLmpwZWc.jpeg",
+        "resource_url": "https://api.discogs.com/masters/452221",
+        "community": {
+          "want": 89,
+          "have": 823
+        }
+      }
+    ]
+  }
+}

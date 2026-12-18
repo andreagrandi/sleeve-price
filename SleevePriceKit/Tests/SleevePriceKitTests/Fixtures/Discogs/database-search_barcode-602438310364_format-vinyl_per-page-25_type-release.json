@@ -1,0 +1,91 @@
+{
+  "request": {
+    "path": "/database/search",
+    "query": {
+      "barcode": "602438310364",
+      "type": "release",
+      "format": "Vinyl",
+      "per_page": "25"
+    }
+  },
+  "status": 200,
+  "headers": {
+    "content-type": "application/json",
+    "x-discogs-ratelimit": "60",
+    "x-discogs-ratelimit-remaining": "51",
+    "x-discogs-ratelimit-used": "9"
+  },
+  "body": {
+    "pagination": {
+      "page": 1,
+      "pages": 1,
+      "per_page": 25,
+      "items": 1,
+      "urls": {}
+    },
+    "results": [
+      {
+        "country": "US",
+        "year": "2021",
+        "format": [
+          "Vinyl",
+          "LP",
+          "Album",
+          "Reissue"
+        ],
+        "label": [
+          "Apple Records",
+          "Capitol Records",
+          "Apple Records",
+          "Capitol Records",
+          "Universal Music Enterprises",
+          "Universal Music Group",
+          "Capitol Records",
+          "Calderstone Productions Limited",
+          "Apple Corps Ltd.",
+          "Calderstone Productions Limited",
+          "Apple Corps Ltd.",
+          "Barnes & Noble",
+          "Sony Tunes",
+          "Harrisongs Ltd."
+        ],
+        "type": "release",
+        "genre": [
+          "Rock"
+        ],
+        "style": [
+          "Pop Rock"
+        ],
+        "id": 20801179,
+        "barcode": [
+          "6 02438 31036 4"
+        ],
+        "master_id": 24212,
+        "master_url": "https://api.discogs.com/masters/24212",
+        "uri": "/release/20801179-The-Beatles-Let-It-Be",
+        "catno": "B0033806-01",
+        "title": "The Beatles - Let It Be",
+        "thumb": "https://i.discogs.com/ciMwHSSXcgquDHWUHw8xPukeCtivKWB1VXB2EZbvukU/rs:fit/g:sm/q:40/h:150/w:150/czM6Ly9kaXNjb2dz/LWRhdGFiYXNlLWlt/YWdlcy9SLTIwODAx/MTc5LTE3MzU2Nzc4/NjYtOTY5Ni5qcGVn.jpeg",
+        "cover_image": "https://i.discogs.com/horV0muVw9GeOM-2cK6cUJFMP6seuAkoJD5BsdWWyhE/rs:fit/g:sm/q:90/h:591/w:600/czM6Ly9kaXNjb2dz/LWRhdGFiYXNlLWlt/YWdlcy9SLTIwODAx/MTc5LTE3MzU2Nzc4/NjYtOTY5Ni5qcGVn.jpeg",
+        "resource_url": "https://api.discogs.com/releases/20801179",
+        "community": {
+          "want": 364,
+          "have": 232
+        },
+        "format_quantity": 1,
+        "formats": [
+          {
+            "name": "Vinyl",
+            "qty": "1",
+            "text": "Tote Bag",
+            "descriptions": [
+              "LP",
+              "Album",
+              "Reissue"
+            ]
+          }
+        ]
+      }
+    ]
+  }
+}

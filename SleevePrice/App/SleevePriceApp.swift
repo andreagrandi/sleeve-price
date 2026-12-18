@@ -4,13 +4,15 @@ import SwiftUI
 @main
 struct SleevePriceApp: App {
     /// One client for the whole app. Credentials are read once at launch.
-    let discogsClient = DiscogsClient(credentials: DiscogsCredentials(bundle: .main))
+    let discogsClient = Self.makeDiscogsClient()
 
     var body: some Scene {
         WindowGroup {
             #if DEBUG
             if ProcessInfo.processInfo.arguments.contains("-componentGallery") {
                 ComponentGallery()
+            } else if ProcessInfo.processInfo.arguments.contains("-discogsCheck") {
+                DiscogsCheckView(client: discogsClient)
             } else {
                 RootView()
             }
@@ -18,5 +20,18 @@ struct SleevePriceApp: App {
             RootView()
             #endif
         }
+    }
+
+    private static func makeDiscogsClient() -> DiscogsClient {
+        #if DEBUG
+        if ProcessInfo.processInfo.arguments.contains("-UseDiscogsFixtures") {
+            // The fixture protocol ignores credentials, but the client refuses to send without them.
+            return DiscogsClient(
+                credentials: DiscogsCredentials(key: "fixtures", secret: "fixtures"),
+                session: FixtureURLProtocol.session()
+            )
+        }
+        #endif
+        return DiscogsClient(credentials: DiscogsCredentials(bundle: .main))
     }
 }

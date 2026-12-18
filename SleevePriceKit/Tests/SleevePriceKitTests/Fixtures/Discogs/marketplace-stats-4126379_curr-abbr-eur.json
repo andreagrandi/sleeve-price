@@ -1,0 +1,23 @@
+{
+  "request": {
+    "path": "/marketplace/stats/4126379",
+    "query": {
+      "curr_abbr": "EUR"
+    }
+  },
+  "status": 200,
+  "headers": {
+    "content-type": "application/json",
+    "x-discogs-ratelimit": "60",
+    "x-discogs-ratelimit-remaining": "46",
+    "x-discogs-ratelimit-used": "14"
+  },
+  "body": {
+    "num_for_sale": 12,
+    "lowest_price": {
+      "value": 40.0,
+      "currency": "EUR"
+    },
+    "blocked_from_sale": false
+  }
+}

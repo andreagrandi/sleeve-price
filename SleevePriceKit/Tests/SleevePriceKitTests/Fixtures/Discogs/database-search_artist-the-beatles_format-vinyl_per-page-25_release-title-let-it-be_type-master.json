@@ -1,0 +1,485 @@
+{
+  "request": {
+    "path": "/database/search",
+    "query": {
+      "artist": "The Beatles",
+      "release_title": "Let It Be",
+      "type": "master",
+      "format": "Vinyl",
+      "per_page": "25"
+    }
+  },
+  "status": 200,
+  "headers": {
+    "content-type": "application/json",
+    "x-discogs-ratelimit": "60",
+    "x-discogs-ratelimit-remaining": "52",
+    "x-discogs-ratelimit-used": "8"
+  },
+  "body": {
+    "pagination": {
+      "page": 1,
+      "pages": 1,
+      "per_page": 25,
+      "items": 10,
+      "urls": {}
+    },
+    "results": [
+      {
+        "country": "UK",
+        "year": "1970",
+        "format": [
+          "Vinyl",
+          "LP",
+          "Album",
+          "Stereo"
+        ],
+        "label": [
+          "Apple Records",
+          "Apple Records",
+          "Garrod & Lofthouse",
+          "Northern Songs",
+          "Harrisongs"
+        ],
+        "type": "master",
+        "genre": [
+          "Rock"
+        ],
+        "style": [
+          "Pop Rock"
+        ],
+        "id": 24212,
+        "barcode": [
+          "NCB",
+          "YEX 773-2U AT 1 8",
+          "YEX 774-2U CP 2",
+          "YEX 773-2U",
+          "YEX 774-3U",
+          "YEX 773-2U GDP 1 6",
+          "YEX 774-2U GGM 2",
+          "YEX 773-2U GL 2",
+          "YEX 774-2U P [2] 1",
+          "YEX 773-2U GDR",
+          "YEX 774-3U GMG 6",
+          "YEX 773-2U TG",
+          "YEX 774-3U GRP 24",
+          "YEX 773-2U OO 1",
+          "YEX 774-2U GT 2",
+          "YEX 773-2U TT 1",
+          "YEX 774-3U GAP 2",
+          "YEX 773-3U  GMR 5",
+          "YEX 774-2U  TD 4",
+          "YEX  773-2U A0 1 7",
+          "YEX  773-2U 0 11 5",
+          "YEX 773-2U  PT 17",
+          "YEX 774-3U  GAP 2",
+          "YEX 773-2U GML 1",
+          "YEX 774-2U GDO 3",
+          "YEX 774-2U GGM 2",
+          "YEX 774-2U GGG 6",
+          "YEX 773-3U  GAA 2 4",
+          "YEX 774-3U  GLG 2",
+          "YEX 773-2U  GGD 1",
+          "YEX 774-2U  AT 2"
+        ],
+        "master_id": 24212,
+        "master_url": "https://api.discogs.com/masters/24212",
+        "uri": "/master/24212-The-Beatles-Let-It-Be",
+        "catno": "PCS 7096",
+        "title": "The Beatles - Let It Be",
+        "thumb": "https://i.discogs.com/fcPpnTrIfWrpSTa1bTS-AaTtgJFifysJibVIwTG7nls/rs:fit/g:sm/q:40/h:150/w:150/czM6Ly9kaXNjb2dz/LWRhdGFiYXNlLWlt/YWdlcy9SLTU3ODc5/NDQtMTYxNDU5MjYz/NS0xMDQ2LmpwZWc.jpeg",
+        "cover_image": "https://i.discogs.com/bQdMQbKkjypufFFF5VJ9HedX3M8xRP1LQNlEY2W_8q4/rs:fit/g:sm/q:90/h:592/w:600/czM6Ly9kaXNjb2dz/LWRhdGFiYXNlLWlt/YWdlcy9SLTU3ODc5/NDQtMTYxNDU5MjYz/NS0xMDQ2LmpwZWc.jpeg",
+        "resource_url": "https://api.discogs.com/masters/24212",
+        "community": {
+          "want": 266659,
+          "have": 283321
+        }
+      },
+      {
+        "country": "Mexico",
+        "year": "1978",
+        "format": [
+          "Vinyl",
+          "7\"",
+          "45 RPM",
+          "EP",
+          "Reissue",
+          "Stereo",
+          "Mono"
+        ],
+        "label": [
+          "Apple Records",
+          "EMI Capitol De Mexico, S.A. De C.V."
+        ],
+        "type": "master",
+        "genre": [
+          "Rock",
+          "Pop"
+        ],
+        "style": [
+          "Pop Rock"
+        ],
+        "id": 2056558,
+        "barcode": [
+          "EPEM1-10600",
+          "EPEM2-10600",
+          "EPEM-10600-1 13-VI-77 A.M.",
+          "EPEM-10600-2 16-XI-78 A A M."
+        ],
+        "master_id": 2056558,
+        "master_url": "https://api.discogs.com/masters/2056558",
+        "uri": "/master/2056558-The-Beatles-Let-It-Be",
+        "catno": "EPEM-10600",
+        "title": "The Beatles - Let It Be",
+        "thumb": "https://i.discogs.com/f_B_gGOlrUp2LO2bQbeYKl5x6GB0r4MqhGe9GDlMANo/rs:fit/g:sm/q:40/h:150/w:150/czM6Ly9kaXNjb2dz/LWRhdGFiYXNlLWlt/YWdlcy9SLTE5NDU3/ODUtMTI3MTM4ODA1/NS5qcGVn.jpeg",
+        "cover_image": "https://i.discogs.com/Km227W5b07dFT8XnSW7ozA9mCCW4fCsD37RWB3f9viY/rs:fit/g:sm/q:90/h:500/w:500/czM6Ly9kaXNjb2dz/LWRhdGFiYXNlLWlt/YWdlcy9SLTE5NDU3/ODUtMTI3MTM4ODA1/NS5qcGVn.jpeg",
+        "resource_url": "https://api.discogs.com/masters/2056558",
+        "community": {
+          "want": 109,
+          "have": 159
+        }
+      },
+      {
+        "country": "UK",
+        "year": "1970",
+        "format": [
+          "Vinyl",
+          "7\"",
+          "45 RPM",
+          "Single"
+        ],
+        "label": [
+          "Apple Records",
+          "Northern Songs",
+          "Apple Records",
+          "The Gramophone Co. Ltd."
+        ],
+        "type": "master",
+        "genre": [
+          "Rock"
+        ],
+        "style": [
+          "Rock & Roll",
+          "Pop Rock"
+        ],
+        "id": 54533,
+        "barcode": [
+          "NCB",
+          "KT",
+          "7YCE.21407",
+          "7YCE.21408",
+          "7YCE 21407-1U HM KT 5",
+          "A̷P̷P̷L̷E̷ ̷1̷0̷0̷2̷ ̷A̷-̷1̷  7YCE 21408-1U HP KT 7",
+          "7YCE 21407-1U PR KT 2",
+          "A̷P̷P̷L̷E̷ ̷1̷0̷0̷2̷ ̷A̷-̷1̷ 7YCE 21408-1U OM KT 3",
+          "7YCE 21407-1U LP KT 4",
+          "A̷P̷P̷L̷E̷ ̷1̷0̷0̷2̷ ̷A̷-̷1̷  7YCE 21408-1U PP KT 2",
+          "7YCE 21408-1U  GTH KT 6",
+          "A̷P̷P̷L̷E̷S ̷1̷0̷0̷2̷ ̷A̷-̷1̷ 7YCE 21408-1U  GLG KT 7"
+        ],
+        "master_id": 54533,
+        "master_url": "https://api.discogs.com/masters/54533",
+        "uri": "/master/54533-The-Beatles-Let-It-Be",
+        "catno": "R 5833",
+        "title": "The Beatles - Let It Be",
+        "thumb": "https://i.discogs.com/qHhCPwn7a885x0UUeM7rEkhRWKOmn3PZ6GYOVjthsNE/rs:fit/g:sm/q:40/h:150/w:150/czM6Ly9kaXNjb2dz/LWRhdGFiYXNlLWlt/YWdlcy9SLTQxNDI5/MzMtMTM1NjczNzY2/NC03OTgyLmpwZWc.jpeg",
+        "cover_image": "https://i.discogs.com/hkrAF7woOtjUi118o2gwIqQHvenBVcuH-gAZ6HYZNR8/rs:fit/g:sm/q:90/h:587/w:587/czM6Ly9kaXNjb2dz/LWRhdGFiYXNlLWlt/YWdlcy9SLTQxNDI5/MzMtMTM1NjczNzY2/NC03OTgyLmpwZWc.jpeg",
+        "resource_url": "https://api.discogs.com/masters/54533",
+        "community": {
+          "want": 10362,
+          "have": 28851
+        }
+      },
+      {
+        "country": "Europe",
+        "year": "2003",
+        "format": [
+          "Vinyl",
+          "LP",
+          "Album",
+          "Misprint",
+          "Stereo",
+          "Vinyl",
+          "7\"",
+          "33 ⅓ RPM",
+          "Misprint",
+          "Mono"
+        ],
+        "label": [
+          "Parlophone",
+          "Apple Records",
+          "EMI",
+          "EMI",
+          "Apple Corps Ltd.",
+          "EMI Records Ltd.",
+          "Apple Corps Ltd.",
+          "EMI Records Ltd.",
+          "Record Industry",
+          "Northern Songs Ltd.",
+          "Harrisongs Ltd.",
+          "Startling Music Ltd.",
+          "Lenono Music",
+          "MPL Communications Ltd."
+        ],
+        "type": "master",
+        "genre": [
+          "Rock",
+          "Non-Music",
+          "Pop"
+        ],
+        "style": [
+          "Pop Rock",
+          "Dialogue"
+        ],
+        "id": 59442,
+        "barcode": [
+          "724359543802",
+          "7 24359 54380 2",
+          "LC0299",
+          "BEL BIEM",
+          "PM",
+          "5954380 1A1 SRz",
+          "5954380 1B1 SRz",
+          "5954380 1A1",
+          "5954380 1B1"
+        ],
+        "master_id": 59442,
+        "master_url": "https://api.discogs.com/masters/59442",
+        "uri": "/master/59442-The-Beatles-Let-It-Be-Naked",
+        "catno": "07243 595438 0 2",
+        "title": "The Beatles - Let It Be... Naked",
+        "thumb": "https://i.discogs.com/qLXapmkCWz6eQmFGo3QX-ba7FVeGc50jYFe9VbUBQoA/rs:fit/g:sm/q:40/h:150/w:150/czM6Ly9kaXNjb2dz/LWRhdGFiYXNlLWlt/YWdlcy9SLTM3NTUw/MC0xNzUzNjI5OTA2/LTc3MTkuanBlZw.jpeg",
+        "cover_image": "https://i.discogs.com/gbX4uw3o2d7TW-nhBLB0x2Lcqm3pOhhTMsrAGlcgLSE/rs:fit/g:sm/q:90/h:589/w:600/czM6Ly9kaXNjb2dz/LWRhdGFiYXNlLWlt/YWdlcy9SLTM3NTUw/MC0xNzUzNjI5OTA2/LTc3MTkuanBlZw.jpeg",
+        "resource_url": "https://api.discogs.com/masters/59442",
+        "community": {
+          "want": 11041,
+          "have": 31442
+        }
+      },
+      {
+        "country": "US",
+        "year": "1971",
+        "format": [
+          "Vinyl",
+          "LP",
+          "Unofficial Release"
+        ],
+        "label": [
+          "Silver Greatest"
+        ],
+        "type": "master",
+        "genre": [
+          "Rock"
+        ],
+        "style": [],
+        "id": 695902,
+        "barcode": [
+          "LB 11"
+        ],
+        "master_id": 695902,
+        "master_url": "https://api.discogs.com/masters/695902",
+        "uri": "/master/695902-The-Beatles-Let-It-Be-Live",
+        "catno": "LB-1",
+        "title": "The Beatles - Let It Be, Live",
+        "thumb": "https://i.discogs.com/sVMV9pHBo6VXtsPmK2B62RI5PlfxUblYom79ZivrZiY/rs:fit/g:sm/q:40/h:150/w:150/czM6Ly9kaXNjb2dz/LWRhdGFiYXNlLWlt/YWdlcy9SLTU3NTQ5/NDktMTQwMTc0NzEz/My03Njc0LmpwZWc.jpeg",
+        "cover_image": "https://i.discogs.com/-Z7RWI6e_uUhV1YZyqRsyeVON5LDM89S6dHAIiZDyiM/rs:fit/g:sm/q:90/h:336/w:446/czM6Ly9kaXNjb2dz/LWRhdGFiYXNlLWlt/YWdlcy9SLTU3NTQ5/NDktMTQwMTc0NzEz/My03Njc0LmpwZWc.jpeg",
+        "resource_url": "https://api.discogs.com/masters/695902",
+        "community": {
+          "want": 57,
+          "have": 111
+        }
+      },
+      {
+        "country": "US",
+        "year": "1973",
+        "format": [
+          "Vinyl",
+          "LP",
+          "Unofficial Release",
+          "White Label"
+        ],
+        "label": [
+          "Contra Band Music"
+        ],
+        "type": "master",
+        "genre": [
+          "Rock",
+          "Pop"
+        ],
+        "style": [],
+        "id": 3782504,
+        "barcode": [
+          "Side A: TB-4020-A",
+          "Side B: TB-4020-B",
+          "Side C: TB-4020-C",
+          "Side D: TB-4020-D"
+        ],
+        "master_id": 3782504,
+        "master_url": "https://api.discogs.com/masters/3782504",
+        "uri": "/master/3782504-The-Beatles-Cinelogue-Let-It-Be",
+        "catno": "TB 4020",
+        "title": "The Beatles - Cinelogue Let It Be",
+        "thumb": "https://i.discogs.com/hUklvJmEZM4-oEoMLZcEzifUgVV1Cw_HC3pVxkROdYI/rs:fit/g:sm/q:40/h:150/w:150/czM6Ly9kaXNjb2dz/LWRhdGFiYXNlLWlt/YWdlcy9SLTg2NTYx/NTUtMTQ2NjAyMDg0/NS00NzI1LmpwZWc.jpeg",
+        "cover_image": "https://i.discogs.com/gXatX3CyON_5Zfqm3ST7Ors4CmouqKtb3qLt3owPifk/rs:fit/g:sm/q:90/h:596/w:600/czM6Ly9kaXNjb2dz/LWRhdGFiYXNlLWlt/YWdlcy9SLTg2NTYx/NTUtMTQ2NjAyMDg0/NS00NzI1LmpwZWc.jpeg",
+        "resource_url": "https://api.discogs.com/masters/3782504",
+        "community": {
+          "want": 22,
+          "have": 79
+        }
+      },
+      {
+        "country": "Germany",
+        "genre": [
+          "Rock"
+        ],
+        "format": [
+          "Vinyl",
+          "LP",
+          "Limited Edition",
+          "Numbered",
+          "Unofficial Release"
+        ],
+        "style": [
+          "Rock & Roll",
+          "Pop Rock"
+        ],
+        "id": 642877,
+        "label": [
+          "The Swingin' Pig"
+        ],
+        "type": "master",
+        "barcode": [],
+        "master_id": 642877,
+        "master_url": "https://api.discogs.com/masters/642877",
+        "uri": "/master/642877-The-Beatles-Alternate-Let-It-Be",
+        "catno": "TSP 1000 - 4/2",
+        "title": "The Beatles - Alternate Let It Be",
+        "thumb": "https://i.discogs.com/j7bXWeBdYMRk1NcvjiBE71VoS7U7dfkxrkCVaWpUpI0/rs:fit/g:sm/q:40/h:150/w:150/czM6Ly9kaXNjb2dz/LWRhdGFiYXNlLWlt/YWdlcy9SLTM0NTUy/MjUtMTMzMTA0MjM3/OS5qcGVn.jpeg",
+        "cover_image": "https://i.discogs.com/7hidnnhD3AkqHmO069wKGfxHBYJzxPdP6938-L_V7l8/rs:fit/g:sm/q:90/h:499/w:500/czM6Ly9kaXNjb2dz/LWRhdGFiYXNlLWlt/YWdlcy9SLTM0NTUy/MjUtMTMzMTA0MjM3/OS5qcGVn.jpeg",
+        "resource_url": "https://api.discogs.com/masters/642877",
+        "community": {
+          "want": 105,
+          "have": 118
+        }
+      },
+      {
+        "country": "Japan",
+        "year": "1981",
+        "format": [
+          "Vinyl",
+          "7\"",
+          "45 RPM",
+          "Single"
+        ],
+        "label": [
+          "Odeon",
+          "EMI Records Ltd.",
+          "Toshiba EMI Ltd",
+          "Northern Songs Ltd."
+        ],
+        "type": "master",
+        "genre": [
+          "Rock",
+          "Pop"
+        ],
+        "style": [
+          "Ballad",
+          "Pop Rock"
+        ],
+        "id": 2579138,
+        "barcode": [
+          "JASRAC",
+          "¥ 700",
+          "EAS-17158-A",
+          "EAS-17158-B",
+          " EAS-17158-A 1S 23 〄",
+          "EAS-17158-B 1S 17 〄",
+          "EAS-17158-A 1S 2 〄 1-89",
+          "EAS-17158-B 1S 〄"
+        ],
+        "master_id": 2579138,
+        "master_url": "https://api.discogs.com/masters/2579138",
+        "uri": "/master/2579138-The-Beatles-Let-It-Be-Get-Back",
+        "catno": "EAS-17158",
+        "title": "The Beatles - Let It Be / Get Back",
+        "thumb": "https://i.discogs.com/LEOYjH0AVm4mMweLhyL8sOQByL0TIpmmiZctD15Ue3A/rs:fit/g:sm/q:40/h:150/w:150/czM6Ly9kaXNjb2dz/LWRhdGFiYXNlLWlt/YWdlcy9SLTQyNjUy/MzAtMTU4MzU1NTU0/OC02NTg3LmpwZWc.jpeg",
+        "cover_image": "https://i.discogs.com/-8s3yMFCMRUKotrO5nBMQWClGk29FjkaEn4vkpaaM58/rs:fit/g:sm/q:90/h:600/w:600/czM6Ly9kaXNjb2dz/LWRhdGFiYXNlLWlt/YWdlcy9SLTQyNjUy/MzAtMTU4MzU1NTU0/OC02NTg3LmpwZWc.jpeg",
+        "resource_url": "https://api.discogs.com/masters/2579138",
+        "community": {
+          "want": 54,
+          "have": 167
+        }
+      },
+      {
+        "country": "Europe",
+        "year": "2016",
+        "format": [
+          "Vinyl",
+          "LP",
+          "Unofficial Release"
+        ],
+        "label": [
+          "Phonofön Music"
+        ],
+        "type": "master",
+        "genre": [
+          "Pop"
+        ],
+        "style": [],
+        "id": 1714380,
+        "barcode": [],
+        "master_id": 1714380,
+        "master_url": "https://api.discogs.com/masters/1714380",
+        "uri": "/master/1714380-The-Beatles-Let-It-Be-The-Movie",
+        "catno": "PF 05",
+        "title": "The Beatles - Let It Be - The Movie",
+        "thumb": "https://i.discogs.com/JBkGMYwcxSBxDRVnL_86hv3gbEqUYko57WECV_cLmHY/rs:fit/g:sm/q:40/h:150/w:150/czM6Ly9kaXNjb2dz/LWRhdGFiYXNlLWlt/YWdlcy9SLTg0OTkx/MjAtMTQ2MjgyODY3/NC05NjYyLmpwZWc.jpeg",
+        "cover_image": "https://i.discogs.com/0GGA6BaMC3oC7Evv_HMt-Jkr6rrRimI1O9l3pRNJle4/rs:fit/g:sm/q:90/h:593/w:600/czM6Ly9kaXNjb2dz/LWRhdGFiYXNlLWlt/YWdlcy9SLTg0OTkx/MjAtMTQ2MjgyODY3/NC05NjYyLmpwZWc.jpeg",
+        "resource_url": "https://api.discogs.com/masters/1714380",
+        "community": {
+          "want": 33,
+          "have": 98
+        }
+      },
+      {
+        "country": "US",
+        "year": "1970",
+        "format": [
+          "Vinyl",
+          "7\"",
+          "Single Sided",
+          "45 RPM",
+          "Promo"
+        ],
+        "label": [
+          "Apple Records",
+          "Apple Records, Inc.",
+          "Capitol Records Pressing Plant, Los Angeles"
+        ],
+        "type": "master",
+        "genre": [
+          "Non-Music"
+        ],
+        "style": [
+          "Dialogue"
+        ],
+        "id": 558557,
+        "barcode": [
+          "PROMO 1970''D-1 ✲"
+        ],
+        "master_id": 558557,
+        "master_url": "https://api.discogs.com/masters/558557",
+        "uri": "/master/558557-The-Beatles-Dialogue-From-The-Motion-Picture-Let-It-Be",
+        "catno": "Beatles Promo-1970",
+        "title": "The Beatles - Dialogue From The Motion Picture \"Let It Be\"",
+        "thumb": "https://i.discogs.com/KND1LjeK2Tzd6e_aBfcfvFK8EXTLgVHfrsSOnFDQUbI/rs:fit/g:sm/q:40/h:150/w:150/czM6Ly9kaXNjb2dz/LWRhdGFiYXNlLWlt/YWdlcy9SLTMwOTE2/ODItMTMxNTMyMjM4/Ny5qcGVn.jpeg",
+        "cover_image": "https://i.discogs.com/Nr5wfNozr9RsziP1qE_cn7Uby0HVk7SunTmRR8Ml2lg/rs:fit/g:sm/q:90/h:597/w:599/czM6Ly9kaXNjb2dz/LWRhdGFiYXNlLWlt/YWdlcy9SLTMwOTE2/ODItMTMxNTMyMjM4/Ny5qcGVn.jpeg",
+        "resource_url": "https://api.discogs.com/masters/558557",
+        "community": {
+          "want": 165,
+          "have": 182
+        }
+      }
+    ]
+  }
+}

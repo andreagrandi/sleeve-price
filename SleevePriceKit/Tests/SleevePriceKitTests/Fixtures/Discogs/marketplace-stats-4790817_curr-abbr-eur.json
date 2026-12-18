@@ -1,0 +1,18 @@
+{
+  "request": {
+    "path": "/marketplace/stats/4790817",
+    "query": {
+      "curr_abbr": "EUR"
+    }
+  },
+  "status": 429,
+  "headers": {
+    "content-type": "application/json",
+    "x-discogs-ratelimit": "25",
+    "x-discogs-ratelimit-remaining": "0",
+    "x-discogs-ratelimit-used": "25"
+  },
+  "body": {
+    "message": "You are making requests too quickly."
+  }
+}
