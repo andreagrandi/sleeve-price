@@ -57,6 +57,9 @@ public actor DiscogsClient {
         )
         if !query.isEmpty {
             components?.queryItems = query
+            // URLComponents leaves "+" alone, but Discogs reads it as a space.
+            let encoded = components?.percentEncodedQuery?.replacingOccurrences(of: "+", with: "%2B")
+            components?.percentEncodedQuery = encoded
         }
         guard let url = components?.url else { throw .unreadableResponse }
 
