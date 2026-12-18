@@ -19,7 +19,7 @@ jobs:
     timeout-minutes: 20
     env:
       SIMULATOR_NAME: iPhone 17
-      RESULT_BUNDLE: build/SleevePrice.xcresult
+      DERIVED_DATA: build/DerivedData
     steps:
       - uses: actions/checkout@v7
 
@@ -40,11 +40,12 @@ jobs:
           fi
           sudo xcode-select -s "$app/Contents/Developer"
           xcodebuild -version
+          echo "XCODE_VERSION=$version" >> "$GITHUB_ENV"
 
-      # The runner has the same device name on several iOS runtimes. Picking
-      # the newest one by UDID and booting it here keeps xcodebuild from
-      # choosing an older runtime or booting the Simulator during the tests.
-      - name: Boot the Simulator
+      # The runner has the same device name on several iOS runtimes, so pick
+      # the newest one by UDID. The boot runs while the code compiles, and
+      # xcodebuild waits for it before it runs the tests.
+      - name: Start the Simulator
         run: |
           udid=$(xcrun simctl list devices available -j | jq -r --arg name "$SIMULATOR_NAME" '
             .devices | to_entries
@@ -57,11 +58,34 @@ jobs:
             exit 1
           fi
           xcrun simctl list devices available | grep "$udid"
-          xcrun simctl bootstatus "$udid" -b
+          xcrun simctl boot "$udid"
           echo "SIMULATOR_UDID=$udid" >> "$GITHUB_ENV"
 
+      # Precompiled SDK modules take about two minutes to build on a cold
+      # runner. Xcode's compilation cache is keyed on file contents, so it
+      # still hits after a fresh checkout resets every file's timestamp.
+      # Pull requests only restore; pushes to master save a new entry.
+      - name: Restore build caches
+        uses: actions/cache/restore@v6
+        with:
+          path: |
+            ${{ env.DERIVED_DATA }}/ModuleCache.noindex
+            ${{ env.DERIVED_DATA }}/CompilationCache.noindex
+          key: xcode-${{ runner.arch }}-${{ env.XCODE_VERSION }}-${{ github.sha }}
+          restore-keys: xcode-${{ runner.arch }}-${{ env.XCODE_VERSION }}-
+
+      # Both test steps build for the same Simulator into the same DerivedData,
+      # so the app build reuses the package and the SDK modules.
       - name: Package tests
-        run: swift test --package-path SleevePriceKit
+        working-directory: SleevePriceKit
+        run: |
+          xcodebuild test \
+            -scheme SleevePriceKit \
+            -destination "platform=iOS Simulator,id=${SIMULATOR_UDID}" \
+            -derivedDataPath "../${DERIVED_DATA}" \
+            -resultBundlePath ../build/SleevePriceKit.xcresult \
+            COMPILER_INDEX_STORE_ENABLE=NO \
+            COMPILATION_CACHE_ENABLE_CACHING=YES
 
       - name: App tests
         run: |
@@ -69,14 +93,26 @@ jobs:
             -project SleevePrice.xcodeproj \
             -scheme SleevePrice \
             -destination "platform=iOS Simulator,id=${SIMULATOR_UDID}" \
+            -derivedDataPath "$DERIVED_DATA" \
             -parallel-testing-enabled NO \
             -test-timeouts-enabled YES \
-            -resultBundlePath "$RESULT_BUNDLE"
+            -resultBundlePath build/SleevePrice.xcresult \
+            COMPILER_INDEX_STORE_ENABLE=NO \
+            COMPILATION_CACHE_ENABLE_CACHING=YES
+
+      - name: Save build caches
+        if: github.event_name == 'push' && github.ref == 'refs/heads/master'
+        uses: actions/cache/save@v6
+        with:
+          path: |
+            ${{ env.DERIVED_DATA }}/ModuleCache.noindex
+            ${{ env.DERIVED_DATA }}/CompilationCache.noindex
+          key: xcode-${{ runner.arch }}-${{ env.XCODE_VERSION }}-${{ github.sha }}
 
       - name: Upload test results
         if: failure()
         uses: actions/upload-artifact@v7
         with:
-          name: SleevePrice-xcresult
-          path: ${{ env.RESULT_BUNDLE }}
+          name: xcresult
+          path: build/*.xcresult
           if-no-files-found: ignore
