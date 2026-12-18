@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
 # Records the Discogs responses that tests and the -UseDiscogsFixtures launch mode replay.
 # Usage: scripts/record-discogs-fixtures.sh [--add-missing]. Reads credentials from Config/Secrets.xcconfig.
-# With --add-missing nothing is deleted and only the stats fixtures in STATS_IDS that do not exist yet are recorded.
+# With --add-missing nothing is deleted and only the fixtures that do not exist yet are recorded:
+# the stats in STATS_IDS and the UK pressings page with its stats.
 set -euo pipefail
 
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
@@ -114,6 +115,19 @@ record_rate_limit() {
     exit 1
 }
 
+# Page 1 of the UK pressings, as the pressing filters ask for it, plus stats for its first ten pressings.
+record_uk_pressings() {
+    local args=(format=Vinyl sort=released sort_order=asc per_page=50 page=1 country=UK)
+    local file="$OUT/$(fixture_name "/masters/$MASTER_ID/versions" "${args[@]}")"
+    [[ -f "$file" ]] || fetch "/masters/$MASTER_ID/versions" "${args[@]}"
+    local id
+    for id in $(jq -r '.body.versions[:10][].id' "$file"); do
+        if [[ ! -f "$OUT/$(fixture_name "/marketplace/stats/$id" curr_abbr=EUR)" ]]; then
+            fetch "/marketplace/stats/$id" curr_abbr=EUR
+        fi
+    done
+}
+
 mkdir -p "$OUT"
 
 if $ADD_MISSING; then
@@ -122,6 +136,7 @@ if $ADD_MISSING; then
             fetch "/marketplace/stats/$id" curr_abbr=EUR
         fi
     done
+    record_uk_pressings
 else
     rm -f "$OUT"/*.json
 
@@ -136,6 +151,7 @@ else
     for id in "${STATS_IDS[@]}"; do
         fetch "/marketplace/stats/$id" curr_abbr=EUR
     done
+    record_uk_pressings
     record_rate_limit
 fi
 

@@ -63,7 +63,7 @@ struct ResultView: View {
 private extension ResultModel.Loader {
     static let preview = ResultModel.Loader(
         master: { id in Master(id: id, artist: "The Beatles", title: "Let It Be", year: 1970, coverURL: nil, mainReleaseID: nil) },
-        versions: { _, _ in
+        versions: { _, _, _ in
             PressingPage(
                 pressings: [
                     Pressing(

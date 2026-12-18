@@ -41,7 +41,7 @@ struct ResultModelTests {
         let defaultStats = stats
         let loader = ResultModel.Loader(
             master: { _ in master },
-            versions: { _, number throws(DiscogsError) in
+            versions: { _, _, number throws(DiscogsError) in
                 await recorder.recordPage(number)
                 return number == 1 ? PressingPage(
                     pressings: (1...50).map { id in
@@ -181,7 +181,7 @@ struct ResultModelTests {
     @Test func aVersionsErrorShowsAMessage() async {
         let loader = ResultModel.Loader(
             master: { _ in Master(id: 1, artist: nil, title: "T", year: nil, coverURL: nil, mainReleaseID: nil) },
-            versions: { _, _ throws(DiscogsError) in throw .offline },
+            versions: { _, _, _ throws(DiscogsError) in throw .offline },
             stats: { _, _ throws(DiscogsError) in throw .offline }
         )
         let model = ResultModel(masterID: 1, loader: loader)
@@ -224,5 +224,175 @@ struct ResultModelTests {
         await model.load()
         await model.settle()
         #expect(model.headline == .nothingForSale)
+    }
+
+    // MARK: Filters
+
+    private actor FilterRecorder {
+        private(set) var filters: [PressingFilters] = []
+        func record(_ value: PressingFilters) { filters.append(value) }
+    }
+
+    /// Unfiltered requests return pressings 1 to 10. Any country filter returns pressings 1 to 5.
+    /// Pressings 1 to 5 cost 30 with 2 copies, the others cost 4 with 1 copy.
+    private func filterModel(
+        recorder: FilterRecorder,
+        preferredCountry: String? = nil,
+        countries: [String] = ["US", "UK"],
+        zeroCopies: Set<Int> = []
+    ) -> ResultModel {
+        let master = master
+        let loader = ResultModel.Loader(
+            master: { _ in master },
+            versions: { _, filters, _ throws(DiscogsError) in
+                await recorder.record(filters)
+                let ids = filters.country == nil ? Array(1...10) : Array(1...5)
+                return PressingPage(
+                    pressings: ids.map { id in
+                        Pressing(releaseID: id, title: "T", country: filters.country ?? "US", year: 1970, label: nil,
+                                 catalogueNumber: nil, formatDescription: "LP", thumbURL: nil)
+                    },
+                    nextPage: nil, availableCountries: countries, availableYears: [1970, 1971]
+                )
+            },
+            stats: { id, _ throws(DiscogsError) in
+                if zeroCopies.contains(id) {
+                    return PressingStats(lowestPrice: nil, forSaleCount: 0, blockedFromSale: false)
+                }
+                return PressingStats(
+                    lowestPrice: Price(amount: id <= 5 ? 30 : 4, currencyCode: "EUR"),
+                    forSaleCount: id <= 5 ? 2 : 1,
+                    blockedFromSale: false
+                )
+            }
+        )
+        return ResultModel(masterID: 1, preferredCountry: preferredCountry, loader: loader)
+    }
+
+    @Test func choosingACountryAndYearSendsThemInTheVersionsRequest() async {
+        let recorder = FilterRecorder()
+        let model = filterModel(recorder: recorder)
+        await model.load()
+        model.selectCountry("UK")
+        await model.settle()
+        model.selectYear(1970)
+        await model.settle()
+        let sent = await recorder.filters
+        #expect(sent == [
+            PressingFilters(),
+            PressingFilters(country: "UK"),
+            PressingFilters(country: "UK", year: 1970)
+        ])
+    }
+
+    @Test func menusKeepTheValuesFromTheUnfilteredLoad() async {
+        let model = filterModel(recorder: FilterRecorder())
+        await model.load()
+        model.selectCountry("UK")
+        await model.settle()
+        #expect(model.availableCountries == ["US", "UK"])
+        #expect(model.availableYears == [1970, 1971])
+    }
+
+    @Test func forSaleOnlyHidesZeroCopiesAndKeepsPressingsWithoutStats() async {
+        let model = filterModel(recorder: FilterRecorder(), zeroCopies: [1, 2])
+        await model.load()
+        await model.settle()
+        model.setForSaleOnly(true)
+        // Pressings 1 and 2 have loaded stats with nothing for sale. The rest are loaded with copies.
+        #expect(model.visiblePressings.map(\.releaseID) == Array(3...10))
+    }
+
+    @Test func forSaleOnlyKeepsPressingsWhoseStatsAreStillLoading() async {
+        let model = model(recorder: Recorder(), hangStats: true)
+        await model.load()
+        model.setForSaleOnly(true)
+        #expect(model.visiblePressings.count == 50)
+        model.cancel()
+    }
+
+    @Test func preferredCountryIsSelectedWhenTheMasterHasIt() async {
+        let recorder = FilterRecorder()
+        let model = filterModel(recorder: recorder, preferredCountry: "UK")
+        await model.load()
+        await model.settle()
+        #expect(model.filters.country == "UK")
+        #expect(await recorder.filters == [PressingFilters(), PressingFilters(country: "UK")])
+        #expect(model.pressings.count == 5)
+    }
+
+    @Test func preferredCountryIsIgnoredWhenTheMasterHasNoPressingFromIt() async {
+        let recorder = FilterRecorder()
+        let model = filterModel(recorder: recorder, preferredCountry: "Italy")
+        await model.load()
+        await model.settle()
+        #expect(model.filters.country == nil)
+        #expect(await recorder.filters == [PressingFilters()])
+        #expect(model.pressings.count == 10)
+    }
+
+    @Test func headlineAndCountLineFollowTheFilters() async {
+        let model = filterModel(recorder: FilterRecorder())
+        await model.load()
+        await model.settle()
+        guard case .summary(let all) = model.headline else { Issue.record("Expected a summary"); return }
+        #expect(all.lowestPrice.amount == 4)
+        #expect(all.copiesForSale == 15)
+        #expect(all.pressingsForSale == 10)
+
+        model.selectCountry("UK")
+        await model.settle()
+        guard case .summary(let uk) = model.headline else { Issue.record("Expected a summary"); return }
+        #expect(uk.lowestPrice.amount == 30)
+        #expect(uk.copiesForSale == 10)
+        #expect(uk.pressingsForSale == 5)
+    }
+
+    @Test func forSaleOnlyKeepsLoadingWhileTheVisibleListIsShort() async {
+        let recorder = Recorder()
+        let master = master
+        let forSale = stats
+        let pressing: @Sendable (Int) -> Pressing = { id in
+            Pressing(releaseID: id, title: "T", country: "UK", year: 1970, label: nil,
+                     catalogueNumber: nil, formatDescription: "LP", thumbURL: nil)
+        }
+        // Pressings 1 to 10 have nothing for sale. Page 1 stops at 15, page 2 has 16 to 30.
+        let loader = ResultModel.Loader(
+            master: { _ in master },
+            versions: { _, _, number throws(DiscogsError) in
+                await recorder.recordPage(number)
+                return number == 1
+                    ? PressingPage(pressings: (1...15).map(pressing), nextPage: 2, availableCountries: [], availableYears: [])
+                    : PressingPage(pressings: (16...30).map(pressing), nextPage: nil, availableCountries: [], availableYears: [])
+            },
+            stats: { id, _ throws(DiscogsError) in
+                await recorder.recordStats(id)
+                return id <= 10 ? PressingStats(lowestPrice: nil, forSaleCount: 0, blockedFromSale: false) : forSale
+            }
+        )
+        let model = ResultModel(masterID: 1, loader: loader)
+        await model.load()
+        await model.settle()
+        #expect(await recorder.statsIDs.count == 10)
+
+        model.setForSaleOnly(true)
+        await model.settle()
+
+        // No row appeared, yet the second batch and the next page were requested.
+        let ids = await recorder.statsIDs
+        #expect(Set(ids).isSuperset(of: Set(11...15)))
+        #expect(await recorder.pages == [1, 2])
+        #expect(model.visiblePressings.map(\.releaseID).prefix(5) == [11, 12, 13, 14, 15])
+        #expect(model.visiblePressings.count == 20)
+        #expect(!model.isFilling)
+    }
+
+    @Test func forSaleOnlyStopsWhenNothingMoreCanLoad() async {
+        let model = filterModel(recorder: FilterRecorder(), zeroCopies: Set(1...10))
+        await model.load()
+        model.setForSaleOnly(true)
+        await model.settle()
+        #expect(model.visiblePressings.isEmpty)
+        #expect(!model.isFilling)
     }
 }

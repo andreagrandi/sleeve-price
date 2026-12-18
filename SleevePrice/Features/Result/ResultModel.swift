@@ -8,14 +8,14 @@ final class ResultModel {
     /// The Discogs calls the model needs. Tests replace them with stubs.
     struct Loader: Sendable {
         var master: @Sendable (_ id: Int) async throws(DiscogsError) -> Master
-        var versions: @Sendable (_ masterID: Int, _ page: Int) async throws(DiscogsError) -> PressingPage
+        var versions: @Sendable (_ masterID: Int, _ filters: PressingFilters, _ page: Int) async throws(DiscogsError) -> PressingPage
         var stats: @Sendable (_ releaseID: Int, _ currency: Currency) async throws(DiscogsError) -> PressingStats
 
         static func live(client: DiscogsClient) -> Loader {
             Loader(
                 master: { id throws(DiscogsError) in try await client.master(id: id) },
-                versions: { masterID, page throws(DiscogsError) in
-                    try await client.versions(masterID: masterID, page: page)
+                versions: { masterID, filters, page throws(DiscogsError) in
+                    try await client.versions(masterID: masterID, filters: filters, page: page)
                 },
                 stats: { releaseID, currency throws(DiscogsError) in
                     try await client.stats(releaseID: releaseID, currency: currency)
@@ -49,37 +49,116 @@ final class ResultModel {
     private(set) var stats: [Int: StatsState] = [:]
     private(set) var nextPage: Int?
     private(set) var loadState: LoadState = .idle
+    private(set) var filters = PressingFilters()
+    /// Facet values from the first unfiltered load, so choosing one does not shrink the menus.
+    private(set) var availableCountries: [String] = []
+    private(set) var availableYears: [Int] = []
 
     private let loader: Loader
+    private let preferredCountry: String?
+    private var hasLoadedFacets = false
+    private var reloadTask: Task<Void, Never>?
     private var statsTasks: [Task<Void, Never>] = []
     private var pageTask: Task<Void, Never>?
 
-    init(masterID: Int, currency: Currency = .eur, loader: Loader) {
+    init(masterID: Int, currency: Currency = .eur, preferredCountry: String? = nil, loader: Loader) {
         self.masterID = masterID
         self.currency = currency
+        self.preferredCountry = preferredCountry
         self.loader = loader
+    }
+
+    /// The pressings to show. "For sale only" hides those whose loaded stats show nothing to buy.
+    var visiblePressings: [Pressing] {
+        guard filters.forSaleOnly else { return pressings }
+        return pressings.filter { pressing in
+            guard case .loaded(let stats) = self.stats[pressing.releaseID] else { return true }
+            return Self.isForSale(stats)
+        }
+    }
+
+    /// Changing the country or year reloads page 1 with the new filter. Stats already loaded are reused.
+    func selectCountry(_ country: String?) {
+        guard country != filters.country else { return }
+        filters.country = country
+        restart()
+    }
+
+    func selectYear(_ year: Int?) {
+        guard year != filters.year else { return }
+        filters.year = year
+        restart()
+    }
+
+    func setForSaleOnly(_ isOn: Bool) {
+        filters.forSaleOnly = isOn
+        topUpIfNeeded()
+    }
+
+    /// True while "For sale only" has too few rows to show and more can still load.
+    var isFilling: Bool {
+        guard filters.forSaleOnly, loadState == .loaded, visiblePressings.count < Self.statsBatchSize else {
+            return false
+        }
+        return hasUnrequestedPressings || nextPage != nil || isRequestInFlight
+    }
+
+    private var hasUnrequestedPressings: Bool {
+        pressings.contains { stats[$0.releaseID] == nil }
+    }
+
+    private var isRequestInFlight: Bool {
+        pageTask != nil || stats.values.contains(.loading)
+    }
+
+    /// With "For sale only" on and a short list, loads the next batch or page. One request group at a time.
+    private func topUpIfNeeded() {
+        guard filters.forSaleOnly, loadState == .loaded, visiblePressings.count < Self.statsBatchSize,
+              !isRequestInFlight else { return }
+        if hasUnrequestedPressings {
+            requestStats(startingAt: 0)
+        } else {
+            loadNextPage()
+        }
     }
 
     /// Fetches the master and the first page, then starts stats for the first pressings. Safe to call again after cancel().
     func load() async {
-        if loadState != .loading, pressings.isEmpty {
-            loadState = .loading
-            async let masterResult = fetchMaster()
-            let pageResult = await fetchPage(1)
-            let masterResult2 = await masterResult
-            if Task.isCancelled {
-                loadState = .idle
+        guard loadState != .loading else { return }
+        if loadState == .loaded {
+            // Back on screen after cancel(): the rows that were still loading are requested again.
+            requestStats(startingAt: 0)
+            return
+        }
+        if hasLoadedFacets {
+            await reload()
+            return
+        }
+        loadState = .loading
+        async let masterResult = fetchMaster()
+        // The unfiltered first page gives the facet values and, when no preferred country applies, the list itself.
+        let pageResult = await fetchPage(1, filters: PressingFilters())
+        let masterOutcome = await masterResult
+        if Task.isCancelled {
+            loadState = .idle
+            return
+        }
+        switch (masterOutcome, pageResult) {
+        case (.success(let master), .success(let page)):
+            self.master = master
+            availableCountries = page.availableCountries
+            availableYears = page.availableYears
+            hasLoadedFacets = true
+            if let preferredCountry, page.availableCountries.contains(preferredCountry) {
+                filters.country = preferredCountry
+                await reload()
                 return
             }
-            switch (masterResult2, pageResult) {
-            case (.success(let master), .success(let page)):
-                self.master = master
-                append(page)
-                loadState = .loaded
-            case (.failure(let error), _), (_, .failure(let error)):
-                loadState = error == .cancelled ? .idle : .failed(Self.message(for: error))
-                return
-            }
+            append(page)
+            loadState = .loaded
+        case (.failure(let error), _), (_, .failure(let error)):
+            loadState = error == .cancelled ? .idle : .failed(Self.message(for: error))
+            return
         }
         requestStats(startingAt: 0)
     }
@@ -97,6 +176,8 @@ final class ResultModel {
 
     /// Cancels every pending request. Rows that were still loading are requested again when they next appear.
     func cancel() {
+        reloadTask?.cancel()
+        reloadTask = nil
         statsTasks.forEach { $0.cancel() }
         statsTasks = []
         pageTask?.cancel()
@@ -107,8 +188,15 @@ final class ResultModel {
 
     /// Waits for the requests started so far. Tests use it instead of sleeping.
     func settle() async {
-        for task in statsTasks { await task.value }
-        await pageTask?.value
+        await reloadTask?.value
+        // Top-ups can start more requests while we wait, so repeat until nothing new appears.
+        while true {
+            let tasks = statsTasks
+            let page = pageTask
+            for task in tasks { await task.value }
+            await page?.value
+            if tasks.count == statsTasks.count, page == nil || pageTask == nil { break }
+        }
     }
 
     /// What the header headline shows, based on the stats loaded so far.
@@ -118,13 +206,15 @@ final class ResultModel {
         case summary(PriceSummary)
     }
 
+    /// Describes the visible pressings only, so it follows the filters.
     var headline: HeadlineState {
-        let loaded = stats.values.compactMap { state -> PressingStats? in
+        let states = visiblePressings.compactMap { stats[$0.releaseID] }
+        let loaded = states.compactMap { state -> PressingStats? in
             if case .loaded(let value) = state { value } else { nil }
         }
         if let summary = PriceSummary.make(from: loaded) { return .summary(summary) }
         // Keep shimmering only while some stats can still arrive, so failed requests do not shimmer forever.
-        let stillLoading = stats.isEmpty || stats.values.contains(.loading)
+        let stillLoading = states.isEmpty || states.contains(.loading)
         return loaded.isEmpty && stillLoading ? .loading : .nothingForSale
     }
 
@@ -136,10 +226,43 @@ final class ResultModel {
         case .failed:
             return "Price unavailable"
         case .loaded(let stats):
-            guard let price = stats.lowestPrice, stats.forSaleCount > 0, !stats.blockedFromSale else {
+            guard Self.isForSale(stats), let price = stats.lowestPrice else {
                 return "None for sale"
             }
             return "\(formatter.fromPrice(price)) · \(stats.forSaleCount) for sale"
+        }
+    }
+
+    private static func isForSale(_ stats: PressingStats) -> Bool {
+        stats.lowestPrice != nil && stats.forSaleCount > 0 && !stats.blockedFromSale
+    }
+
+    /// Drops the current list and loads page 1 again with the current filters.
+    private func restart() {
+        cancel()
+        pressings = []
+        nextPage = nil
+        loadState = .loading
+        reloadTask = Task { [weak self] in
+            await self?.reload()
+        }
+    }
+
+    private func reload() async {
+        loadState = .loading
+        let result = await fetchPage(1, filters: filters)
+        if Task.isCancelled {
+            if loadState == .loading { loadState = .idle }
+            return
+        }
+        switch result {
+        case .success(let page):
+            pressings = []
+            append(page)
+            loadState = .loaded
+            requestStats(startingAt: 0)
+        case .failure(let error):
+            loadState = error == .cancelled ? .idle : .failed(Self.message(for: error))
         }
     }
 
@@ -151,10 +274,10 @@ final class ResultModel {
 
     private func loadNextPage() {
         guard pageTask == nil, let page = nextPage, loadState == .loaded else { return }
-        pageTask = Task { [weak self, loader, masterID] in
+        pageTask = Task { [weak self, loader, masterID, filters] in
             let result: Result<PressingPage, DiscogsError>
             do throws(DiscogsError) {
-                result = .success(try await loader.versions(masterID, page))
+                result = .success(try await loader.versions(masterID, filters, page))
             } catch {
                 result = .failure(error)
             }
@@ -164,6 +287,7 @@ final class ResultModel {
                 append(loaded)
             }
             pageTask = nil
+            topUpIfNeeded()
         }
     }
 
@@ -194,6 +318,7 @@ final class ResultModel {
                     self?.record(result, for: id)
                 }
             }
+            if !Task.isCancelled { self?.topUpIfNeeded() }
         }
         statsTasks.append(task)
     }
@@ -217,9 +342,9 @@ final class ResultModel {
         }
     }
 
-    private func fetchPage(_ page: Int) async -> Result<PressingPage, DiscogsError> {
+    private func fetchPage(_ page: Int, filters: PressingFilters) async -> Result<PressingPage, DiscogsError> {
         do throws(DiscogsError) {
-            return .success(try await loader.versions(masterID, page))
+            return .success(try await loader.versions(masterID, filters, page))
         } catch {
             return .failure(error)
         }
