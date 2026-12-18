@@ -12,7 +12,7 @@ struct ConfirmSearchView: View {
                 .spTextStyle(.bodyMd)
                 .foregroundStyle(Color.sp.onSurfaceVariant)
             Spacer()
-            PrimaryButton(title: "Search", action: { router.push(.pickAlbum) })
+            PrimaryButton(title: "Search", action: { router.push(.pickAlbum([])) })
                 .accessibilityIdentifier("confirmSearch.search")
                 .padding(.horizontal, Spacing.pageMargin)
                 .padding(.bottom, Spacing.lg)

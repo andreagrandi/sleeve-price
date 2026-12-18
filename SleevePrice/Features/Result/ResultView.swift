@@ -2,6 +2,7 @@ import SwiftUI
 
 /// Placeholder for the result screen.
 struct ResultView: View {
+    let selection: AlbumSelection
     @Environment(AppRouter.self) private var router
 
     var body: some View {
@@ -26,13 +27,13 @@ struct ResultView: View {
 }
 
 #Preview("Light") {
-    ResultView()
+    ResultView(selection: AlbumSelection(masterID: 24212, releaseID: nil))
         .environment(AppRouter())
         .preferredColorScheme(.light)
 }
 
 #Preview("Dark") {
-    ResultView()
+    ResultView(selection: AlbumSelection(masterID: 24212, releaseID: nil))
         .environment(AppRouter())
         .preferredColorScheme(.dark)
 }

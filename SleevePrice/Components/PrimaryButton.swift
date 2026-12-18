@@ -10,13 +10,19 @@ struct PrimaryButton: View {
     let title: String
     var systemImage: String?
     var imagePlacement: ImagePlacement = .leading
+    var isLoading = false
     let action: () -> Void
+
+    @Environment(\.isEnabled) private var isEnabled
 
     var body: some View {
         Button(action: action) {
             HStack(spacing: Spacing.sm) {
                 if let systemImage, imagePlacement == .leading {
                     Image(systemName: systemImage).font(.system(size: 20))
+                }
+                if isLoading {
+                    ProgressView().tint(foreground)
                 }
                 Text(title).spTextStyle(.labelLg)
                 if let systemImage, imagePlacement == .trailing {
@@ -30,14 +36,23 @@ struct PrimaryButton: View {
         }
         .buttonStyle(
             FilledPressStyle(
-                background: Color.sp.primary,
-                pressedBackground: Color.sp.primary,
-                foreground: Color.sp.onPrimary,
+                background: background,
+                pressedBackground: background,
+                foreground: foreground,
                 pressedScale: 0.99,
                 pressedOpacity: 0.9
             )
         )
         .clipShape(Radius.shape(Radius.md))
+        .opacity(isEnabled ? 1 : 0.5)
+    }
+
+    private var background: Color {
+        isEnabled ? Color.sp.primary : Color.sp.surfaceContainerHigh
+    }
+
+    private var foreground: Color {
+        isEnabled ? Color.sp.onPrimary : Color.sp.onSurfaceVariant
     }
 }
 
@@ -46,6 +61,8 @@ struct PrimaryButton: View {
         PrimaryButton(title: "Type it instead", systemImage: "keyboard", action: {})
         PrimaryButton(title: "Search", systemImage: "arrow.up.right.square", imagePlacement: .trailing, action: {})
         PrimaryButton(title: "Continue", action: {})
+        PrimaryButton(title: "Disabled", action: {}).disabled(true)
+        PrimaryButton(title: "Searching", isLoading: true, action: {})
     }
     .padding(Spacing.pageMargin)
     .frame(maxHeight: .infinity)
@@ -58,6 +75,8 @@ struct PrimaryButton: View {
         PrimaryButton(title: "Type it instead", systemImage: "keyboard", action: {})
         PrimaryButton(title: "Search", systemImage: "arrow.up.right.square", imagePlacement: .trailing, action: {})
         PrimaryButton(title: "Continue", action: {})
+        PrimaryButton(title: "Disabled", action: {}).disabled(true)
+        PrimaryButton(title: "Searching", isLoading: true, action: {})
     }
     .padding(Spacing.pageMargin)
     .frame(maxHeight: .infinity)

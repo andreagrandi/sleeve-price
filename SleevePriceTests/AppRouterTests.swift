@@ -3,11 +3,13 @@ import Testing
 
 @MainActor
 struct AppRouterTests {
+    private let selection = AlbumSelection(masterID: 1, releaseID: nil)
+
     @Test func scanAnotherEmptiesPathAfterDeepNavigation() {
         let router = AppRouter()
         router.push(.confirmSearch)
-        router.push(.pickAlbum)
-        router.push(.result)
+        router.push(.pickAlbum([]))
+        router.push(.result(selection))
         router.push(.settings)
         router.scanAnother()
         #expect(router.path.isEmpty)
@@ -24,15 +26,15 @@ struct AppRouterTests {
 
     @Test func openSettingsAppendsSettingsRoute() {
         let router = AppRouter()
-        router.push(.result)
+        router.push(.result(selection))
         router.openSettings()
-        #expect(router.path == [.result, .settings])
+        #expect(router.path == [.result(selection), .settings])
     }
 
     @Test func popRemovesLastRoute() {
         let router = AppRouter()
         router.push(.confirmSearch)
-        router.push(.pickAlbum)
+        router.push(.pickAlbum([]))
         router.pop()
         #expect(router.path == [.confirmSearch])
     }

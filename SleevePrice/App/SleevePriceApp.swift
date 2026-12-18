@@ -14,10 +14,10 @@ struct SleevePriceApp: App {
             } else if ProcessInfo.processInfo.arguments.contains("-discogsCheck") {
                 DiscogsCheckView(client: discogsClient)
             } else {
-                RootView()
+                RootView(discogsClient: discogsClient)
             }
             #else
-            RootView()
+            RootView(discogsClient: discogsClient)
             #endif
         }
     }
