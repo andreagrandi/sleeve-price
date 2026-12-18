@@ -9,12 +9,43 @@ final class StubURLProtocol: URLProtocol, @unchecked Sendable {
     private static let lock = NSLock()
     nonisolated(unsafe) private static var handler: Handler?
     nonisolated(unsafe) private static var requests: [URLRequest] = []
+    nonisolated(unsafe) private static var missingFixtureURLs: [URL] = []
 
     static func install(_ newHandler: @escaping Handler) {
         lock.lock()
         defer { lock.unlock() }
         handler = newHandler
         requests = []
+        missingFixtureURLs = []
+    }
+
+    /// Answers from the recorded fixtures and fails any request without one.
+    static func installFixtures() {
+        let directory = Bundle.module.resourceURL!.appendingPathComponent("Fixtures/Discogs")
+        install { request in
+            let url = request.url!
+            guard let fixture = try DiscogsFixture.load(for: url, in: directory) else {
+                recordMissingFixture(url)
+                let message = "No Discogs fixture for \(url.absoluteString), expected \(DiscogsFixture.fileName(for: url))"
+                throw URLError(.fileDoesNotExist, userInfo: [
+                    NSURLErrorFailingURLErrorKey: url,
+                    NSLocalizedDescriptionKey: message
+                ])
+            }
+            return (fixture.response(for: url), fixture.body)
+        }
+    }
+
+    private static func recordMissingFixture(_ url: URL) {
+        lock.lock()
+        defer { lock.unlock() }
+        missingFixtureURLs.append(url)
+    }
+
+    static var unmatchedFixtureURLs: [URL] {
+        lock.lock()
+        defer { lock.unlock() }
+        return missingFixtureURLs
     }
 
     static var seenRequests: [URLRequest] {

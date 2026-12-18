@@ -43,3 +43,12 @@ Package tests:
 ```sh
 cd SleevePriceKit && swift test
 ```
+
+### Run without the network
+
+Debug builds replay recorded Discogs responses, so you need no credentials or network. Pass these launch arguments in the scheme or to `XCUIApplication`:
+
+- `-UseDiscogsFixtures` sends every Discogs request to the files in `SleevePriceKit/Tests/SleevePriceKitTests/Fixtures/Discogs/`.
+- `-discogsCheck` opens a debug screen that runs the Let It Be master search and lists the results.
+
+See the README in the fixture folder for how to record them again.

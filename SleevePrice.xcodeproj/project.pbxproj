@@ -119,6 +119,7 @@
 				AA0000000000000000000701 /* Sources */,
 				AA0000000000000000000601 /* Frameworks */,
 				AA0000000000000000000711 /* Resources */,
+				AA0000000000000000000721 /* Copy Discogs fixtures (Debug only) */,
 			);
 			buildRules = (
 			);
@@ -251,6 +252,28 @@
 			runOnlyForDeploymentPostprocessing = 0;
 		};
 /* End PBXResourcesBuildPhase section */
+
+/* Begin PBXShellScriptBuildPhase section */
+		AA0000000000000000000721 /* Copy Discogs fixtures (Debug only) */ = {
+			isa = PBXShellScriptBuildPhase;
+			alwaysOutOfDate = 1;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			inputFileListPaths = (
+			);
+			inputPaths = (
+			);
+			name = "Copy Discogs fixtures (Debug only)";
+			outputFileListPaths = (
+			);
+			outputPaths = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+			shellPath = /bin/sh;
+			shellScript = "if [ \"$CONFIGURATION\" != \"Debug\" ]; then\n    exit 0\nfi\nDEST=\"$TARGET_BUILD_DIR/$UNLOCALIZED_RESOURCES_FOLDER_PATH/DiscogsFixtures.bundle\"\nrm -rf \"$DEST\"\nmkdir -p \"$DEST\"\ncp \"$SRCROOT\"/SleevePriceKit/Tests/SleevePriceKitTests/Fixtures/Discogs/*.json \"$DEST/\"\n";
+		};
+/* End PBXShellScriptBuildPhase section */
 
 /* Begin PBXSourcesBuildPhase section */
 		AA0000000000000000000701 /* Sources */ = {
