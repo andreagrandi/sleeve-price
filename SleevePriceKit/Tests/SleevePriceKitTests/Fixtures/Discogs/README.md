@@ -12,7 +12,7 @@ Recorded Discogs API responses for one journey: The Beatles, Let It Be. Unit tes
 | `database-search` with `q=zzqx no such record xq` | Empty search, zero results. |
 | `masters/24212` | Master details. |
 | `masters/24212/versions`, pages 1 and 2 | Vinyl versions. Page 1 links to page 2 in `pagination.urls.next`. |
-| `marketplace/stats/{id}` for 377554, 461415, 4126379, 3708038, 6485686, 7973434, 20801179 | Stats in EUR. 6485686 is blocked from sale and has nulls. 7973434 has `num_for_sale` 0 and no lowest price. |
+| `marketplace/stats/{id}` for 377554, 461415, 4126379, 3708038, 6485686, 7973434, 20801179 and the first ten pressings on page 1 of the versions (also 4541526, 6547102, 1088126, 4786344, 4477040, 1125105, 1398043) | Stats in EUR. 6485686 is blocked from sale and has nulls. 7973434 has `num_for_sale` 0 and no lowest price. |
 | `marketplace/stats/4790817` | An HTTP 429 with `{"message": "You are making requests too quickly."}`. |
 
 ## File format
@@ -50,6 +50,12 @@ scripts/record-discogs-fixtures.sh
 ```
 
 The script needs `Config/Secrets.xcconfig` with your Discogs key and secret, plus `curl` and `jq`. It takes about a minute. The 429 fixture comes from requests sent without credentials, so the script makes enough of them to trigger the limit. At the end the script searches the folder for your key and secret and fails if it finds either.
+
+To record only the stats fixtures in `STATS_IDS` that are missing, without deleting or changing any existing file:
+
+```sh
+scripts/record-discogs-fixtures.sh --add-missing
+```
 
 ## Add a request
 

@@ -3,11 +3,13 @@ import SwiftUI
 
 /// The root of the app: a navigation stack on the camera with a sheet for text search.
 struct RootView: View {
+    private let loader: ResultModel.Loader
     @State private var router = AppRouter()
     /// One model for the app's lifetime, so the sheet reopens with the last typed values.
     @State private var searchModel: SearchByTextModel
 
     init(discogsClient: DiscogsClient) {
+        loader = .live(client: discogsClient)
         _searchModel = State(initialValue: SearchByTextModel(
             recents: RecentSearchesStore(),
             search: { query throws(DiscogsError) in try await discogsClient.search(query) }
@@ -37,7 +39,7 @@ struct RootView: View {
         switch route {
         case .confirmSearch: ConfirmSearchView()
         case .pickAlbum(let results): PickAlbumView(results: results)
-        case .result(let selection): ResultView(selection: selection)
+        case .result(let selection): ResultView(selection: selection, loader: loader)
         case .settings: SettingsView()
         case .couldNotRead: CouldNotReadView()
         }

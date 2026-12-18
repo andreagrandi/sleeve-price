@@ -198,3 +198,33 @@ final class PickAlbumUITests: XCTestCase {
         XCTAssertEqual(app.textFields["searchByText.titleField"].value as? String, "Let It Be")
     }
 }
+
+final class PressingsUITests: XCTestCase {
+    @MainActor
+    func testPressingRowsShowDetailsAndRecordedPriceLine() {
+        let app = XCUIApplication()
+        app.launchArguments = ["-UseDiscogsFixtures", "-ResetRecentSearches", "-AppleLanguages", "(en)", "-AppleLocale", "en_US"]
+        app.launch()
+        app.buttons["camera.typeInstead"].tap()
+        let artist = app.textFields["searchByText.artist"]
+        XCTAssertTrue(artist.waitForExistence(timeout: 5))
+        artist.tap()
+        artist.typeText("The Beatles\n")
+        app.textFields["searchByText.titleField"].typeText("Let It Be\n")
+        app.textFields["searchByText.code"].typeText("\n")
+        let row = app.buttons["pickAlbum.row.0"]
+        XCTAssertTrue(row.waitForExistence(timeout: 10))
+        row.tap()
+
+        let price = app.staticTexts["result.pressing.377554.price"]
+        XCTAssertTrue(price.waitForExistence(timeout: 15))
+        XCTAssertEqual(price.label, "from €9 · 217 for sale")
+        XCTAssertEqual(app.staticTexts["result.pressing.377554.heading"].label, "🇺🇸 US · 1970")
+        XCTAssertEqual(
+            app.staticTexts["result.pressing.377554.detail"].label,
+            "Apple Records · AR 34001 · LP, Album, Stereo"
+        )
+        XCTAssertEqual(app.staticTexts["result.pressing.461415.price"].label, "from €4 · 134 for sale")
+        XCTAssertEqual(app.staticTexts["result.pressing.461415.heading"].label, "🇬🇧 UK · 1970")
+    }
+}
