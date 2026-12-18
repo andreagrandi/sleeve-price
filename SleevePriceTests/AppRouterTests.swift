@@ -1,0 +1,53 @@
+import Testing
+@testable import SleevePrice
+
+@MainActor
+struct AppRouterTests {
+    @Test func scanAnotherEmptiesPathAfterDeepNavigation() {
+        let router = AppRouter()
+        router.push(.confirmSearch)
+        router.push(.pickAlbum)
+        router.push(.result)
+        router.push(.settings)
+        router.scanAnother()
+        #expect(router.path.isEmpty)
+    }
+
+    @Test func scanAnotherClearsOpenSheet() {
+        let router = AppRouter()
+        router.push(.couldNotRead)
+        router.present(.searchByText)
+        router.scanAnother()
+        #expect(router.sheet == nil)
+        #expect(router.path.isEmpty)
+    }
+
+    @Test func openSettingsAppendsSettingsRoute() {
+        let router = AppRouter()
+        router.push(.result)
+        router.openSettings()
+        #expect(router.path == [.result, .settings])
+    }
+
+    @Test func popRemovesLastRoute() {
+        let router = AppRouter()
+        router.push(.confirmSearch)
+        router.push(.pickAlbum)
+        router.pop()
+        #expect(router.path == [.confirmSearch])
+    }
+
+    @Test func popOnEmptyPathDoesNothing() {
+        let router = AppRouter()
+        router.pop()
+        #expect(router.path.isEmpty)
+    }
+
+    @Test func presentAndDismissSheet() {
+        let router = AppRouter()
+        router.present(.searchByText)
+        #expect(router.sheet == .searchByText)
+        router.dismissSheet()
+        #expect(router.sheet == nil)
+    }
+}

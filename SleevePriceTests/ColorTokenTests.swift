@@ -6,7 +6,7 @@ import UIKit
 struct ColorTokenTests {
     private static let allNames: [String] = "accent accentBright success warning primary onPrimary primaryContainer onPrimaryContainer secondary onSecondary background onBackground surface surfaceContainerLow surfaceContainer surfaceContainerHigh surfaceContainerHighest onSurface onSurfaceVariant outline outlineVariant error onError".split(separator: " ").map(String.init)
 
-    private static let bundle = Bundle(for: HomeViewModel.self)
+    private static let bundle = Bundle(for: AppRouter.self)
 
     private func hex(named name: String, style: UIUserInterfaceStyle) -> String? {
         let traits = UITraitCollection(userInterfaceStyle: style)
