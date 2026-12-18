@@ -1,4 +1,7 @@
 // Debug build settings for the SleevePrice app target.
-// Secrets.xcconfig will be included here by a later ticket.
 
 SWIFT_ACTIVE_COMPILATION_CONDITIONS = DEBUG
+
+INFOPLIST_FILE = Config/Info.plist
+
+#include? "Secrets.xcconfig"

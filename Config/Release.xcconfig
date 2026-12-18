@@ -1,2 +1,5 @@
 // Release build settings for the SleevePrice app target.
-// Secrets.xcconfig will be included here by a later ticket.
+
+INFOPLIST_FILE = Config/Info.plist
+
+#include? "Secrets.xcconfig"

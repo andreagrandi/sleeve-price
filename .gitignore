@@ -65,3 +65,6 @@ fastlane/test_output
 DerivedData/
 *.xcuserstate
 .swiftpm/
+
+# Local Discogs credentials
+Config/Secrets.xcconfig
