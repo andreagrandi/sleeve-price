@@ -62,3 +62,89 @@ final class SearchByTextUITests: XCTestCase {
         XCTAssertFalse(app.staticTexts["searchByText.title"].exists)
     }
 }
+
+final class RecentSearchesUITests: XCTestCase {
+    @MainActor
+    private func launch(reset: Bool) -> XCUIApplication {
+        let app = XCUIApplication()
+        app.launchArguments = ["-UseDiscogsFixtures"] + (reset ? ["-ResetRecentSearches"] : [])
+        app.launch()
+        return app
+    }
+
+    @MainActor
+    private func openSheet(in app: XCUIApplication) {
+        let button = app.buttons["camera.typeInstead"]
+        XCTAssertTrue(button.waitForExistence(timeout: 5))
+        button.tap()
+        XCTAssertTrue(app.staticTexts["searchByText.title"].waitForExistence(timeout: 5))
+    }
+
+    /// Sends the app to the background first so UserDefaults is flushed, as it is in real use.
+    @MainActor
+    private func closeApp(_ app: XCUIApplication) {
+        XCUIDevice.shared.press(.home)
+        sleep(1)
+        app.terminate()
+    }
+
+    @MainActor
+    private func searchBeatles(in app: XCUIApplication) {
+        let artist = app.textFields["searchByText.artist"]
+        artist.tap()
+        artist.typeText("The Beatles\n")
+        app.textFields["searchByText.titleField"].typeText("Let It Be\n")
+        app.textFields["searchByText.code"].typeText("\n")
+        XCTAssertTrue(app.staticTexts["pickAlbum.title"].waitForExistence(timeout: 10))
+    }
+
+    @MainActor
+    func testRecentSearchSurvivesRelaunch() {
+        let first = launch(reset: true)
+        openSheet(in: first)
+        searchBeatles(in: first)
+        closeApp(first)
+
+        let app = launch(reset: false)
+        openSheet(in: app)
+        let row = app.buttons["searchByText.recent.0"]
+        XCTAssertTrue(row.waitForExistence(timeout: 5))
+        XCTAssertEqual(row.label, "The Beatles – Let It Be")
+    }
+
+    @MainActor
+    func testTappingRecentSearchReachesPickAlbum() {
+        let first = launch(reset: true)
+        openSheet(in: first)
+        searchBeatles(in: first)
+        closeApp(first)
+
+        let app = launch(reset: false)
+        openSheet(in: app)
+        let row = app.buttons["searchByText.recent.0"]
+        XCTAssertTrue(row.waitForExistence(timeout: 5))
+        row.tap()
+        XCTAssertTrue(app.staticTexts["pickAlbum.title"].waitForExistence(timeout: 10))
+    }
+
+    @MainActor
+    func testClearEmptiesListAcrossRelaunch() {
+        let first = launch(reset: true)
+        openSheet(in: first)
+        searchBeatles(in: first)
+        closeApp(first)
+
+        let second = launch(reset: false)
+        openSheet(in: second)
+        let clear = second.buttons["searchByText.clearRecent"]
+        XCTAssertTrue(clear.waitForExistence(timeout: 5))
+        clear.tap()
+        XCTAssertFalse(second.buttons["searchByText.recent.0"].exists)
+        closeApp(second)
+
+        let app = launch(reset: false)
+        openSheet(in: app)
+        XCTAssertFalse(app.buttons["searchByText.recent.0"].exists)
+        XCTAssertFalse(app.buttons["searchByText.clearRecent"].exists)
+    }
+}

@@ -20,6 +20,21 @@ struct SearchByTextView: View {
     var body: some View {
         VStack(spacing: Spacing.lg) {
             header
+            ScrollView {
+                content
+            }
+            .scrollDismissesKeyboard(.interactively)
+        }
+        .padding(.horizontal, Spacing.pageMargin)
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
+        .background(Color.sp.background)
+        .textInputAutocapitalization(.words)
+        .autocorrectionDisabled()
+        .onAppear { focus = .artist }
+    }
+
+    private var content: some View {
+        VStack(spacing: Spacing.lg) {
             VStack(spacing: Spacing.md) {
                 field(label: "Artist") {
                     TextField("", text: $model.artist, prompt: prompt("The Beatles"))
@@ -55,14 +70,59 @@ struct SearchByTextView: View {
             PrimaryButton(title: "Search on Discogs", isLoading: model.isSearching, action: runSearch)
                 .disabled(!model.canSearch)
                 .accessibilityIdentifier("searchByText.search")
-            Spacer(minLength: 0)
+            if !model.recents.searches.isEmpty {
+                recentSearches
+            }
         }
-        .padding(.horizontal, Spacing.pageMargin)
-        .frame(maxWidth: .infinity, maxHeight: .infinity)
-        .background(Color.sp.background)
-        .textInputAutocapitalization(.words)
-        .autocorrectionDisabled()
-        .onAppear { focus = .artist }
+        .padding(.bottom, Spacing.lg)
+    }
+
+    private var recentSearches: some View {
+        VStack(spacing: Spacing.sm) {
+            HStack {
+                Text("Recent searches")
+                    .spTextStyle(.labelMd)
+                    .foregroundStyle(Color.sp.onSurfaceVariant)
+                Spacer()
+                Button("Clear", action: model.recents.clear)
+                    .buttonStyle(TextPressStyle(foreground: Color.sp.accentBright, pressedForeground: Color.sp.accent))
+                    .spTextStyle(.labelMd)
+                    .frame(minWidth: 44, minHeight: 44)
+                    .accessibilityIdentifier("searchByText.clearRecent")
+            }
+            .padding(.horizontal, Spacing.xs)
+            VStack(spacing: 0) {
+                ForEach(Array(model.recents.searches.enumerated()), id: \.element.date) { index, recent in
+                    if index > 0 {
+                        Divider().overlay(Color.sp.outlineVariant)
+                    }
+                    Button {
+                        model.apply(recent)
+                        runSearch()
+                    } label: {
+                        HStack(spacing: Spacing.md) {
+                            Image(systemName: "clock")
+                                .font(.system(size: 18))
+                                .foregroundStyle(Color.sp.onSurfaceVariant)
+                            Text(recent.rowText)
+                                .spTextStyle(.bodyMd)
+                                .foregroundStyle(Color.sp.onSurface)
+                                .lineLimit(1)
+                            Spacer(minLength: 0)
+                        }
+                        .padding(.horizontal, Spacing.lg)
+                        .padding(.vertical, Spacing.sm)
+                        .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
+                        .contentShape(Rectangle())
+                    }
+                    .buttonStyle(PressedBackgroundStyle(pressedBackground: Color.sp.surfaceContainerHigh))
+                    .accessibilityIdentifier("searchByText.recent.\(index)")
+                }
+            }
+            .background(Color.sp.surfaceContainer, in: Radius.shape(Radius.lg))
+            .clipShape(Radius.shape(Radius.lg))
+            .overlay(Radius.shape(Radius.lg).stroke(Color.sp.outlineVariant, lineWidth: 1))
+        }
     }
 
     private var header: some View {
@@ -117,7 +177,7 @@ struct SearchByTextView: View {
 #if DEBUG
 @MainActor
 private func previewModel() -> SearchByTextModel {
-    SearchByTextModel(search: { _ in [] })
+    SearchByTextModel(recents: RecentSearchesStore(defaults: UserDefaults(suiteName: "preview")!), search: { _ in [] })
 }
 #endif
 
