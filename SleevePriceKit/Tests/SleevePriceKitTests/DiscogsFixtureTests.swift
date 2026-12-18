@@ -21,30 +21,6 @@ private let masterSearchQuery = [
     URLQueryItem(name: "per_page", value: "25")
 ]
 
-/// Runs a body against a client backed by the fixtures, then reports every unmatched URL as an issue.
-private func withFixtureClient(
-    _ body: (DiscogsClient) async throws -> Void
-) async rethrows {
-    StubURLProtocol.installFixtures()
-    let client = DiscogsClient(
-        credentials: DiscogsCredentials(key: "fixtures", secret: "fixtures"),
-        session: StubURLProtocol.session()
-    )
-    do {
-        try await body(client)
-    } catch {
-        reportUnmatchedFixtures()
-        throw error
-    }
-    reportUnmatchedFixtures()
-}
-
-private func reportUnmatchedFixtures() {
-    for url in StubURLProtocol.unmatchedFixtureURLs {
-        Issue.record("No Discogs fixture for \(url.absoluteString), expected \(DiscogsFixture.fileName(for: url))")
-    }
-}
-
 private func fixtureFile(named name: String) throws -> [String: Any] {
     let data = try Data(contentsOf: fixtureDirectory.appendingPathComponent(name))
     return try #require(try JSONSerialization.jsonObject(with: data) as? [String: Any])
