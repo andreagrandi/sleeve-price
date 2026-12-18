@@ -1,0 +1,118 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [master]
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    name: Build and test
+    runs-on: macos-26
+    timeout-minutes: 20
+    env:
+      SIMULATOR_NAME: iPhone 17
+      DERIVED_DATA: build/DerivedData
+    steps:
+      - uses: actions/checkout@v7
+
+      # README.md is the single source for the Xcode version, so the
+      # workflow reads it from there instead of repeating it.
+      - name: Select Xcode from README.md
+        run: |
+          version=$(sed -n 's/^- Xcode \([0-9][0-9.]*\)$/\1/p' README.md | head -n 1)
+          if [ -z "$version" ]; then
+            echo "::error file=README.md::No '- Xcode <version>' line found in README.md"
+            exit 1
+          fi
+          app="/Applications/Xcode_${version}.app"
+          if [ ! -d "$app" ]; then
+            echo "::error::Xcode $version from README.md is not installed on this runner. Installed versions:"
+            ls -d /Applications/Xcode_*.app
+            exit 1
+          fi
+          sudo xcode-select -s "$app/Contents/Developer"
+          xcodebuild -version
+          echo "XCODE_VERSION=$version" >> "$GITHUB_ENV"
+
+      # The runner has the same device name on several iOS runtimes, so pick
+      # the newest one by UDID. The boot runs while the code compiles, and
+      # xcodebuild waits for it before it runs the tests.
+      - name: Start the Simulator
+        run: |
+          udid=$(xcrun simctl list devices available -j | jq -r --arg name "$SIMULATOR_NAME" '
+            .devices | to_entries
+            | map(select(.key | contains("SimRuntime.iOS-")))
+            | map({v: (.key | capture("iOS-(?<v>[0-9-]+)$").v | split("-") | map(tonumber)), d: (.value[] | select(.name == $name))})
+            | sort_by(.v) | last | .d.udid // empty')
+          if [ -z "$udid" ]; then
+            echo "::error::Simulator '${SIMULATOR_NAME}' is not available on this runner. Available devices:"
+            xcrun simctl list devices available
+            exit 1
+          fi
+          xcrun simctl list devices available | grep "$udid"
+          xcrun simctl boot "$udid"
+          echo "SIMULATOR_UDID=$udid" >> "$GITHUB_ENV"
+
+      # Precompiled SDK modules take about two minutes to build on a cold
+      # runner. Xcode's compilation cache is keyed on file contents, so it
+      # still hits after a fresh checkout resets every file's timestamp.
+      # Pull requests only restore; pushes to master save a new entry.
+      - name: Restore build caches
+        uses: actions/cache/restore@v6
+        with:
+          path: |
+            ${{ env.DERIVED_DATA }}/ModuleCache.noindex
+            ${{ env.DERIVED_DATA }}/CompilationCache.noindex
+          key: xcode-${{ runner.arch }}-${{ env.XCODE_VERSION }}-${{ github.sha }}
+          restore-keys: xcode-${{ runner.arch }}-${{ env.XCODE_VERSION }}-
+
+      # Both test steps build for the same Simulator into the same DerivedData,
+      # so the app build reuses the package and the SDK modules.
+      - name: Package tests
+        working-directory: SleevePriceKit
+        run: |
+          xcodebuild test \
+            -scheme SleevePriceKit \
+            -destination "platform=iOS Simulator,id=${SIMULATOR_UDID}" \
+            -derivedDataPath "../${DERIVED_DATA}" \
+            -resultBundlePath ../build/SleevePriceKit.xcresult \
+            COMPILER_INDEX_STORE_ENABLE=NO \
+            COMPILATION_CACHE_ENABLE_CACHING=YES
+
+      - name: App tests
+        run: |
+          xcodebuild test \
+            -project SleevePrice.xcodeproj \
+            -scheme SleevePrice \
+            -destination "platform=iOS Simulator,id=${SIMULATOR_UDID}" \
+            -derivedDataPath "$DERIVED_DATA" \
+            -parallel-testing-enabled NO \
+            -test-timeouts-enabled YES \
+            -resultBundlePath build/SleevePrice.xcresult \
+            COMPILER_INDEX_STORE_ENABLE=NO \
+            COMPILATION_CACHE_ENABLE_CACHING=YES
+
+      - name: Save build caches
+        if: github.event_name == 'push' && github.ref == 'refs/heads/master'
+        uses: actions/cache/save@v6
+        with:
+          path: |
+            ${{ env.DERIVED_DATA }}/ModuleCache.noindex
+            ${{ env.DERIVED_DATA }}/CompilationCache.noindex
+          key: xcode-${{ runner.arch }}-${{ env.XCODE_VERSION }}-${{ github.sha }}
+
+      - name: Upload test results
+        if: failure()
+        uses: actions/upload-artifact@v7
+        with:
+          name: xcresult
+          path: build/*.xcresult
+          if-no-files-found: ignore
