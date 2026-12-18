@@ -1,7 +1,9 @@
+import SleevePriceKit
 import SwiftUI
 
 /// The root of the app: a navigation stack on the camera with a sheet for text search.
 struct RootView: View {
+    let discogsClient: DiscogsClient
     @State private var router = AppRouter()
 
     var body: some View {
@@ -16,7 +18,9 @@ struct RootView: View {
         .sheet(item: $router.sheet) { sheet in
             switch sheet {
             case .searchByText:
-                SearchByTextView()
+                SearchByTextView(model: SearchByTextModel(search: { [discogsClient] query throws(DiscogsError) in
+                    try await discogsClient.search(query)
+                }))
             }
         }
         .environment(router)
@@ -26,18 +30,22 @@ struct RootView: View {
     private func destination(for route: Route) -> some View {
         switch route {
         case .confirmSearch: ConfirmSearchView()
-        case .pickAlbum: PickAlbumView()
-        case .result: ResultView()
+        case .pickAlbum(let results): PickAlbumView(results: results)
+        case .result(let selection): ResultView(selection: selection)
         case .settings: SettingsView()
         case .couldNotRead: CouldNotReadView()
         }
     }
 }
 
+#if DEBUG
+private let previewClient = DiscogsClient(credentials: DiscogsCredentials(key: "preview", secret: "preview"))
+#endif
+
 #Preview("Light") {
-    RootView().preferredColorScheme(.light)
+    RootView(discogsClient: previewClient).preferredColorScheme(.light)
 }
 
 #Preview("Dark") {
-    RootView().preferredColorScheme(.dark)
+    RootView(discogsClient: previewClient).preferredColorScheme(.dark)
 }

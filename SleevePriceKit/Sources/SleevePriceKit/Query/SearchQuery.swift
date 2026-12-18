@@ -37,3 +37,17 @@ public enum SearchQuery: Hashable, Sendable {
         return items
     }
 }
+
+extension SearchQuery {
+    /// Classifies text typed in the code field as a barcode or a catalogue number.
+    public static func code(_ input: String) -> SearchQuery? {
+        let trimmed = input.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !trimmed.isEmpty else { return nil }
+        let compact = trimmed.filter { !$0.isWhitespace }
+        let isDigits = compact.unicodeScalars.allSatisfy { ("0"..."9").contains($0) }
+        if isDigits, [8, 12, 13].contains(compact.count) {
+            return .barcode(compact)
+        }
+        return .catalogueNumber(trimmed)
+    }
+}
