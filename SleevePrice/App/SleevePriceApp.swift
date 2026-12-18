@@ -6,6 +6,15 @@ struct SleevePriceApp: App {
     /// One client for the whole app. Credentials are read once at launch.
     let discogsClient = Self.makeDiscogsClient()
 
+    init() {
+        #if DEBUG
+        // Runs once at launch. Resetting in a view initialiser would also run on every view update.
+        if ProcessInfo.processInfo.arguments.contains("-ResetRecentSearches") {
+            UserDefaults.standard.removeObject(forKey: RecentSearchesStore.defaultsKey)
+        }
+        #endif
+    }
+
     var body: some Scene {
         WindowGroup {
             #if DEBUG

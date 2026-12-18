@@ -28,10 +28,19 @@ final class SearchByTextModel {
     private(set) var isSearching = false
     private(set) var message: String?
 
+    let recents: RecentSearchesStore
     private let search: Search
 
-    init(search: @escaping Search) {
+    init(recents: RecentSearchesStore, search: @escaping Search) {
+        self.recents = recents
         self.search = search
+    }
+
+    /// Fills the fields from a saved search and clears the others.
+    func apply(_ recent: RecentSearch) {
+        artist = recent.artist ?? ""
+        title = recent.title ?? ""
+        code = recent.code ?? ""
     }
 
     var canSearch: Bool {
@@ -54,6 +63,7 @@ final class SearchByTextModel {
         guard !isSearching, let query else { return nil }
         isSearching = true
         message = nil
+        recents.add(recentSearch())
         defer { isSearching = false }
         do {
             let results = try await search(query)
@@ -67,6 +77,14 @@ final class SearchByTextModel {
             message = Self.message(for: error)
             return nil
         }
+    }
+
+    /// The code wins, so a code search stores only the code.
+    private func recentSearch() -> RecentSearch {
+        if let code = Self.clean(code) {
+            return RecentSearch(artist: nil, title: nil, code: code, date: .now)
+        }
+        return RecentSearch(artist: Self.clean(artist), title: Self.clean(title), code: nil, date: .now)
     }
 
     static func route(results: [SearchResult], for query: SearchQuery) -> SearchOutcome {

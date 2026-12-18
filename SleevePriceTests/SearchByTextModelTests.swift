@@ -1,3 +1,4 @@
+import Foundation
 import SleevePriceKit
 import Testing
 @testable import SleevePrice
@@ -11,8 +12,15 @@ struct SearchByTextModelTests {
         )
     }
 
+    private func freshStore() -> RecentSearchesStore {
+        let name = "SearchByTextModelTests.\(UUID().uuidString)"
+        let defaults = UserDefaults(suiteName: name)!
+        defaults.removePersistentDomain(forName: name)
+        return RecentSearchesStore(defaults: defaults)
+    }
+
     private func model(returning results: [SearchResult] = []) -> SearchByTextModel {
-        SearchByTextModel(search: { _ in results })
+        SearchByTextModel(recents: freshStore(), search: { _ in results })
     }
 
     @Test func canSearchIsFalseWhenAllFieldsAreBlank() {
@@ -96,11 +104,50 @@ struct SearchByTextModelTests {
     }
 
     @Test func discogsErrorShowsAMessage() async {
-        let model = SearchByTextModel(search: { _ throws(DiscogsError) in throw .offline })
+        let model = SearchByTextModel(recents: freshStore(), search: { _ throws(DiscogsError) in throw .offline })
         model.artist = "The Beatles"
         let outcome = await model.submit()
         #expect(outcome == nil)
         #expect(model.message != nil)
         #expect(!model.isSearching)
+    }
+
+    @Test func submitRecordsTheTypedSearch() async {
+        let store = freshStore()
+        let model = SearchByTextModel(recents: store, search: { _ in [] })
+        model.artist = " The Beatles "
+        model.title = "Let It Be"
+        _ = await model.submit()
+        #expect(store.searches.count == 1)
+        #expect(store.searches[0].artist == "The Beatles")
+        #expect(store.searches[0].title == "Let It Be")
+        #expect(store.searches[0].code == nil)
+    }
+
+    @Test func codeSearchRecordsOnlyTheCode() async {
+        let store = freshStore()
+        let model = SearchByTextModel(recents: store, search: { _ in [] })
+        model.artist = "The Beatles"
+        model.code = "PCS 7096"
+        _ = await model.submit()
+        #expect(store.searches.map(\.rowText) == ["PCS 7096"])
+        #expect(store.searches[0].artist == nil)
+    }
+
+    @Test func blockedSubmitRecordsNothing() async {
+        let store = freshStore()
+        let model = SearchByTextModel(recents: store, search: { _ in [] })
+        model.artist = "   "
+        _ = await model.submit()
+        #expect(store.searches.isEmpty)
+    }
+
+    @Test func applyFillsFieldsAndClearsTheOthers() {
+        let model = model()
+        model.code = "PCS 7096"
+        model.apply(RecentSearch(artist: "The Beatles", title: nil, code: nil, date: .now))
+        #expect(model.artist == "The Beatles")
+        #expect(model.title == "")
+        #expect(model.code == "")
     }
 }

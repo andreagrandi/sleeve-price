@@ -5,6 +5,7 @@ import SwiftUI
 struct RootView: View {
     let discogsClient: DiscogsClient
     @State private var router = AppRouter()
+    @State private var recents = RecentSearchesStore()
 
     var body: some View {
         NavigationStack(path: $router.path) {
@@ -18,7 +19,7 @@ struct RootView: View {
         .sheet(item: $router.sheet) { sheet in
             switch sheet {
             case .searchByText:
-                SearchByTextView(model: SearchByTextModel(search: { [discogsClient] query throws(DiscogsError) in
+                SearchByTextView(model: SearchByTextModel(recents: recents, search: { [discogsClient] query throws(DiscogsError) in
                     try await discogsClient.search(query)
                 }))
             }
