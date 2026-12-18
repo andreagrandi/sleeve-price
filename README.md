@@ -12,7 +12,17 @@ Vinyl prices from a photo
 - `SleevePrice/` is the app code, split into `App`, `DesignSystem`, `Components` and `Features`.
 - `SleevePriceTests/` and `SleevePriceUITests/` hold the unit and UI tests.
 - `SleevePriceKit/` is a local Swift package with the shared logic: `Discogs`, `Recognition`, `Query`, `Links` and `Pricing`.
-- `Config/` holds the Debug and Release xcconfig files.
+- `Config/` holds the Debug and Release xcconfig files, the partial `Info.plist` that carries the Discogs credentials, and `Secrets.example.xcconfig`.
+
+## Discogs credentials
+
+The app reads prices from the Discogs API. It needs a consumer key and secret.
+
+1. Open https://www.discogs.com/settings/developers and choose "Create an application".
+2. Copy `Config/Secrets.example.xcconfig` to `Config/Secrets.xcconfig`.
+3. Paste the consumer key and secret into `Config/Secrets.xcconfig`.
+
+`Config/Secrets.xcconfig` is git-ignored, so your keys stay on your machine. The app builds without it, but every Discogs request then fails with the missing credentials error.
 
 ## Build
 
