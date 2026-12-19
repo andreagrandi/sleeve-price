@@ -261,7 +261,7 @@ final class ResultHeaderUITests: XCTestCase {
             app.staticTexts["result.note"].label,
             "Lowest listed price. Shipping not included. Condition not guaranteed."
         )
-        XCTAssertTrue(app.staticTexts["result.attribution"].exists)
+        XCTAssertTrue(app.buttons["result.attribution"].exists)
         XCTAssertTrue(app.buttons["result.seeListings"].exists)
     }
 

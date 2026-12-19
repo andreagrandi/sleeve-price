@@ -9,6 +9,8 @@ struct ResultHeaderView: View {
     let headline: ResultModel.HeadlineState
     /// The "See listings on Discogs" button is hidden until this is set.
     var onSeeListings: (() -> Void)?
+    /// Opens the discogs.com page that holds the data.
+    var onAttribution: (() -> Void)?
 
     private let formatter = PriceFormatter()
 
@@ -16,11 +18,18 @@ struct ResultHeaderView: View {
         VStack(alignment: .leading, spacing: Spacing.xl) {
             albumInfo
             priceCard
-            Text("Data provided by Discogs")
-                .spTextStyle(.labelSm)
-                .foregroundStyle(Color.sp.onSurfaceVariant)
-                .frame(maxWidth: .infinity)
-                .accessibilityIdentifier("result.attribution")
+            // The Discogs terms require this notice to link to the page holding the data.
+            Button {
+                onAttribution?()
+            } label: {
+                Text("Data provided by Discogs")
+                    .spTextStyle(.labelSm)
+                    .underline()
+                    .foregroundStyle(Color.sp.onSurfaceVariant)
+                    .frame(maxWidth: .infinity)
+            }
+            .buttonStyle(.plain)
+            .accessibilityIdentifier("result.attribution")
         }
     }
 

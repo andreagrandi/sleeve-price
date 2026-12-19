@@ -79,4 +79,39 @@ final class SettingsUITests: XCTestCase {
         XCTAssertTrue(app.buttons["settings.preferredCountry"].waitForExistence(timeout: 5))
         XCTAssertTrue(app.buttons["settings.preferredCountry"].label.hasSuffix("UK"))
     }
+
+    @MainActor
+    func testSettingsShowsThePrivacyNote() {
+        let app = launch(reset: true)
+        openSettings(in: app)
+        let note = app.staticTexts["settings.privacyNote"]
+        for _ in 0..<3 where !note.isHittable { app.swipeUp() }
+        XCTAssertTrue(note.exists)
+        XCTAssertEqual(note.label, "Photos are processed on your iPhone and never uploaded.")
+    }
+
+    @MainActor
+    func testAboutShowsTheVersion() {
+        let app = launch(reset: true)
+        openSettings(in: app)
+        let about = app.buttons["settings.about"]
+        for _ in 0..<3 where !about.isHittable { app.swipeUp() }
+        about.tap()
+        XCTAssertTrue(app.staticTexts["about.title"].waitForExistence(timeout: 5))
+        // MARKETING_VERSION in project.pbxproj.
+        XCTAssertEqual(app.staticTexts["about.version.value"].label, "1.0")
+        XCTAssertTrue(app.staticTexts["about.build.value"].exists)
+    }
+
+    @MainActor
+    func testAttributionShowsTheDiscogsNotice() {
+        let app = launch(reset: true)
+        openSettings(in: app)
+        let attribution = app.buttons["settings.attribution"]
+        for _ in 0..<3 where !attribution.isHittable { app.swipeUp() }
+        attribution.tap()
+        XCTAssertTrue(app.staticTexts["attribution.title"].waitForExistence(timeout: 5))
+        XCTAssertTrue(app.staticTexts["attribution.notice"].label.contains("is a trademark of Zink Media, LLC"))
+        XCTAssertTrue(app.buttons["attribution.link"].exists)
+    }
 }

@@ -10,6 +10,8 @@ enum Route: Hashable {
     case settings
     case settingsChoice(SettingsChoice)
     case couldNotRead
+    case about
+    case discogsAttribution
 }
 
 /// A modal screen presented over the navigation stack.
