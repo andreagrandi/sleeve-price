@@ -4,8 +4,7 @@ import SleevePriceKit
 
 /// A screen pushed onto the navigation stack above the camera.
 enum Route: Hashable {
-    // Issue #38 adds the words, barcode and photo to this route.
-    case confirmSearch
+    case confirmSearch(ConfirmSearchInput)
     case readingCover(CapturedPhoto)
     case pickAlbum([SearchResult], code: ScannedCode?)
     case result(ResultSource)

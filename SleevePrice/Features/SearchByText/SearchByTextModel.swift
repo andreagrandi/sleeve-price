@@ -54,12 +54,12 @@ final class SearchByTextModel {
             let results = try await search(query)
             let outcome = SearchRouting.route(results: results, for: query)
             if outcome == .noResults {
-                message = "No records found on Discogs. Check the spelling or try fewer words."
+                message = SearchFeedback.noResults
                 return nil
             }
             return outcome
         } catch {
-            message = Self.message(for: error)
+            message = SearchFeedback.message(for: error)
             return nil
         }
     }
@@ -75,13 +75,5 @@ final class SearchByTextModel {
     private static func clean(_ text: String) -> String? {
         let trimmed = text.trimmingCharacters(in: .whitespacesAndNewlines)
         return trimmed.isEmpty ? nil : trimmed
-    }
-
-    private static func message(for error: DiscogsError) -> String {
-        switch error {
-        case .offline: "You are offline. Check your connection and try again."
-        case .rateLimited: "Discogs is busy. Wait a minute and try again."
-        default: "Discogs could not complete the search. Try again."
-        }
     }
 }
