@@ -29,12 +29,16 @@ struct SleevePriceApp: App {
             } else if ProcessInfo.processInfo.arguments.contains("-discogsCheck") {
                 DiscogsCheckView(client: discogsClient)
             } else {
+                SplashGate {
+                    RootView(discogsClient: discogsClient)
+                        .environment(settings)
+                }
+            }
+            #else
+            SplashGate {
                 RootView(discogsClient: discogsClient)
                     .environment(settings)
             }
-            #else
-            RootView(discogsClient: discogsClient)
-                .environment(settings)
             #endif
         }
     }
