@@ -1,0 +1,23 @@
+{
+  "expectedWords": [
+    "HUnKY DORY",
+    "DAUD BOLIE"
+  ],
+  "lines": [
+    {
+      "confidence": 1,
+      "height": 0.020000000000000018,
+      "text": "@ PARLOPHONE"
+    },
+    {
+      "confidence": 1,
+      "height": 0.05006371498107909,
+      "text": "DAUD BOLIE"
+    },
+    {
+      "confidence": 1,
+      "height": 0.05707384872436527,
+      "text": "HUnKY DORY"
+    }
+  ]
+}

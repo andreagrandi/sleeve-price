@@ -1,0 +1,47 @@
+{
+  "expectedWords": [
+    "Bridge",
+    "Troubled",
+    "Simon",
+    "Garfunkel",
+    "Water",
+    "Over"
+  ],
+  "lines": [
+    {
+      "confidence": 1,
+      "height": 0.052000000000000046,
+      "text": "Simon"
+    },
+    {
+      "confidence": 1,
+      "height": 0.04799999999999993,
+      "text": "and"
+    },
+    {
+      "confidence": 1,
+      "height": 0.051999999999999935,
+      "text": "Garfunkel"
+    },
+    {
+      "confidence": 1,
+      "height": 0.06080809020996092,
+      "text": "Bridge"
+    },
+    {
+      "confidence": 1,
+      "height": 0.04800000000000004,
+      "text": "Over"
+    },
+    {
+      "confidence": 1,
+      "height": 0.055273818969726496,
+      "text": "Troubled"
+    },
+    {
+      "confidence": 1,
+      "height": 0.051999999999999935,
+      "text": "Water"
+    }
+  ]
+}

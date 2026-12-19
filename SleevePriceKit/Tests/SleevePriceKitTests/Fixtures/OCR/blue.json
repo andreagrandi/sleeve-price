@@ -1,0 +1,18 @@
+{
+  "expectedWords": [
+    "BLUE",
+    "JONI MITCHELL"
+  ],
+  "lines": [
+    {
+      "confidence": 1,
+      "height": 0.058607234954834,
+      "text": "BLUE"
+    },
+    {
+      "confidence": 1,
+      "height": 0.028000000000000025,
+      "text": "JONI MITCHELL"
+    }
+  ]
+}

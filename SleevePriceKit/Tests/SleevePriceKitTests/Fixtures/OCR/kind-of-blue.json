@@ -1,0 +1,48 @@
+{
+  "expectedWords": [
+    "MILES DAVIS",
+    "Kind of Blue"
+  ],
+  "lines": [
+    {
+      "confidence": 1,
+      "height": 0.1310822041829427,
+      "text": "MILES DAVIS"
+    },
+    {
+      "confidence": 1,
+      "height": 0.07518063227335614,
+      "text": "Kind of Blue"
+    },
+    {
+      "confidence": 1,
+      "height": 0.020000000000000018,
+      "text": "with Julian \"Cannonball Adderley"
+    },
+    {
+      "confidence": 1,
+      "height": 0.025255419413248714,
+      "text": "Paul Chambers"
+    },
+    {
+      "confidence": 1,
+      "height": 0.023738171259562235,
+      "text": "James Cobb"
+    },
+    {
+      "confidence": 1,
+      "height": 0.021508329709370888,
+      "text": "John Coltrane"
+    },
+    {
+      "confidence": 1,
+      "height": 0.020774273872375515,
+      "text": "Bill Evans"
+    },
+    {
+      "confidence": 1,
+      "height": 0.027521642049153527,
+      "text": "Wynton Kelly"
+    }
+  ]
+}
