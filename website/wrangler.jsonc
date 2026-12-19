@@ -15,5 +15,7 @@
   ],
   "assets": {
     "directory": "./dist"
-  }
+  },
+  // Workers Builds runs `wrangler preview` on pull request branches, which needs this block.
+  "previews": {}
 }
