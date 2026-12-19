@@ -1,0 +1,24 @@
+{
+  "expectedWords": [
+    "Jackson",
+    "Michael",
+    "Thriller"
+  ],
+  "lines": [
+    {
+      "confidence": 1,
+      "height": 0.11399999999999999,
+      "text": "Michael"
+    },
+    {
+      "confidence": 1,
+      "height": 0.12048648834228515,
+      "text": "Jackson"
+    },
+    {
+      "confidence": 1,
+      "height": 0.08999999999999997,
+      "text": "Thriller"
+    }
+  ]
+}
