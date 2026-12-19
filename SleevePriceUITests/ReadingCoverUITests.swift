@@ -47,4 +47,15 @@ final class ReadingCoverUITests: XCTestCase {
         app.buttons["header.back"].tap()
         XCTAssertTrue(app.buttons["camera.takePhoto"].waitForExistence(timeout: 5))
     }
+
+    @MainActor
+    func testBarcodeWithOneMatchSkipsConfirmSearchAndOpensTheResult() {
+        let app = launch(recognizer: "barcode")
+        let shutter = app.buttons["camera.takePhoto"]
+        XCTAssertTrue(shutter.waitForExistence(timeout: 10))
+        shutter.tap()
+
+        XCTAssertTrue(app.staticTexts["result.title"].waitForExistence(timeout: 10))
+        XCTAssertFalse(app.staticTexts["confirmSearch.title"].exists)
+    }
 }

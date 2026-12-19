@@ -66,11 +66,14 @@ struct RootView: View {
             model: ReadingCoverModel(
                 photo: photo,
                 reader: coverReader,
+                search: search,
                 onOutcome: { [router] outcome in
                     switch outcome {
                     case .confirm(let words, let barcode):
                         router.replaceTop(with: .confirmSearch(.init(words: words, barcode: barcode, photo: photo)))
                     case .couldNotRead: router.replaceTop(with: .couldNotRead)
+                    case .result(let source): router.replaceTop(with: .result(source))
+                    case .pickAlbum(let results, let code): router.replaceTop(with: .pickAlbum(results, code: code))
                     }
                 },
                 onCancel: { [router] in router.pop() }

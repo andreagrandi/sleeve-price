@@ -3,12 +3,14 @@ import CoreGraphics
 import Foundation
 import SleevePriceKit
 
-/// A scripted reader for UI tests, picked with `-FakeRecognizer words|nothing|slow`.
+/// A scripted reader for UI tests, picked with `-FakeRecognizer words|nothing|slow|barcode`.
 struct FakeCoverReader: CoverReader {
     enum Fixture: String {
         case words
         case nothing
         case slow
+        /// A barcode that the Discogs fixtures answer with one release.
+        case barcode
     }
 
     let fixture: Fixture
@@ -36,6 +38,9 @@ struct FakeCoverReader: CoverReader {
         case .nothing:
             try await Task.sleep(for: .milliseconds(500))
             return RecognitionResult(lines: [], barcode: nil)
+        case .barcode:
+            try await Task.sleep(for: .milliseconds(500))
+            return RecognitionResult(lines: [], barcode: "602438310364")
         case .slow:
             // Sleeps until the task is cancelled, which throws.
             try await Task.sleep(for: .seconds(3600))
