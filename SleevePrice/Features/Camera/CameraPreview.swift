@@ -10,7 +10,7 @@ struct CameraPreview: UIViewRepresentable {
 
     func makeUIView(context: Context) -> PreviewView {
         let view = PreviewView()
-        view.previewLayer.videoGravity = .resizeAspectFill
+        view.previewLayer.videoGravity = .resizeAspect
         view.previewLayer.session = session
         view.addGestureRecognizer(
             UITapGestureRecognizer(target: context.coordinator, action: #selector(Coordinator.tapped(_:)))

@@ -37,6 +37,7 @@ final class CameraModel {
     private let onPhoto: @MainActor (CGImage) -> Void
     private var isActive = false
     private var isRunning = false
+    private var guide: (rect: CGRect, previewSize: CGSize)?
 
     init(
         service: any CaptureService,
@@ -103,7 +104,23 @@ final class CameraModel {
         isCapturing = true
         defer { isCapturing = false }
         guard let image = try? await service.capturePhoto() else { return }
-        use(photo: image)
+        use(photo: croppedToGuide(image))
+    }
+
+    /// Records where the frame guide sits in the preview, so the shutter photo can match what the user framed.
+    func setGuide(_ guide: CGRect, in previewSize: CGSize) {
+        self.guide = (guide, previewSize)
+    }
+
+    private func croppedToGuide(_ image: CGImage) -> CGImage {
+        guard let guide,
+              let rect = GuideCrop.pixelRect(
+                  guide: guide.rect,
+                  previewSize: guide.previewSize,
+                  imageSize: CGSize(width: image.width, height: image.height)
+              ),
+              let cropped = image.cropping(to: rect) else { return image }
+        return cropped
     }
 
     /// Feeds a library pick into recognition. A failed load or an undecodable file leaves the user on the camera.
