@@ -4,6 +4,7 @@ import SleevePriceKit
 
 /// A screen pushed onto the navigation stack above the camera.
 enum Route: Hashable {
+    // Issue #38 adds the words, barcode and photo to this route.
     case confirmSearch
     case readingCover(CapturedPhoto)
     case pickAlbum([SearchResult], code: ScannedCode?)
@@ -36,6 +37,14 @@ final class AppRouter {
     func pop() {
         guard !path.isEmpty else { return }
         path.removeLast()
+    }
+
+    /// Swaps the top screen for another in one change, so Back from the new screen skips the old one.
+    func replaceTop(with route: Route) {
+        var updated = path
+        if !updated.isEmpty { updated.removeLast() }
+        updated.append(route)
+        path = updated
     }
 
     func openSettings() {
