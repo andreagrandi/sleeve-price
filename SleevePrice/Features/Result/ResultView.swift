@@ -6,6 +6,11 @@ struct ResultView: View {
     @Environment(AppRouter.self) private var router
     @State private var model: ResultModel
     @State private var listing: IdentifiableURL?
+    #if DEBUG
+    /// UI tests launch with -RecordOpenedURLs to read the opened link instead of driving Safari.
+    private let recordsOpenedURLs = ProcessInfo.processInfo.arguments.contains("-RecordOpenedURLs")
+    @State private var recordedURL: URL?
+    #endif
 
     init(source: ResultSource, loader: ResultModel.Loader, settings: SettingsStore) {
         _model = State(initialValue: ResultModel(
@@ -38,6 +43,16 @@ struct ResultView: View {
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
         .background(Color.sp.background)
+        #if DEBUG
+        .overlay(alignment: .top) {
+            if let recordedURL {
+                Text(recordedURL.absoluteString)
+                    .font(.caption2)
+                    .lineLimit(1)
+                    .accessibilityIdentifier("debug.openedURL")
+            }
+        }
+        #endif
         .fullScreenCover(item: $listing) { item in
             SafariView(url: item.url)
                 .ignoresSafeArea()
@@ -70,6 +85,12 @@ struct ResultView: View {
 
     private func open(_ url: URL?) {
         guard let url else { return }
+        #if DEBUG
+        if recordsOpenedURLs {
+            recordedURL = url
+            return
+        }
+        #endif
         listing = IdentifiableURL(url: url)
     }
 
