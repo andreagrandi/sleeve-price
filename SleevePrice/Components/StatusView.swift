@@ -5,6 +5,7 @@ struct StatusView: View {
     struct Action {
         let title: String
         var systemImage: String?
+        var accessibilityIdentifier: String?
         let handler: () -> Void
     }
 
@@ -27,12 +28,14 @@ struct StatusView: View {
                     systemImage: primaryAction.systemImage,
                     action: primaryAction.handler
                 )
+                .accessibilityIdentifier(primaryAction.accessibilityIdentifier ?? "")
                 if let secondaryAction {
                     SecondaryButton(
                         title: secondaryAction.title,
                         systemImage: secondaryAction.systemImage,
                         action: secondaryAction.handler
                     )
+                    .accessibilityIdentifier(secondaryAction.accessibilityIdentifier ?? "")
                 }
             }
             .padding(.horizontal, Spacing.pageMargin)
