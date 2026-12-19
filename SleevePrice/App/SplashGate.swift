@@ -36,6 +36,12 @@ struct SplashView: View {
             Image("Splash")
                 .resizable()
                 .frame(width: geometry.size.width, height: geometry.size.width / Self.aspectRatio)
+                // The artwork's top rows are a little darker and textured, so a hard edge shows against the flat fill.
+                .mask(LinearGradient(
+                    stops: [.init(color: .clear, location: 0), .init(color: .black, location: 0.06)],
+                    startPoint: .top,
+                    endPoint: .bottom
+                ))
                 .frame(width: geometry.size.width, height: geometry.size.height, alignment: .bottom)
         }
         .background(Color("launchBackground"))
