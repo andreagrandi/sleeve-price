@@ -39,13 +39,7 @@ struct ResultHeaderView: View {
 
     private var albumInfo: some View {
         HStack(spacing: Spacing.lg) {
-            AsyncImage(url: master?.coverURL) { phase in
-                if let image = phase.image {
-                    image.resizable().scaledToFill()
-                } else {
-                    Color.sp.surfaceContainer
-                }
-            }
+            CachedImage(url: master?.coverURL)
             .frame(width: 112, height: 112)
             .clipShape(Radius.shape(Radius.md))
             .overlay(Radius.shape(Radius.md).stroke(Color.sp.outlineVariant, lineWidth: 1))
