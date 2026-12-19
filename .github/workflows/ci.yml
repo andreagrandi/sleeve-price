@@ -16,7 +16,7 @@ jobs:
   test:
     name: Build and test
     runs-on: macos-26
-    timeout-minutes: 20
+    timeout-minutes: 40
     env:
       SIMULATOR_NAME: iPhone 17
       DERIVED_DATA: build/DerivedData

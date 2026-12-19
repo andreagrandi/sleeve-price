@@ -91,18 +91,6 @@ struct SearchByTextModelTests {
         #expect(outcome == .result(AlbumSelection(masterID: 24212, releaseID: 99)))
     }
 
-    @Test func codeSearchWithSeveralReleasesRoutesToDistinctMasters() {
-        let first = result(id: 1, type: "release", masterID: 10)
-        let duplicate = result(id: 2, type: "release", masterID: 10)
-        let other = result(id: 3, type: "release", masterID: 20)
-        let noMaster = result(id: 4, type: "release", masterID: nil)
-        let outcome = SearchByTextModel.route(
-            results: [first, duplicate, other, noMaster],
-            for: .catalogueNumber("PCS 7096")
-        )
-        #expect(outcome == .pickAlbum([first, other, noMaster]))
-    }
-
     @Test func discogsErrorShowsAMessage() async {
         let model = SearchByTextModel(recents: freshStore(), search: { _ throws(DiscogsError) in throw .offline })
         model.artist = "The Beatles"

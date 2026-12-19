@@ -45,6 +45,23 @@ struct AppRouterTests {
         #expect(router.path.isEmpty)
     }
 
+    @Test func editSearchFromTextSearchReopensTheSheet() {
+        let router = AppRouter()
+        router.push(.pickAlbum([]))
+        router.editSearch()
+        #expect(router.path.isEmpty)
+        #expect(router.sheet == .searchByText)
+    }
+
+    @Test func editSearchWithEarlierScreenOnlyPopsOne() {
+        let router = AppRouter()
+        router.push(.confirmSearch)
+        router.push(.pickAlbum([]))
+        router.editSearch()
+        #expect(router.path == [.confirmSearch])
+        #expect(router.sheet == nil)
+    }
+
     @Test func presentAndDismissSheet() {
         let router = AppRouter()
         router.present(.searchByText)

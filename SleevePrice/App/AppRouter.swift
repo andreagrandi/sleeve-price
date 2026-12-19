@@ -38,6 +38,14 @@ final class AppRouter {
         push(.settings)
     }
 
+    /// Goes back one screen. When that leaves the camera, the search sheet reopens so the user can change the text.
+    func editSearch() {
+        pop()
+        if path.isEmpty {
+            present(.searchByText)
+        }
+    }
+
     func scanAnother() {
         path.removeAll()
         sheet = nil
