@@ -1,0 +1,70 @@
+{
+  "expectedWords": [
+    "Boys Pet",
+    "Sounds",
+    "Beach",
+    "The"
+  ],
+  "lines": [
+    {
+      "confidence": 1,
+      "height": 0.05813953653971349,
+      "text": "The"
+    },
+    {
+      "confidence": 1,
+      "height": 0.05954841105143227,
+      "text": "Beach"
+    },
+    {
+      "confidence": 1,
+      "height": 0.016093023300170928,
+      "text": "Sloop John B./ Caroline No"
+    },
+    {
+      "confidence": 1,
+      "height": 0.06884761047363275,
+      "text": "Boys Pet"
+    },
+    {
+      "confidence": 1,
+      "height": 0.02262588500976559,
+      "text": "Wouldn't It Be Nice/ You Still Believe In Me"
+    },
+    {
+      "confidence": 1,
+      "height": 0.01751550356547038,
+      "text": "That's Not Me/ Don't Talk (Put Your Head On My Shoulder)"
+    },
+    {
+      "confidence": 1,
+      "height": 0.06104650878906248,
+      "text": "Sounds"
+    },
+    {
+      "confidence": 1,
+      "height": 0.017608526865641183,
+      "text": "I'm Waiting For The Day/ Let's Go Away For Awhile"
+    },
+    {
+      "confidence": 1,
+      "height": 0.029069768269856744,
+      "text": "Capitol"
+    },
+    {
+      "confidence": 1,
+      "height": 0.01748449579874678,
+      "text": "God Only Knows / I Know There's An Answer / Here Today"
+    },
+    {
+      "confidence": 1,
+      "height": 0.007267441431681343,
+      "text": "RECORDS"
+    },
+    {
+      "confidence": 1,
+      "height": 0.01618604596455897,
+      "text": "I Just Wasn't Made For These Times/ Pet Sounds"
+    }
+  ]
+}

@@ -1,0 +1,30 @@
+{
+  "expectedWords": [
+    "FLOYD",
+    "WALL",
+    "THE",
+    "TINK"
+  ],
+  "lines": [
+    {
+      "confidence": 1,
+      "height": 0.09799999999999998,
+      "text": "TINK"
+    },
+    {
+      "confidence": 1,
+      "height": 0.1871422576904298,
+      "text": "FLOYD"
+    },
+    {
+      "confidence": 1,
+      "height": 0.138,
+      "text": "THE"
+    },
+    {
+      "confidence": 1,
+      "height": 0.14,
+      "text": "WALL"
+    }
+  ]
+}
