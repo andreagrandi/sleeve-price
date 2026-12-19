@@ -1,10 +1,75 @@
 ---
+// If Discogs sign-in (#57) or scan history (#53) ships, update this page in the same pull request.
 import BaseLayout from '../layouts/BaseLayout.astro';
+
+const lastUpdated = 'December 19, 2026';
+
+const sections = [
+  {
+    title: 'Photos',
+    paragraphs: [
+      "Sleeve Price reads covers and barcodes on your iPhone with Apple's Vision framework. Camera frames and the photos you pick from your library stay on your iPhone. The app does not upload them and does not save them.",
+      'If you have already given the app access to your photo library, it shows your newest photo as a small thumbnail on the library button. It never asks for that access itself.',
+    ],
+  },
+  {
+    title: 'Searches sent to Discogs',
+    paragraphs: [
+      'When you confirm a search, the app sends the artist and title, barcode or catalogue number to the Discogs API to find pressings and prices. It also loads cover images from Discogs. These requests go straight from your iPhone to Discogs.',
+      'The <a href="https://www.discogs.com/help/doc/privacy-policy" class="underline">Discogs privacy policy</a> covers those requests and the discogs.com pages the app opens.',
+    ],
+  },
+  {
+    title: 'Data stored on your device',
+    paragraphs: [
+      'Your settings, your last 10 searches and the cover images the app has loaded stay on your iPhone. Cover images are dropped after 6 hours. You can clear recent searches in the app, and deleting the app deletes all of it.',
+    ],
+  },
+  {
+    title: 'No tracking',
+    paragraphs: [
+      'Sleeve Price has no account, no analytics, no ads and no tracking. The developer receives no data from the app.',
+    ],
+  },
+  {
+    title: 'This website',
+    paragraphs: [
+      'sleeveprice.app sets no cookies and runs no analytics or third-party scripts. Cloudflare serves the site and may keep standard request logs.',
+    ],
+  },
+  {
+    title: 'Contact',
+    paragraphs: [
+      'For questions about this policy, open an issue on <a href="https://github.com/andreagrandi/sleeve-price/issues" class="underline">GitHub</a> or email <a href="mailto:privacy@sleeveprice.app" class="underline">privacy@sleeveprice.app</a>.',
+    ],
+  },
+];
 ---
 
-<BaseLayout title="Privacy policy - Sleeve Price" description="How Sleeve Price handles your data. Photos are processed on your iPhone and never uploaded.">
-  <section class="mx-auto max-w-6xl px-gutter-md py-section md:px-page-margin">
-    <h1 class="font-display text-display-lg-mobile md:text-display-lg">Privacy policy</h1>
-    <p class="mt-gutter-md font-body text-body-lg">The privacy policy for Sleeve Price will be published here.</p>
-  </section>
+<BaseLayout
+  title="Privacy policy - Sleeve Price"
+  description="How Sleeve Price handles your data. Photos stay on your iPhone, and searches go straight to Discogs."
+  canonicalPath="/privacy/"
+>
+  <div
+    class="mx-auto flex w-full max-w-2xl flex-col gap-gutter-lg px-gutter-md py-gutter-xl md:gap-gutter-xl md:px-page-margin md:py-section"
+  >
+    <header class="flex flex-col gap-gutter-xs border-b-2 border-deep-teal pb-gutter-md md:gap-gutter-sm md:pb-gutter-lg">
+      <h1 class="font-display text-display-lg-mobile text-on-surface md:text-display-lg">Privacy policy</h1>
+      <p class="font-mono text-mono-sm text-on-surface md:text-mono-md">Last updated: {lastUpdated}</p>
+    </header>
+
+    <article class="flex flex-col gap-gutter-lg md:gap-gutter-xl">
+      {
+        sections.map(({ title, paragraphs }) => (
+          <section class="flex flex-col gap-gutter-xs md:gap-gutter-sm">
+            <h2 class="font-headline text-headline-sm text-on-surface md:text-headline-md">{title}</h2>
+            {paragraphs.map((text) => (
+              <p class="font-body text-body-md text-pretty text-on-surface md:text-body-lg" set:html={text} />
+            ))}
+          </section>
+        ))
+      }
+    </article>
+  </div>
 </BaseLayout>
