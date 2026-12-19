@@ -1,0 +1,36 @@
+{
+  "expectedWords": [
+    "PISTOLS",
+    "sex",
+    "NEVER MIND",
+    "THE BOLLOCKS",
+    "HERE'S THE"
+  ],
+  "lines": [
+    {
+      "confidence": 1,
+      "height": 0.12963856458663947,
+      "text": "NEVER MIND"
+    },
+    {
+      "confidence": 1,
+      "height": 0.11406250000000007,
+      "text": "THE BOLLOCKS"
+    },
+    {
+      "confidence": 1,
+      "height": 0.059374999999999956,
+      "text": "HERE'S THE"
+    },
+    {
+      "confidence": 1,
+      "height": 0.4246042728424073,
+      "text": "PISTOLS"
+    },
+    {
+      "confidence": 1,
+      "height": 0.21562499999999996,
+      "text": "sex"
+    }
+  ]
+}

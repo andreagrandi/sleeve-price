@@ -1,0 +1,23 @@
+{
+  "expectedWords": [
+    "CALLING",
+    "The Clash"
+  ],
+  "lines": [
+    {
+      "confidence": 1,
+      "height": 0.06040268456375841,
+      "text": "The Clash"
+    },
+    {
+      "confidence": 1,
+      "height": 0.8187919463087248,
+      "text": "25th ANNIVERSARY LEGACY EDITION"
+    },
+    {
+      "confidence": 1,
+      "height": 0.15659955257270697,
+      "text": "CALLING"
+    }
+  ]
+}

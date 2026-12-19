@@ -1,0 +1,24 @@
+{
+  "expectedWords": [
+    "BRUCE",
+    "SPRINGSTEEN",
+    "BORN TO RUN"
+  ],
+  "lines": [
+    {
+      "confidence": 1,
+      "height": 0.10835418701171873,
+      "text": "BRUCE"
+    },
+    {
+      "confidence": 1,
+      "height": 0.102255126953125,
+      "text": "SPRINGSTEEN"
+    },
+    {
+      "confidence": 1,
+      "height": 0.05106808090209958,
+      "text": "BORN TO RUN"
+    }
+  ]
+}
