@@ -1,3 +1,4 @@
+import PhotosUI
 import SwiftUI
 
 /// The root screen: a live preview with a framing guide, shutter, torch and shortcuts.
@@ -8,6 +9,7 @@ struct CameraView: View {
     @Environment(\.openURL) private var openURL
     @State private var focusPoint: CGPoint?
     @State private var focusTask: Task<Void, Never>?
+    @State private var pickedItem: PhotosPickerItem?
 
     private var isActive: Bool {
         scenePhase == .active && router.path.isEmpty && router.sheet == nil
@@ -43,9 +45,16 @@ struct CameraView: View {
             model.setActive(active)
         }
         .onChange(of: scenePhase) { _, phase in
-            if phase == .active { model.refreshAccess() }
+            if phase == .active {
+                model.refreshAccess()
+                Task { await model.refreshLatestPhoto() }
+            }
+        }
+        .onChange(of: pickedItem) { _, item in
+            Task { await loadPickedPhoto(item) }
         }
         .task { await model.requestAccessIfNeeded() }
+        .task { await model.refreshLatestPhoto() }
     }
 
     private var deniedView: some View {
@@ -177,15 +186,8 @@ struct CameraView: View {
 
     private var bottomBar: some View {
         HStack {
-            Button {
-                // The photo picker arrives in issue #32.
-            } label: {
-                Image(systemName: "photo.on.rectangle")
-                    .font(.system(size: 22))
-                    .foregroundStyle(Color.sp.onSurface)
-                    .frame(width: 48, height: 48)
-                    .background(Color.sp.surfaceContainerHigh, in: Radius.shape(Radius.md))
-                    .overlay(Radius.shape(Radius.md).stroke(Color.sp.outlineVariant, lineWidth: 2))
+            PhotosPicker(selection: $pickedItem, matching: .images, photoLibrary: .shared()) {
+                libraryLabel
             }
             .accessibilityLabel("Choose photo from library")
             .accessibilityIdentifier("camera.library")
@@ -197,6 +199,31 @@ struct CameraView: View {
         .padding(.horizontal, Spacing.xl)
         .padding(.top, Spacing.lg)
         .padding(.bottom, Spacing.lg)
+    }
+
+    private var libraryLabel: some View {
+        Group {
+            if let thumbnail = model.latestPhoto {
+                Image(uiImage: thumbnail)
+                    .resizable()
+                    .scaledToFill()
+            } else {
+                Image(systemName: "photo.on.rectangle")
+                    .font(.system(size: 22))
+                    .foregroundStyle(Color.sp.onSurface)
+            }
+        }
+        .frame(width: 48, height: 48)
+        .background(Color.sp.surfaceContainerHigh)
+        .clipShape(Radius.shape(Radius.md))
+        .overlay(Radius.shape(Radius.md).stroke(Color.sp.outlineVariant, lineWidth: 2))
+    }
+
+    private func loadPickedPhoto(_ item: PhotosPickerItem?) async {
+        guard let item else { return }
+        // Cleared first so choosing the same photo again fires another change.
+        pickedItem = nil
+        await model.usePickedPhoto { try await item.loadTransferable(type: Data.self) }
     }
 
     private var shutter: some View {

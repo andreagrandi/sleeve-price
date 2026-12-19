@@ -2,6 +2,7 @@ import AVFoundation
 import CoreGraphics
 import Foundation
 import Observation
+import UIKit
 
 /// A still photo on its way to recognition. Identity is the id, so routes stay cheap to compare.
 struct CapturedPhoto: Hashable, Identifiable {
@@ -28,16 +29,24 @@ final class CameraModel {
     private(set) var accessStatus: CameraAccessStatus
     private(set) var isTorchOn = false
     private(set) var isCapturing = false
+    private(set) var latestPhoto: UIImage?
 
     private let service: any CaptureService
     private let access: any CameraAccess
+    private let latestPhotoSource: any LatestPhotoThumbnail
     private let onPhoto: @MainActor (CGImage) -> Void
     private var isActive = false
     private var isRunning = false
 
-    init(service: any CaptureService, access: any CameraAccess, onPhoto: @escaping @MainActor (CGImage) -> Void) {
+    init(
+        service: any CaptureService,
+        access: any CameraAccess,
+        latestPhoto: any LatestPhotoThumbnail = NoLatestPhoto(),
+        onPhoto: @escaping @MainActor (CGImage) -> Void
+    ) {
         self.service = service
         self.access = access
+        latestPhotoSource = latestPhoto
         self.onPhoto = onPhoto
         accessStatus = access.status
     }
@@ -51,9 +60,9 @@ final class CameraModel {
         }
         #endif
         #if targetEnvironment(simulator)
-        return CameraModel(service: FakeCaptureService(), access: FakeCameraAccess(status: .authorized), onPhoto: onPhoto)
+        return CameraModel(service: FakeCaptureService(), access: FakeCameraAccess(status: .authorized), latestPhoto: PhotoKitLatestPhoto(), onPhoto: onPhoto)
         #else
-        return CameraModel(service: AVCaptureService(), access: AVCameraAccess(), onPhoto: onPhoto)
+        return CameraModel(service: AVCaptureService(), access: AVCameraAccess(), latestPhoto: PhotoKitLatestPhoto(), onPhoto: onPhoto)
         #endif
     }
 
@@ -95,6 +104,17 @@ final class CameraModel {
         defer { isCapturing = false }
         guard let image = try? await service.capturePhoto() else { return }
         use(photo: image)
+    }
+
+    /// Feeds a library pick into recognition. A failed load or an undecodable file leaves the user on the camera.
+    func usePickedPhoto(load: () async throws -> Data?) async {
+        guard let data = try? await load(), let image = try? decodeImage(data: data) else { return }
+        use(photo: image)
+    }
+
+    /// Updates the library button thumbnail, if the user already allows photo access.
+    func refreshLatestPhoto() async {
+        latestPhoto = await latestPhotoSource.load()
     }
 
     /// The one way a photo enters recognition, shared by the shutter and the library picker.

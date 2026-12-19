@@ -1,4 +1,6 @@
 import CoreGraphics
+import ImageIO
+import UniformTypeIdentifiers
 import Testing
 @testable import SleevePrice
 
@@ -166,5 +168,38 @@ struct CameraModelTests {
         model.refreshAccess()
         #expect(model.accessStatus == .denied)
         #expect(service.stopCount == 1)
+    }
+
+    private func pngData() throws -> Data {
+        let image = try FakeCaptureService.makeImage()
+        let data = NSMutableData()
+        let destination = try #require(CGImageDestinationCreateWithData(data, UTType.png.identifier as CFString, 1, nil))
+        CGImageDestinationAddImage(destination, image, nil)
+        #expect(CGImageDestinationFinalize(destination))
+        return data as Data
+    }
+
+    @Test func pickedPhotoEntersRecognitionOnce() async throws {
+        let log = PhotoLog()
+        let model = makeModel(log: log)
+        let data = try pngData()
+        await model.usePickedPhoto { data }
+        #expect(log.photos.count == 1)
+    }
+
+    @Test func undecodablePickedDataProducesNoPhoto() async {
+        let log = PhotoLog()
+        let model = makeModel(log: log)
+        await model.usePickedPhoto { Data("not an image".utf8) }
+        #expect(log.photos.isEmpty)
+    }
+
+    @Test func failedOrMissingPickedLoadProducesNoPhoto() async {
+        struct LoadFailure: Error {}
+        let log = PhotoLog()
+        let model = makeModel(log: log)
+        await model.usePickedPhoto { nil }
+        await model.usePickedPhoto { throw LoadFailure() }
+        #expect(log.photos.isEmpty)
     }
 }
