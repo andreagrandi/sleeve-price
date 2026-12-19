@@ -99,7 +99,6 @@ struct RootView: View {
 
 #if DEBUG
 private let previewClient = DiscogsClient(credentials: DiscogsCredentials(key: "preview", secret: "preview"))
-#endif
 
 #Preview("Light") {
     RootView(discogsClient: previewClient)
@@ -112,3 +111,4 @@ private let previewClient = DiscogsClient(credentials: DiscogsCredentials(key: "
         .environment(SettingsStore(defaults: UserDefaults(suiteName: "preview")!))
         .preferredColorScheme(.dark)
 }
+#endif

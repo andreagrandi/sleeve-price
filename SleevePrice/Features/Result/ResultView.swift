@@ -89,7 +89,6 @@ private extension ResultModel.Loader {
         }
     )
 }
-#endif
 
 #Preview("Light") {
     ResultView(source: .master(id: 24212), loader: .preview, settings: SettingsStore(defaults: UserDefaults(suiteName: "preview")!))
@@ -102,3 +101,4 @@ private extension ResultModel.Loader {
         .environment(AppRouter())
         .preferredColorScheme(.dark)
 }
+#endif

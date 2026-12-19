@@ -139,4 +139,19 @@ struct SearchByTextModelTests {
         #expect(model.title == "")
         #expect(model.code == "")
     }
+
+    #if DEBUG
+    @Test func pastedLetItBeFixtureGivesTheWordsItsCleanupTestExpects() {
+        #expect(SearchByTextModel.pastedWords(from: "LET ITBE") == ["LET ITBE"])
+    }
+
+    @Test func pastedTextDropsNoiseAndKeepsReadingOrder() {
+        let text = "@ PARLOPHONE\nTHE BEATLES\n\nLET IT BE\nPCS 7096\nSTEREO\n"
+        #expect(SearchByTextModel.pastedWords(from: text) == ["PARLOPHONE", "THE BEATLES", "LET IT BE"])
+    }
+
+    @Test func pastedBlankTextGivesNoWords() {
+        #expect(SearchByTextModel.pastedWords(from: " \n\n").isEmpty)
+    }
+    #endif
 }

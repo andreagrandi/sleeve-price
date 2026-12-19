@@ -359,3 +359,26 @@ final class OpenListingsUITests: XCTestCase {
         XCTAssertTrue(row.isHittable)
     }
 }
+
+final class PastedTextUITests: XCTestCase {
+    @MainActor
+    func testPastedLetItBeTextOpensConfirmSearchWithItsWordsAndNoPhoto() {
+        let app = XCUIApplication()
+        app.launchArguments = ["-UseDiscogsFixtures", "-ResetRecentSearches"]
+        app.launch()
+        let typeInstead = app.buttons["camera.typeInstead"]
+        XCTAssertTrue(typeInstead.waitForExistence(timeout: 5))
+        typeInstead.tap()
+
+        let field = app.textFields["searchByText.pastedText"]
+        XCTAssertTrue(field.waitForExistence(timeout: 5))
+        field.tap()
+        field.typeText("LET ITBE")
+        app.buttons["searchByText.confirmPasted"].tap()
+
+        XCTAssertTrue(app.staticTexts["confirmSearch.title"].waitForExistence(timeout: 5))
+        XCTAssertEqual(app.buttons["confirmSearch.chip.0"].label, "LET ITBE")
+        XCTAssertFalse(app.buttons["confirmSearch.chip.1"].exists)
+        XCTAssertFalse(app.images["confirmSearch.photo"].exists)
+    }
+}
