@@ -571,9 +571,9 @@ struct ResultModelTests {
         let model = listingModel(source: .master(id: 24212), box: box)
         let pressing = pressing(377554)
         #expect(model.listingURL(for: pressing).absoluteString
-            == "https://www.discogs.com/sell/release/377554?currency=EUR")
+            == "https://www.discogs.com/shop/list?release=377554")
         // The settings are read on every tap.
-        box.value = ListingSettings(currency: .gbp, minimumCondition: .nearMint, shipsFrom: "UK")
+        box.value = ListingSettings(currency: .gbp, minimumCondition: .nearMint, shipsFrom: "United Kingdom")
         #expect(model.listingURL(for: pressing) == MarketplaceLinks.pressing(releaseID: 377554, settings: box.value))
     }
 
@@ -581,7 +581,7 @@ struct ResultModelTests {
         let box = SettingsBox()
         let model = listingModel(source: .master(id: 24212), box: box)
         #expect(model.allListingsURL?.absoluteString
-            == "https://www.discogs.com/sell/list?master_id=24212&format=Vinyl&currency=EUR")
+            == "https://www.discogs.com/shop/list?master=24212&formatName=Vinyl")
         #expect(model.seeListingsURL == model.allListingsURL)
         box.value = ListingSettings(minimumCondition: .veryGoodPlus)
         #expect(model.allListingsURL == MarketplaceLinks.master(masterID: 24212, settings: box.value))
