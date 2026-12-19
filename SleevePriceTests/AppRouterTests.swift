@@ -69,4 +69,19 @@ struct AppRouterTests {
         router.dismissSheet()
         #expect(router.sheet == nil)
     }
+
+    @Test func replaceTopSwapsTheLastRouteInOneChange() throws {
+        let router = AppRouter()
+        router.push(.readingCover(CapturedPhoto(image: try FakeCaptureService.makeImage())))
+        router.replaceTop(with: .couldNotRead)
+        #expect(router.path == [.couldNotRead])
+        router.pop()
+        #expect(router.path.isEmpty)
+    }
+
+    @Test func replaceTopOnEmptyPathJustPushes() {
+        let router = AppRouter()
+        router.replaceTop(with: .settings)
+        #expect(router.path == [.settings])
+    }
 }

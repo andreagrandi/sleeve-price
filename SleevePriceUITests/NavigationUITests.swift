@@ -1,9 +1,9 @@
 import XCTest
 
 final class NavigationUITests: XCTestCase {
-    private func launch() -> XCUIApplication {
+    private func launch(extraArguments: [String] = []) -> XCUIApplication {
         let app = XCUIApplication()
-        app.launchArguments = ["-UseDiscogsFixtures"]
+        app.launchArguments = ["-UseDiscogsFixtures"] + extraArguments
         app.launch()
         return app
     }
@@ -45,7 +45,7 @@ final class NavigationUITests: XCTestCase {
 
     @MainActor
     func testSettingsFromResultReturnsToResult() {
-        let app = launch()
+        let app = launch(extraArguments: ["-FakeRecognizer", "words"])
         tap("camera.takePhoto", in: app)
         tap("confirmSearch.search", in: app)
         expectTitle("result.title", in: app)
