@@ -19,7 +19,7 @@ final class NavigationUITests: XCTestCase {
     }
 
     @MainActor
-    func testLaunchShowsCameraPlaceholder() {
+    func testLaunchShowsCamera() {
         let app = launch()
         expectTitle("camera.title", in: app)
     }
