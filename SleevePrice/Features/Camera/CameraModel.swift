@@ -43,11 +43,17 @@ final class CameraModel {
     }
 
     /// The camera on a device, and fakes in the Simulator so it never shows a permission alert.
+    /// Debug builds accept `-CameraAccessDenied` to show the denied screen on either.
     static func live(onPhoto: @escaping @MainActor (CGImage) -> Void) -> CameraModel {
+        #if DEBUG
+        if ProcessInfo.processInfo.arguments.contains("-CameraAccessDenied") {
+            return CameraModel(service: FakeCaptureService(), access: FakeCameraAccess(status: .denied), onPhoto: onPhoto)
+        }
+        #endif
         #if targetEnvironment(simulator)
-        CameraModel(service: FakeCaptureService(), access: FakeCameraAccess(status: .authorized), onPhoto: onPhoto)
+        return CameraModel(service: FakeCaptureService(), access: FakeCameraAccess(status: .authorized), onPhoto: onPhoto)
         #else
-        CameraModel(service: AVCaptureService(), access: AVCameraAccess(), onPhoto: onPhoto)
+        return CameraModel(service: AVCaptureService(), access: AVCameraAccess(), onPhoto: onPhoto)
         #endif
     }
 
@@ -59,6 +65,12 @@ final class CameraModel {
         if accessStatus == .notDetermined {
             accessStatus = await access.requestAccess() ? .authorized : .denied
         }
+        updateSession()
+    }
+
+    /// Re-reads the permission without prompting, so a grant made in Settings starts the session on return.
+    func refreshAccess() {
+        accessStatus = access.status
         updateSession()
     }
 

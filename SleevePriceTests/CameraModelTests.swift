@@ -134,4 +134,37 @@ struct CameraModelTests {
         model.focus(at: CGPoint(x: 0.25, y: 0.75))
         #expect(service.focusPoint == CGPoint(x: 0.25, y: 0.75))
     }
+
+    @Test func deniedAccessKeepsSessionStopped() async {
+        let service = FakeCaptureService()
+        let model = makeModel(status: .denied, service: service)
+        model.setActive(true)
+        await model.requestAccessIfNeeded()
+        #expect(model.accessStatus == .denied)
+        #expect(service.startCount == 0)
+    }
+
+    @Test func grantInSettingsStartsSessionOnRefresh() async {
+        let service = FakeCaptureService()
+        let access = FakeCameraAccess(status: .denied)
+        let model = CameraModel(service: service, access: access, onPhoto: { _ in })
+        model.setActive(true)
+        await model.requestAccessIfNeeded()
+        #expect(service.startCount == 0)
+        access.status = .authorized
+        model.refreshAccess()
+        #expect(model.accessStatus == .authorized)
+        #expect(service.startCount == 1)
+    }
+
+    @Test func revokingAccessStopsTheSessionOnRefresh() {
+        let service = FakeCaptureService()
+        let access = FakeCameraAccess(status: .authorized)
+        let model = CameraModel(service: service, access: access, onPhoto: { _ in })
+        model.setActive(true)
+        access.status = .denied
+        model.refreshAccess()
+        #expect(model.accessStatus == .denied)
+        #expect(service.stopCount == 1)
+    }
 }

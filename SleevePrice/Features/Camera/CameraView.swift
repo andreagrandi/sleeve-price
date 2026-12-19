@@ -5,6 +5,7 @@ struct CameraView: View {
     let model: CameraModel
     @Environment(AppRouter.self) private var router
     @Environment(\.scenePhase) private var scenePhase
+    @Environment(\.openURL) private var openURL
     @State private var focusPoint: CGPoint?
     @State private var focusTask: Task<Void, Never>?
 
@@ -14,16 +15,24 @@ struct CameraView: View {
 
     var body: some View {
         ZStack {
-            preview
-            scrims
-            VStack(spacing: 0) {
-                topBar
-                Spacer(minLength: 0)
-                frameGuide
-                hint
-                Spacer(minLength: 0)
-                typeInstead
-                bottomBar
+            if model.accessStatus == .denied {
+                Color.black.ignoresSafeArea()
+                VStack(spacing: 0) {
+                    topBar
+                    deniedView
+                }
+            } else {
+                preview
+                scrims
+                VStack(spacing: 0) {
+                    topBar
+                    Spacer(minLength: 0)
+                    frameGuide
+                    hint
+                    Spacer(minLength: 0)
+                    typeInstead
+                    bottomBar
+                }
             }
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
@@ -33,7 +42,35 @@ struct CameraView: View {
         .onChange(of: isActive, initial: true) { _, active in
             model.setActive(active)
         }
+        .onChange(of: scenePhase) { _, phase in
+            if phase == .active { model.refreshAccess() }
+        }
         .task { await model.requestAccessIfNeeded() }
+    }
+
+    private var deniedView: some View {
+        StatusView(
+            systemImage: "camera.fill",
+            title: "Camera access is off",
+            message: "Turn on camera access in Settings to scan covers, or type the artist and title instead.",
+            primaryAction: .init(
+                title: "Open Settings",
+                accessibilityIdentifier: "camera.denied.openSettings",
+                handler: openAppSettings
+            ),
+            secondaryAction: .init(
+                title: "Type it instead",
+                systemImage: "keyboard",
+                accessibilityIdentifier: "camera.denied.typeInstead",
+                handler: { router.present(.searchByText) }
+            )
+        )
+    }
+
+    private func openAppSettings() {
+        if let url = URL(string: UIApplication.openSettingsURLString) {
+            openURL(url)
+        }
     }
 
     @ViewBuilder
