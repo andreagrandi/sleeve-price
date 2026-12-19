@@ -32,6 +32,8 @@ The terms do not require a Discogs logo next to the data. The naming policy coun
 
 What the app does: it fetches prices and pressings when the user opens a result and keeps them in memory only. Recent searches store the search text, not Discogs data.
 
+Cover images are the one exception. The app keeps them in memory and in the Caches folder so they do not download again on every screen. An entry older than six hours is deleted and downloaded again, and the system can clear the Caches folder at any time.
+
 ## Marketplace data and commercial use
 
 Prices and listings are "Marketplace Data", which the terms class as Restricted Data. Restricted Data may not be transferred to third parties or used for any commercial purpose. Commercial use of the API is otherwise generally allowed, but the terms prohibit charging for features that use Discogs data Discogs gives away free, and using the data to drive traffic to non-Discogs sites.

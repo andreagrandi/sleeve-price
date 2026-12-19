@@ -44,13 +44,7 @@ struct PickAlbumView: View {
     }
 
     private func thumbnail(_ url: URL?) -> some View {
-        AsyncImage(url: url) { phase in
-            if let image = phase.image {
-                image.resizable().scaledToFill()
-            } else {
-                Color.sp.surfaceContainer
-            }
-        }
+        CachedImage(url: url)
     }
 }
 
