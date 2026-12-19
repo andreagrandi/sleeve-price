@@ -1,3 +1,4 @@
+import Foundation
 import Observation
 import SleevePriceKit
 
@@ -49,6 +50,8 @@ final class ResultModel {
     let scannedCode: ScannedCode?
     /// Read at every stats request, so a changed currency applies to the next one.
     private let currencyProvider: @MainActor () -> Currency
+    /// Read on every tap, so a setting changed in Settings applies to the next link.
+    private let listingSettingsProvider: @MainActor () -> ListingSettings
     /// The currency the stats in `stats` were requested in.
     private var statsCurrency: Currency
     var currency: Currency { currencyProvider() }
@@ -72,10 +75,12 @@ final class ResultModel {
     init(
         source: ResultSource,
         currency: @escaping @MainActor () -> Currency = { .eur },
+        listingSettings: @escaping @MainActor () -> ListingSettings = { ListingSettings() },
         preferredCountry: String? = nil,
         loader: Loader
     ) {
         self.source = source
+        self.listingSettingsProvider = listingSettings
         self.currencyProvider = currency
         self.statsCurrency = currency()
         self.preferredCountry = preferredCountry
@@ -95,6 +100,21 @@ final class ResultModel {
 
     convenience init(masterID: Int, preferredCountry: String? = nil, loader: Loader) {
         self.init(source: .master(id: masterID), preferredCountry: preferredCountry, loader: loader)
+    }
+
+    /// The Discogs listings of one pressing.
+    func listingURL(for pressing: Pressing) -> URL {
+        MarketplaceLinks.pressing(releaseID: pressing.releaseID, settings: listingSettingsProvider())
+    }
+
+    /// The listings of every vinyl pressing of the master. Nil when the release has no master.
+    var allListingsURL: URL? {
+        masterID.map { MarketplaceLinks.master(masterID: $0, settings: listingSettingsProvider()) }
+    }
+
+    /// What "See listings on Discogs" opens: the master's listings, or the scanned pressing's when there is no master.
+    var seeListingsURL: URL? {
+        allListingsURL ?? scannedPressing.map(listingURL(for:))
     }
 
     /// Filters only make sense when there is a master to list pressings from.

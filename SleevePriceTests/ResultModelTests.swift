@@ -546,4 +546,51 @@ struct ResultModelTests {
         guard case .loaded(let stats) = model.stats[1] else { Issue.record("Expected loaded stats"); return }
         #expect(stats.lowestPrice?.currencyCode == "GBP")
     }
+
+    // MARK: Listings
+
+    @MainActor
+    private final class SettingsBox {
+        var value = ListingSettings()
+    }
+
+    private func listingModel(source: ResultSource, box: SettingsBox) -> ResultModel {
+        let master = master
+        let loader = ResultModel.Loader(
+            master: { _ in master },
+            versions: { _, _, _ throws(DiscogsError) in
+                PressingPage(pressings: [], nextPage: nil, availableCountries: [], availableYears: [])
+            },
+            stats: { _, _ throws(DiscogsError) in throw .offline }
+        )
+        return ResultModel(source: source, listingSettings: { box.value }, loader: loader)
+    }
+
+    @Test func tappingAPressingOpensTheLinkBuilderURLForItsReleaseID() {
+        let box = SettingsBox()
+        let model = listingModel(source: .master(id: 24212), box: box)
+        let pressing = pressing(377554)
+        #expect(model.listingURL(for: pressing).absoluteString
+            == "https://www.discogs.com/sell/release/377554?currency=EUR")
+        // The settings are read on every tap.
+        box.value = ListingSettings(currency: .gbp, minimumCondition: .nearMint, shipsFrom: "UK")
+        #expect(model.listingURL(for: pressing) == MarketplaceLinks.pressing(releaseID: 377554, settings: box.value))
+    }
+
+    @Test func seeListingsOpensTheMastersVinylListings() {
+        let box = SettingsBox()
+        let model = listingModel(source: .master(id: 24212), box: box)
+        #expect(model.allListingsURL?.absoluteString
+            == "https://www.discogs.com/sell/list?master_id=24212&format=Vinyl&currency=EUR")
+        #expect(model.seeListingsURL == model.allListingsURL)
+        box.value = ListingSettings(minimumCondition: .veryGoodPlus)
+        #expect(model.allListingsURL == MarketplaceLinks.master(masterID: 24212, settings: box.value))
+    }
+
+    @Test func aReleaseWithoutAMasterOpensItsOwnListings() {
+        let box = SettingsBox()
+        let model = listingModel(source: .scannedRelease(release: release(id: 55, masterID: nil), code: nil), box: box)
+        #expect(model.allListingsURL == nil)
+        #expect(model.seeListingsURL == MarketplaceLinks.pressing(releaseID: 55, settings: box.value))
+    }
 }

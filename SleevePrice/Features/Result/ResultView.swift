@@ -5,11 +5,13 @@ import SwiftUI
 struct ResultView: View {
     @Environment(AppRouter.self) private var router
     @State private var model: ResultModel
+    @State private var listing: IdentifiableURL?
 
     init(source: ResultSource, loader: ResultModel.Loader, settings: SettingsStore) {
         _model = State(initialValue: ResultModel(
             source: source,
             currency: { settings.currency },
+            listingSettings: { settings.listingSettings },
             preferredCountry: settings.preferredCountry,
             loader: loader
         ))
@@ -24,9 +26,10 @@ struct ResultView: View {
                         ResultHeaderView(
                             master: model.master,
                             formatLine: model.pressings.first?.formatDescription,
-                            headline: model.headline
+                            headline: model.headline,
+                            onSeeListings: { open(model.seeListingsURL) }
                         )
-                        PressingListView(model: model)
+                        PressingListView(model: model, onOpen: { open(model.listingURL(for: $0)) })
                     }
                     .padding(.horizontal, Spacing.pageMargin)
                     // Keeps the floating pill clear of the last row.
@@ -39,8 +42,17 @@ struct ResultView: View {
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
         .background(Color.sp.background)
+        .fullScreenCover(item: $listing) { item in
+            SafariView(url: item.url)
+                .ignoresSafeArea()
+        }
         .task { await model.load() }
         .onDisappear { model.cancel() }
+    }
+
+    private func open(_ url: URL?) {
+        guard let url else { return }
+        listing = IdentifiableURL(url: url)
     }
 
     private var topBar: some View {

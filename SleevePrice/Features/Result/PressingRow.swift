@@ -35,6 +35,10 @@ struct PressingRow: View {
                 }
             }
             .frame(minHeight: 22)
+            Image(systemName: "chevron.right")
+                .font(.system(size: 16))
+                .foregroundStyle(Color.sp.onSurfaceVariant)
+                .frame(minHeight: 22)
         }
         .padding(.horizontal, Spacing.lg)
         .padding(.vertical, Spacing.md)
@@ -44,8 +48,7 @@ struct PressingRow: View {
                 Radius.shape(Radius.lg).stroke(Color.sp.accent, lineWidth: 2)
             }
         }
-        .accessibilityElement(children: .contain)
-        .accessibilityIdentifier("result.pressing.\(pressing.releaseID)")
+        .contentShape(Rectangle())
     }
 
     private var isDimmed: Bool {

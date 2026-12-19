@@ -153,7 +153,7 @@ final class PickAlbumUITests: XCTestCase {
     @MainActor
     private func reachPickAlbum() -> XCUIApplication {
         let app = XCUIApplication()
-        app.launchArguments = ["-UseDiscogsFixtures", "-ResetRecentSearches"]
+        app.launchArguments = ["-UseDiscogsFixtures", "-ResetSettings", "-ResetRecentSearches"]
         app.launch()
         let typeInstead = app.buttons["camera.typeInstead"]
         XCTAssertTrue(typeInstead.waitForExistence(timeout: 5))
@@ -205,7 +205,7 @@ final class PressingsUITests: XCTestCase {
     @MainActor
     func testPressingRowsShowDetailsAndRecordedPriceLine() {
         let app = XCUIApplication()
-        app.launchArguments = ["-UseDiscogsFixtures", "-ResetRecentSearches", "-AppleLanguages", "(en)", "-AppleLocale", "en_US"]
+        app.launchArguments = ["-UseDiscogsFixtures", "-ResetSettings", "-ResetRecentSearches", "-AppleLanguages", "(en)", "-AppleLocale", "en_US"]
         app.launch()
         app.buttons["camera.typeInstead"].tap()
         let artist = app.textFields["searchByText.artist"]
@@ -236,7 +236,7 @@ final class ResultHeaderUITests: XCTestCase {
     private func launchResult() -> XCUIApplication {
         let app = XCUIApplication()
         app.launchArguments = [
-            "-UseDiscogsFixtures", "-AppleLanguages", "(en)", "-AppleLocale", "en_US", "-openResult", "24212"
+            "-UseDiscogsFixtures", "-ResetSettings", "-AppleLanguages", "(en)", "-AppleLocale", "en_US", "-openResult", "24212"
         ]
         app.launch()
         return app
@@ -262,7 +262,7 @@ final class ResultHeaderUITests: XCTestCase {
             "Lowest listed price. Shipping not included. Condition not guaranteed."
         )
         XCTAssertTrue(app.staticTexts["result.attribution"].exists)
-        XCTAssertFalse(app.buttons["result.seeListings"].exists)
+        XCTAssertTrue(app.buttons["result.seeListings"].exists)
     }
 
     @MainActor
@@ -279,7 +279,7 @@ final class PressingFiltersUITests: XCTestCase {
     @MainActor
     func testPickingACountryShowsOnlyPressingsFromIt() {
         let app = XCUIApplication()
-        app.launchArguments = ["-UseDiscogsFixtures", "-AppleLanguages", "(en)", "-AppleLocale", "en_US", "-openResult", "24212"]
+        app.launchArguments = ["-UseDiscogsFixtures", "-ResetSettings", "-AppleLanguages", "(en)", "-AppleLocale", "en_US", "-openResult", "24212"]
         app.launch()
 
         let country = app.buttons["result.filter.country"]
@@ -309,7 +309,7 @@ final class ScannedPressingUITests: XCTestCase {
     @MainActor
     func testBarcodeSearchShowsTheScannedPressingFirstWithABadge() {
         let app = XCUIApplication()
-        app.launchArguments = ["-UseDiscogsFixtures", "-ResetRecentSearches", "-AppleLanguages", "(en)", "-AppleLocale", "en_US"]
+        app.launchArguments = ["-UseDiscogsFixtures", "-ResetSettings", "-ResetRecentSearches", "-AppleLanguages", "(en)", "-AppleLocale", "en_US"]
         app.launch()
         app.buttons["camera.typeInstead"].tap()
         let code = app.textFields["searchByText.code"]
@@ -332,5 +332,30 @@ final class ScannedPressingUITests: XCTestCase {
         let first = app.staticTexts["result.pressing.377554.heading"]
         XCTAssertTrue(first.waitForExistence(timeout: 10))
         XCTAssertLessThan(app.staticTexts["result.pressing.20801179.heading"].frame.minY, first.frame.minY)
+    }
+}
+
+final class OpenListingsUITests: XCTestCase {
+    @MainActor
+    func testTappingAPressingOpensASafariViewAndDoneReturnsToTheResult() {
+        let app = XCUIApplication()
+        app.launchArguments = ["-UseDiscogsFixtures", "-ResetSettings", "-AppleLanguages", "(en)", "-AppleLocale", "en_US", "-openResult", "24212"]
+        app.launch()
+
+        let row = app.buttons["result.pressing.377554"]
+        XCTAssertTrue(row.waitForExistence(timeout: 15))
+        row.tap()
+
+        let safari = XCUIApplication(bundleIdentifier: "com.apple.SafariViewService")
+        // The button is labelled "Close" on current iOS versions and "Done" on older ones.
+        XCTAssertTrue(
+            safari.buttons["Close"].waitForExistence(timeout: 15) || safari.buttons["Done"].exists,
+            "Safari view did not appear"
+        )
+        let close = safari.buttons["Close"].exists ? safari.buttons["Close"] : safari.buttons["Done"]
+        close.tap()
+
+        XCTAssertTrue(row.waitForExistence(timeout: 10))
+        XCTAssertTrue(row.isHittable)
     }
 }

@@ -4,6 +4,7 @@ import SwiftUI
 /// The Pressings section of the result: a heading and one row per vinyl pressing.
 struct PressingListView: View {
     let model: ResultModel
+    var onOpen: (Pressing) -> Void = { _ in }
 
     var body: some View {
         VStack(alignment: .leading, spacing: Spacing.md) {
@@ -107,12 +108,18 @@ struct PressingListView: View {
                 if index > 0 {
                     Rectangle().fill(Color.sp.outlineVariant).frame(height: 1)
                 }
-                PressingRow(
-                    pressing: pressing,
-                    priceLine: model.priceLine(for: pressing),
-                    isScanned: pressing.releaseID == model.scannedPressing?.releaseID
-                )
-                    .onAppear { model.rowAppeared(releaseID: pressing.releaseID) }
+                Button {
+                    onOpen(pressing)
+                } label: {
+                    PressingRow(
+                        pressing: pressing,
+                        priceLine: model.priceLine(for: pressing),
+                        isScanned: pressing.releaseID == model.scannedPressing?.releaseID
+                    )
+                }
+                .buttonStyle(PressedBackgroundStyle(pressedBackground: Color.sp.surfaceContainerHigh))
+                .accessibilityIdentifier("result.pressing.\(pressing.releaseID)")
+                .onAppear { model.rowAppeared(releaseID: pressing.releaseID) }
             }
         }
         .background(Color.sp.surfaceContainer)
