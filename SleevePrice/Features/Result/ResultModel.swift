@@ -443,11 +443,15 @@ final class ResultModel {
             await withTaskGroup(of: (Int, Result<PressingStats, DiscogsError>).self) { group in
                 for id in batch {
                     group.addTask {
+                        // Returning the tuple from inside the typed-throws do block made optimised builds
+                        // report every id as 0, so no row got its price. Build the result first.
+                        let result: Result<PressingStats, DiscogsError>
                         do throws(DiscogsError) {
-                            return (id, .success(try await loader.stats(id, currency)))
+                            result = .success(try await loader.stats(id, currency))
                         } catch {
-                            return (id, .failure(error))
+                            result = .failure(error)
                         }
+                        return (id, result)
                     }
                 }
                 for await (id, result) in group {
