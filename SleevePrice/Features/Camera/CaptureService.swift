@@ -175,7 +175,7 @@ final class FakeCaptureService: CaptureService, @unchecked Sendable {
         return try Self.makeImage()
     }
 
-    private static func makeImage() throws -> CGImage {
+    static func makeImage() throws -> CGImage {
         guard let context = CGContext(
             data: nil, width: 64, height: 64, bitsPerComponent: 8, bytesPerRow: 0,
             space: CGColorSpaceCreateDeviceRGB(),
