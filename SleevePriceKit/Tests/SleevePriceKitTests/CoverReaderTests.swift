@@ -37,6 +37,18 @@ struct BarcodeTests {
     }
 }
 
+#if targetEnvironment(simulator)
+private let runsOnSimulator = true
+#else
+private let runsOnSimulator = false
+#endif
+
+// Vision never returns on the CI iOS Simulator, so these run on the macOS host
+// with `swift test`, and the time limit turns any other hang into a failure.
+@Suite(
+    .enabled(if: !runsOnSimulator, "Vision hangs on the iOS Simulator"),
+    .timeLimit(.minutes(1))
+)
 struct VisionCoverReaderTests {
     private let reader = VisionCoverReader()
 
