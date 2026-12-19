@@ -1,0 +1,30 @@
+---
+import { APP_STORE_URL } from '../config';
+
+interface Props {
+  // Sizing for the "Coming soon" label, shown while APP_STORE_URL is empty.
+  class?: string;
+  // Sizing for Apple's badge, shown once APP_STORE_URL is set.
+  badgeClass?: string;
+}
+
+const { class: className = '', badgeClass = 'h-10' } = Astro.props;
+---
+
+{
+  APP_STORE_URL ? (
+    <a href={APP_STORE_URL} class="inline-flex shrink-0">
+      <img src="/images/app-store-badge.svg" alt="Download on the App Store" class:list={['w-auto', badgeClass]} />
+    </a>
+  ) : (
+    <span
+      aria-disabled="true"
+      class:list={[
+        'inline-flex cursor-default items-center justify-center rounded-md border-2 border-deep-teal bg-surface-container font-label text-on-surface',
+        className,
+      ]}
+    >
+      Coming soon<span class="sr-only md:not-sr-only">&nbsp;to the App Store</span>
+    </span>
+  )
+}

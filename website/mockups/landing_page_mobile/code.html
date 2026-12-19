@@ -1,0 +1,376 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Sleeve Price — Scan a sleeve. Check the price.</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'mint-surface': '#BCE8DD',
+        'mint-card': '#DDF3EC',
+        'deep-teal': '#023D3E',
+        'red-orange': '#E73D0A',
+        'orange-hover': '#EA6B19',
+        'sun-yellow': '#FEB203',
+        'cream': '#FEE1A3',
+        'vinyl-black': '#222723',
+        'app-bg': '#121214',
+        'app-card': '#1C1C1E',
+        'barcode-green': '#22C55E',
+        'outline': '#023D3E',
+        'surface': '#BCE8DD',
+        'on-surface': '#023D3E',
+        'surface-container': '#DDF3EC',
+        'on-surface-container': '#023D3E',
+        'surface-dark': '#023D3E',
+        'on-surface-dark': '#FEE1A3',
+        'primary': '#E73D0A',
+        'on-primary': '#121214',
+        'secondary': '#023D3E',
+        'on-secondary': '#FEE1A3',
+        'tertiary': '#FEB203',
+        'on-tertiary': '#023D3E',
+      },
+      borderRadius: {
+        'sm': '6px',
+        'DEFAULT': '12px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '24px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '64px',
+        'page-margin': '32px',
+      },
+      fontFamily: {
+        'display': ['"Mulish"', 'sans-serif'],
+        'headline': ['"Mulish"', 'sans-serif'],
+        'body': ['"Instrument Sans"', 'sans-serif'],
+        'label': ['"Instrument Sans"', 'sans-serif'],
+        'mono': ['"Spline Sans Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['56px', { lineHeight: '62px', letterSpacing: '-1px', fontWeight: '800' }],
+        'display-lg-mobile': ['32px', { lineHeight: '38px', letterSpacing: '-0.5px', fontWeight: '800' }],
+        'headline-lg': ['40px', { lineHeight: '46px', letterSpacing: '-0.5px', fontWeight: '800' }],
+        'headline-lg-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.25px', fontWeight: '800' }],
+        'headline-md': ['28px', { lineHeight: '34px', letterSpacing: '-0.25px', fontWeight: '800' }],
+        'headline-sm': ['20px', { lineHeight: '26px', letterSpacing: '0px', fontWeight: '800' }],
+        'body-lg': ['18px', { lineHeight: '28px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['15px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+        'label-sm': ['13px', { lineHeight: '18px', letterSpacing: '0.25px', fontWeight: '600' }],
+        'mono-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '500' }],
+        'mono-sm': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '200ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Mulish:wght@800&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Spline+Sans+Mono:wght@500&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>.material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; } [hidden] { display: none !important; }</style>
+</head>
+<body class="bg-surface text-on-surface font-body antialiased min-h-[884px] flex flex-col" data-stitch-vh="min-h-[884px]===min-h-screen">
+
+  <!-- Shared Mobile Header -->
+  <header class="w-full border-b-2 border-deep-teal bg-surface">
+    <div class="px-gutter-md py-gutter-md flex items-center justify-between gap-gutter-sm">
+      <a href="../landing-mobile/LandingMobile.html" class="flex items-center gap-gutter-sm shrink-0">
+        <img src="images/image_1.png" alt="Sleeve Price app icon" class="w-8 h-8 rounded-md border-2 border-deep-teal object-cover">
+        <span class="font-headline text-label-lg text-on-surface" data-design-text-token="label-lg">Sleeve Price</span>
+      </a>
+      <nav aria-label="Primary" class="flex items-center gap-gutter-sm">
+        <a href="../about-mobile/AboutMobile.html" class="font-label text-label-sm text-on-surface hover:underline" data-design-text-token="label-sm">About</a>
+        <a href="../privacy-mobile/PrivacyMobile.html" class="font-label text-label-sm text-on-surface hover:underline" data-design-text-token="label-sm">Privacy</a>
+        <a href="#download" data-component-id="button-primary" data-component-type="button" data-component-variant="primary" class="inline-flex items-center justify-center px-gutter-sm py-gutter-xs bg-primary text-on-primary hover:bg-orange-hover border-2 border-deep-teal rounded-md font-label text-label-sm whitespace-nowrap">
+          <span data-design-text-token="label-sm">App Store</span>
+        </a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="flex-1">
+    <!-- 1. Hero Section -->
+    <section class="px-gutter-md py-gutter-xl flex flex-col gap-gutter-lg">
+      <div class="flex flex-col items-start gap-gutter-md">
+        <span class="inline-flex items-center px-gutter-md py-gutter-xs rounded-full bg-tertiary text-on-tertiary border-2 border-deep-teal font-label text-label-sm" data-design-text-token="label-sm">
+          iPhone app for vinyl collectors
+        </span>
+        <h1 class="font-display text-display-lg-mobile text-on-surface text-balance" data-design-text-token="display-lg-mobile">
+          Scan a sleeve. Check the price.
+        </h1>
+        <p class="font-body text-body-md text-on-surface text-pretty" data-design-text-token="body-md">
+          Point your iPhone camera at a record sleeve or its barcode to see the lowest current Discogs listing price and every vinyl pressing with its own price.
+        </p>
+        <a id="download" href="#download" data-component-id="button-with-icon" data-component-type="button" data-component-variant="with-icon" class="w-full inline-flex items-center justify-center gap-gutter-sm px-gutter-lg py-gutter-md bg-primary text-on-primary hover:bg-orange-hover border-2 border-deep-teal rounded-md font-label text-label-lg transition-colors duration-state-change ease-state-change">
+          <span class="material-symbols-outlined" aria-hidden="true">smartphone</span>
+          <span data-design-text-token="label-lg">Download on the App Store</span>
+        </a>
+      </div>
+
+      <!-- Hero Visual: Icon beside iPhone Frame -->
+      <div class="flex flex-col items-center gap-gutter-md">
+        <div class="bg-surface-dark border-2 border-deep-teal rounded-xl p-gutter-md w-full flex flex-col items-center gap-gutter-md">
+          <div class="w-full bg-app-bg text-cream rounded-xl border-2 border-cream p-gutter-md flex flex-col gap-gutter-sm">
+            <div class="flex items-center justify-between">
+              <span class="font-mono text-mono-sm text-cream" data-design-text-token="mono-sm">9:41</span>
+              <span class="inline-flex items-center px-gutter-sm py-gutter-xs rounded-full bg-barcode-green text-vinyl-black font-label text-label-sm" data-design-text-token="label-sm">Barcode found</span>
+            </div>
+            <div class="bg-app-card rounded-md p-gutter-sm flex items-center gap-gutter-sm">
+              <img src="images/image_1.png" alt="Sleeve Price sunset icon" class="w-12 h-12 rounded-sm object-cover shrink-0">
+              <div class="min-w-0">
+                <p class="font-headline text-label-lg text-cream" data-design-text-token="label-lg">Pink Floyd</p>
+                <p class="font-body text-label-sm text-cream opacity-80" data-design-text-token="label-sm">The Dark Side of the Moon</p>
+              </div>
+            </div>
+            <div class="bg-app-card rounded-md p-gutter-sm flex flex-col gap-gutter-xs">
+              <span class="font-display text-headline-md text-sun-yellow tabular-nums" data-design-text-token="headline-md">from €25</span>
+              <span class="font-body text-label-sm text-cream" data-design-text-token="label-sm">14 vinyl copies for sale across 8 pressings</span>
+            </div>
+            <div class="bg-app-card rounded-sm p-gutter-sm flex items-center justify-between">
+              <div>
+                <p class="font-label text-label-sm text-cream" data-design-text-token="label-sm">UK · 1973 · Harvest</p>
+                <p class="font-mono text-mono-sm text-cream opacity-80" data-design-text-token="mono-sm">SHVL 804</p>
+              </div>
+              <span class="font-headline text-label-lg text-orange-hover tabular-nums" data-design-text-token="label-lg">€48</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Wavy 5-Stripe Retro Divider -->
+    <div class="w-full overflow-hidden leading-none" aria-hidden="true">
+      <svg viewBox="0 0 390 36" preserveAspectRatio="none" class="w-full h-9 block">
+        <path d="M0,8 C97,22 195,0 292,14 C341,20 365,14 390,8 L390,36 L0,36 Z" fill="#FEB203"></path>
+        <path d="M0,14 C97,28 195,6 292,20 C341,26 365,20 390,14 L390,36 L0,36 Z" fill="#EA6B19"></path>
+        <path d="M0,20 C97,34 195,12 292,26 C341,32 365,26 390,20 L390,36 L0,36 Z" fill="#E73D0A"></path>
+        <path d="M0,26 C97,38 195,18 292,30 C341,36 365,30 390,26 L390,36 L0,36 Z" fill="#FEE1A3"></path>
+        <path d="M0,31 C97,40 195,24 292,33 C341,38 365,33 390,31 L390,36 L0,36 Z" fill="#023D3E"></path>
+      </svg>
+    </div>
+
+    <!-- 2. How It Works -->
+    <section class="px-gutter-md py-gutter-xl flex flex-col gap-gutter-md">
+      <h2 class="font-headline text-headline-lg-mobile text-on-surface" data-design-text-token="headline-lg-mobile">How it works</h2>
+      <article data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="bg-surface-container text-on-surface-container border-2 border-deep-teal rounded-lg p-gutter-md flex flex-col gap-gutter-sm">
+        <span class="inline-flex items-center justify-center w-8 h-8 rounded-full bg-tertiary text-on-tertiary border-2 border-deep-teal font-headline text-label-sm" data-design-text-token="label-sm">1</span>
+        <h3 class="font-headline text-headline-sm text-on-surface-container" data-design-text-token="headline-sm">Scan the sleeve or the barcode.</h3>
+        <p class="font-body text-body-md text-on-surface-container" data-design-text-token="body-md">Hold your iPhone over the record cover or flip to the back barcode right at the crate.</p>
+      </article>
+      <article data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="bg-surface-container text-on-surface-container border-2 border-deep-teal rounded-lg p-gutter-md flex flex-col gap-gutter-sm">
+        <span class="inline-flex items-center justify-center w-8 h-8 rounded-full bg-tertiary text-on-tertiary border-2 border-deep-teal font-headline text-label-sm" data-design-text-token="label-sm">2</span>
+        <h3 class="font-headline text-headline-sm text-on-surface-container" data-design-text-token="headline-sm">Confirm the search.</h3>
+        <p class="font-body text-body-md text-on-surface-container" data-design-text-token="body-md">Review the detected artist, title, or barcode and tap to fetch current vinyl listings from Discogs.</p>
+      </article>
+      <article data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="bg-surface-container text-on-surface-container border-2 border-deep-teal rounded-lg p-gutter-md flex flex-col gap-gutter-sm">
+        <span class="inline-flex items-center justify-center w-8 h-8 rounded-full bg-tertiary text-on-tertiary border-2 border-deep-teal font-headline text-label-sm" data-design-text-token="label-sm">3</span>
+        <h3 class="font-headline text-headline-sm text-on-surface-container" data-design-text-token="headline-sm">See the price and every pressing.</h3>
+        <p class="font-body text-body-md text-on-surface-container" data-design-text-token="body-md">Compare the lowest price at a glance alongside every country, year, label, and catalogue number.</p>
+      </article>
+    </section>
+
+    <!-- Wavy 5-Stripe Retro Divider -->
+    <div class="w-full overflow-hidden leading-none" aria-hidden="true">
+      <svg viewBox="0 0 390 36" preserveAspectRatio="none" class="w-full h-9 block">
+        <path d="M0,8 C97,22 195,0 292,14 C341,20 365,14 390,8 L390,36 L0,36 Z" fill="#FEB203"></path>
+        <path d="M0,14 C97,28 195,6 292,20 C341,26 365,20 390,14 L390,36 L0,36 Z" fill="#EA6B19"></path>
+        <path d="M0,20 C97,34 195,12 292,26 C341,32 365,26 390,20 L390,36 L0,36 Z" fill="#E73D0A"></path>
+        <path d="M0,26 C97,38 195,18 292,30 C341,36 365,30 390,26 L390,36 L0,36 Z" fill="#FEE1A3"></path>
+        <path d="M0,31 C97,40 195,24 292,33 C341,38 365,33 390,31 L390,36 L0,36 Z" fill="#023D3E"></path>
+      </svg>
+    </div>
+
+    <!-- 3. Feature Sections -->
+    <section class="px-gutter-md py-gutter-xl flex flex-col gap-gutter-xl">
+
+      <!-- Feature 1 -->
+      <div class="flex flex-col gap-gutter-md">
+        <div class="bg-surface-dark text-on-surface-dark border-2 border-deep-teal rounded-lg p-gutter-md flex flex-col items-center">
+          <div class="w-full bg-app-bg rounded-xl border-2 border-cream p-gutter-md flex items-center justify-between">
+            <span class="font-mono text-mono-sm text-cream" data-design-text-token="mono-sm">0 7777-46001-1 8</span>
+            <span class="px-gutter-sm py-gutter-xs rounded-full bg-barcode-green text-vinyl-black font-label text-label-sm" data-design-text-token="label-sm">Barcode found</span>
+          </div>
+          <div class="w-0.5 h-6 bg-mint-surface" aria-hidden="true"></div>
+          <div class="w-32 h-32 rounded-full bg-app-card border-2 border-tertiary flex flex-col items-center justify-center p-gutter-sm text-center">
+            <span class="px-gutter-sm py-gutter-xs rounded-full bg-barcode-green text-vinyl-black font-label text-label-sm" data-design-text-token="label-sm">Barcode found</span>
+            <span class="font-mono text-mono-sm text-cream mt-gutter-xs" data-design-text-token="mono-sm">On-device</span>
+          </div>
+        </div>
+        <h3 class="font-headline text-headline-sm text-on-surface" data-design-text-token="headline-sm">Reads covers and barcodes on the phone.</h3>
+        <p class="font-body text-body-md text-on-surface" data-design-text-token="body-md">On-device vision spots sleeve typography and EAN or UPC barcodes in a split second.</p>
+      </div>
+
+      <!-- Feature 2 -->
+      <div class="flex flex-col gap-gutter-md">
+        <div class="bg-surface-dark text-on-surface-dark border-2 border-deep-teal rounded-lg p-gutter-md flex flex-col items-center">
+          <div class="w-full bg-app-bg rounded-xl border-2 border-cream p-gutter-md flex flex-col gap-gutter-xs">
+            <span class="font-display text-headline-md text-sun-yellow tabular-nums" data-design-text-token="headline-md">from €25</span>
+            <span class="font-body text-label-sm text-cream" data-design-text-token="label-sm">14 vinyl copies for sale across 8 pressings</span>
+          </div>
+          <div class="w-0.5 h-6 bg-mint-surface" aria-hidden="true"></div>
+          <div class="w-32 h-32 rounded-full bg-app-card border-2 border-tertiary flex flex-col items-center justify-center p-gutter-sm text-center">
+            <span class="font-display text-headline-sm text-sun-yellow tabular-nums" data-design-text-token="headline-sm">from €25</span>
+            <span class="font-body text-label-sm text-cream mt-gutter-xs" data-design-text-token="label-sm">14 copies</span>
+          </div>
+        </div>
+        <h3 class="font-headline text-headline-sm text-on-surface" data-design-text-token="headline-sm">Lowest price at a glance.</h3>
+        <p class="font-body text-body-md text-on-surface" data-design-text-token="body-md">See the lowest current price alongside total vinyl copies for sale across every pressing.</p>
+      </div>
+
+      <!-- Feature 3 -->
+      <div class="flex flex-col gap-gutter-md">
+        <div class="bg-surface-dark text-on-surface-dark border-2 border-deep-teal rounded-lg p-gutter-md flex flex-col items-center">
+          <div class="w-full bg-app-bg rounded-xl border-2 border-cream p-gutter-md flex items-center justify-between">
+            <div>
+              <p class="font-label text-label-sm text-cream" data-design-text-token="label-sm">DE · 1988 · EMI</p>
+              <p class="font-mono text-mono-sm text-cream opacity-80" data-design-text-token="mono-sm">1C 064-7 46977 1</p>
+            </div>
+            <span class="font-headline text-label-lg text-orange-hover tabular-nums" data-design-text-token="label-lg">€25</span>
+          </div>
+          <div class="w-0.5 h-6 bg-mint-surface" aria-hidden="true"></div>
+          <div class="w-32 h-32 rounded-full bg-app-card border-2 border-tertiary flex flex-col items-center justify-center p-gutter-sm text-center">
+            <span class="font-mono text-mono-sm text-cream" data-design-text-token="mono-sm">1C 064-7 46977 1</span>
+            <span class="font-headline text-headline-sm text-orange-hover tabular-nums mt-gutter-xs" data-design-text-token="headline-sm">€25</span>
+          </div>
+        </div>
+        <h3 class="font-headline text-headline-sm text-on-surface" data-design-text-token="headline-sm">Every pressing, priced individually.</h3>
+        <p class="font-body text-body-md text-on-surface" data-design-text-token="body-md">Country, year, label, catalogue number, and its own lowest price for every vinyl pressing.</p>
+      </div>
+
+      <!-- Feature 4 -->
+      <div class="flex flex-col gap-gutter-md">
+        <div class="bg-surface-dark text-on-surface-dark border-2 border-deep-teal rounded-lg p-gutter-md flex flex-col items-center">
+          <div class="w-full bg-app-bg rounded-xl border-2 border-cream p-gutter-md flex flex-wrap gap-gutter-xs">
+            <span class="px-gutter-sm py-gutter-xs rounded-full bg-orange-hover text-vinyl-black font-label text-label-sm" data-design-text-token="label-sm">UK</span>
+            <span class="px-gutter-sm py-gutter-xs rounded-full bg-app-card text-cream font-label text-label-sm" data-design-text-token="label-sm">1973</span>
+            <span class="px-gutter-sm py-gutter-xs rounded-full bg-orange-hover text-vinyl-black font-label text-label-sm" data-design-text-token="label-sm">For sale only</span>
+          </div>
+          <div class="w-0.5 h-6 bg-mint-surface" aria-hidden="true"></div>
+          <div class="w-32 h-32 rounded-full bg-app-card border-2 border-tertiary flex flex-col items-center justify-center gap-gutter-xs p-gutter-sm">
+            <span class="px-gutter-sm py-gutter-xs rounded-full bg-orange-hover text-vinyl-black font-label text-label-sm" data-design-text-token="label-sm">UK · 1973</span>
+            <span class="px-gutter-sm py-gutter-xs rounded-full bg-orange-hover text-vinyl-black font-label text-label-sm" data-design-text-token="label-sm">For sale only</span>
+          </div>
+        </div>
+        <h3 class="font-headline text-headline-sm text-on-surface" data-design-text-token="headline-sm">Filter down to the pressing in your hand.</h3>
+        <p class="font-body text-body-md text-on-surface" data-design-text-token="body-md">Filter by country of pressing, release year, and &#34;for sale only&#34;.</p>
+      </div>
+
+      <!-- Feature 5 -->
+      <div class="flex flex-col gap-gutter-md">
+        <div class="bg-surface-dark text-on-surface-dark border-2 border-deep-teal rounded-lg p-gutter-md flex flex-col items-center">
+          <div class="w-full bg-app-bg rounded-xl border-2 border-cream p-gutter-md flex flex-col gap-gutter-xs">
+            <span class="font-label text-label-sm text-cream" data-design-text-token="label-sm">Min. condition: VG+</span>
+            <span class="font-label text-label-sm text-cream" data-design-text-token="label-sm">Seller country: Europe · EUR (€)</span>
+          </div>
+          <div class="w-0.5 h-6 bg-mint-surface" aria-hidden="true"></div>
+          <div class="w-32 h-32 rounded-full bg-app-card border-2 border-tertiary flex flex-col items-center justify-center p-gutter-sm text-center">
+            <span class="font-headline text-label-lg text-sun-yellow" data-design-text-token="label-lg">VG+ · EUR €</span>
+            <span class="font-body text-label-sm text-cream mt-gutter-xs" data-design-text-token="label-sm">Discogs link</span>
+          </div>
+        </div>
+        <h3 class="font-headline text-headline-sm text-on-surface" data-design-text-token="headline-sm">Opens Discogs listings already filtered.</h3>
+        <p class="font-body text-body-md text-on-surface" data-design-text-token="body-md">Pre-filtered by your minimum condition, seller country, and currency.</p>
+      </div>
+
+      <!-- Feature 6 -->
+      <div class="flex flex-col gap-gutter-md">
+        <div class="bg-surface-dark text-on-surface-dark border-2 border-deep-teal rounded-lg p-gutter-md flex flex-col items-center">
+          <div class="w-full bg-app-bg rounded-xl border-2 border-cream p-gutter-md flex items-center gap-gutter-xs">
+            <span class="material-symbols-outlined text-orange-hover" aria-hidden="true">search</span>
+            <span class="font-mono text-mono-sm text-cream" data-design-text-token="mono-sm">SHVL 804</span>
+          </div>
+          <div class="w-0.5 h-6 bg-mint-surface" aria-hidden="true"></div>
+          <div class="w-32 h-32 rounded-full bg-app-card border-2 border-tertiary flex flex-col items-center justify-center p-gutter-sm text-center">
+            <span class="font-mono text-mono-md text-sun-yellow" data-design-text-token="mono-md">SHVL 804</span>
+            <span class="font-body text-label-sm text-cream mt-gutter-xs" data-design-text-token="label-sm">Type instead</span>
+          </div>
+        </div>
+        <h3 class="font-headline text-headline-sm text-on-surface" data-design-text-token="headline-sm">Type instead when a sleeve is blank.</h3>
+        <p class="font-body text-body-md text-on-surface" data-design-text-token="body-md">Search by artist, title, barcode, or catalogue number when a cover has no readable text.</p>
+      </div>
+
+    </section>
+
+    <!-- 4. Privacy Strip -->
+    <section class="px-gutter-md pb-gutter-xl">
+      <div class="bg-surface-container border-2 border-deep-teal rounded-lg p-gutter-md flex flex-col gap-gutter-sm">
+        <div class="flex items-start gap-gutter-sm">
+          <span class="material-symbols-outlined text-on-surface shrink-0" aria-hidden="true">lock</span>
+          <p class="font-body text-body-md text-on-surface" data-design-text-token="body-md">
+            Photos are processed on your iPhone and never uploaded. No account, no tracking.
+          </p>
+        </div>
+        <a href="../privacy-mobile/PrivacyMobile.html" class="font-label text-label-lg text-on-surface underline" data-design-text-token="label-lg">
+          Read our privacy policy
+        </a>
+      </div>
+    </section>
+
+    <!-- 5. Final CTA -->
+    <section class="px-gutter-md pb-gutter-xl text-center flex flex-col items-center gap-gutter-md">
+      <h2 class="font-headline text-headline-lg-mobile text-on-surface text-balance" data-design-text-token="headline-lg-mobile">
+        Ready for your next crate dig?
+      </h2>
+      <a href="#download" data-component-id="button-with-icon" data-component-type="button" data-component-variant="with-icon" class="w-full inline-flex items-center justify-center gap-gutter-sm px-gutter-lg py-gutter-md bg-primary text-on-primary hover:bg-orange-hover border-2 border-deep-teal rounded-md font-label text-label-lg transition-colors duration-state-change ease-state-change">
+        <span class="material-symbols-outlined" aria-hidden="true">smartphone</span>
+        <span data-design-text-token="label-lg">Download on the App Store</span>
+      </a>
+    </section>
+  </main>
+
+  <!-- Wavy 5-Stripe Footer Edge -->
+  <div class="w-full overflow-hidden leading-none" aria-hidden="true">
+    <svg viewBox="0 0 390 36" preserveAspectRatio="none" class="w-full h-9 block">
+      <path d="M0,8 C97,22 195,0 292,14 C341,20 365,14 390,8 L390,36 L0,36 Z" fill="#FEB203"></path>
+      <path d="M0,14 C97,28 195,6 292,20 C341,26 365,20 390,14 L390,36 L0,36 Z" fill="#EA6B19"></path>
+      <path d="M0,20 C97,34 195,12 292,26 C341,32 365,26 390,20 L390,36 L0,36 Z" fill="#E73D0A"></path>
+      <path d="M0,26 C97,38 195,18 292,30 C341,36 365,30 390,26 L390,36 L0,36 Z" fill="#FEE1A3"></path>
+      <path d="M0,31 C97,40 195,24 292,33 C341,38 365,33 390,31 L390,36 L0,36 Z" fill="#023D3E"></path>
+    </svg>
+  </div>
+
+  <!-- Shared Deep Teal Footer -->
+  <footer class="w-full bg-surface-dark text-on-surface-dark">
+    <div class="px-gutter-md py-gutter-lg flex flex-col gap-gutter-md">
+      <div class="flex flex-col gap-gutter-xs">
+        <span class="font-headline text-headline-sm text-on-surface-dark" data-design-text-token="headline-sm">Sleeve Price</span>
+        <span class="font-body text-label-sm text-on-surface-dark" data-design-text-token="label-sm">Data provided by Discogs · © 2026 Sleeve Price</span>
+      </div>
+      <nav aria-label="Footer" class="flex items-center gap-gutter-lg">
+        <a href="../about-mobile/AboutMobile.html" class="font-label text-label-lg text-on-surface-dark hover:underline" data-design-text-token="label-lg">About</a>
+        <a href="../privacy-mobile/PrivacyMobile.html" class="font-label text-label-lg text-on-surface-dark hover:underline" data-design-text-token="label-lg">Privacy</a>
+        <a href="#download" class="font-label text-label-lg text-on-surface-dark hover:underline" data-design-text-token="label-lg">App Store</a>
+      </nav>
+    </div>
+  </footer>
+
+
+
+</body></html>
