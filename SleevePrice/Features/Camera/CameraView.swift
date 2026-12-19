@@ -10,6 +10,8 @@ struct CameraView: View {
     @State private var focusPoint: CGPoint?
     @State private var focusTask: Task<Void, Never>?
     @State private var pickedItem: PhotosPickerItem?
+    @State private var guideFrame: CGRect?
+    @State private var previewFrame: CGRect?
 
     private var isActive: Bool {
         scenePhase == .active && router.path.isEmpty && router.sheet == nil
@@ -44,6 +46,8 @@ struct CameraView: View {
         .onChange(of: isActive, initial: true) { _, active in
             model.setActive(active)
         }
+        .onChange(of: guideFrame) { reportGuide() }
+        .onChange(of: previewFrame) { reportGuide() }
         .onChange(of: scenePhase) { _, phase in
             if phase == .active {
                 model.refreshAccess()
@@ -99,9 +103,18 @@ struct CameraView: View {
                 }
             }
             .ignoresSafeArea()
+            .onGeometryChange(for: CGRect.self) { $0.frame(in: .global) } action: { previewFrame = $0 }
         } else {
             Color.black.ignoresSafeArea()
         }
+    }
+
+    /// Reports the guide in the preview layer's own space. The preview ignores safe areas and the guide does not,
+    /// so both are measured globally and the guide is moved by the preview's origin.
+    private func reportGuide() {
+        guard let guideFrame, let previewFrame else { return }
+        let local = guideFrame.offsetBy(dx: -previewFrame.minX, dy: -previewFrame.minY)
+        model.setGuide(local, in: previewFrame.size)
     }
 
     private var scrims: some View {
@@ -145,8 +158,9 @@ struct CameraView: View {
                 .stroke(Color.sp.accent, style: StrokeStyle(lineWidth: 2, lineCap: .round))
         }
         .aspectRatio(1, contentMode: .fit)
-        .frame(maxWidth: 300)
-        .padding(.horizontal, Spacing.xl)
+        .frame(maxWidth: 360)
+        .padding(.horizontal, Spacing.pageMargin)
+        .onGeometryChange(for: CGRect.self) { $0.frame(in: .global) } action: { guideFrame = $0 }
         .allowsHitTesting(false)
         .accessibilityElement()
         .accessibilityLabel("Framing guide")

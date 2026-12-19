@@ -33,6 +33,51 @@ struct CameraModelTests {
         #expect(log.photos.count == 1)
     }
 
+    @Test func shutterPhotoIsCroppedToTheGuide() async throws {
+        let log = PhotoLog()
+        let model = makeModel(log: log)
+        model.setActive(true)
+        // The fake photo is 64x64 and the preview is square, so the guide maps one to one.
+        // The default 8% margin grows the 32pt guide to 13.44...50.56, which rounds out to 13...51.
+        model.setGuide(CGRect(x: 16, y: 16, width: 32, height: 32), in: CGSize(width: 64, height: 64))
+        await model.capture()
+        let photo = try #require(log.photos.first)
+        #expect(photo.width == 38)
+        #expect(photo.height == 38)
+    }
+
+    @Test func shutterPhotoIsFullFrameWithoutAGuide() async throws {
+        let log = PhotoLog()
+        let model = makeModel(log: log)
+        model.setActive(true)
+        await model.capture()
+        let photo = try #require(log.photos.first)
+        #expect(photo.width == 64)
+        #expect(photo.height == 64)
+    }
+
+    @Test func shutterPhotoIsFullFrameWhenTheGuideMissesTheImage() async throws {
+        let log = PhotoLog()
+        let model = makeModel(log: log)
+        model.setActive(true)
+        model.setGuide(CGRect(x: 500, y: 500, width: 10, height: 10), in: CGSize(width: 64, height: 64))
+        await model.capture()
+        let photo = try #require(log.photos.first)
+        #expect(photo.width == 64)
+        #expect(photo.height == 64)
+    }
+
+    @Test func pickedPhotoIsNeverCropped() async throws {
+        let log = PhotoLog()
+        let model = makeModel(log: log)
+        model.setGuide(CGRect(x: 16, y: 16, width: 32, height: 32), in: CGSize(width: 64, height: 64))
+        let data = try pngData()
+        await model.usePickedPhoto { data }
+        let photo = try #require(log.photos.first)
+        #expect(photo.width == 64)
+        #expect(photo.height == 64)
+    }
+
     @Test func secondTapDuringCaptureIsIgnored() async {
         let service = FakeCaptureService(captureDelay: .milliseconds(200))
         let log = PhotoLog()
