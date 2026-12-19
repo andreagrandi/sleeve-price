@@ -23,7 +23,11 @@ struct ReadingCoverView: View {
                 topBar
                 Spacer(minLength: 0)
                 scanFrame
-                progressPill
+                if let message = model.errorMessage {
+                    errorPill(message)
+                } else {
+                    progressPill
+                }
                 Spacer(minLength: 0)
                 cancelButton
             }
@@ -99,10 +103,29 @@ struct ReadingCoverView: View {
         .overlay(Radius.full.stroke(Color.sp.outlineVariant, lineWidth: 1))
     }
 
+    private func errorPill(_ message: String) -> some View {
+        Text(message)
+            .spTextStyle(.bodyMd)
+            .foregroundStyle(Color.sp.onSurface)
+            .multilineTextAlignment(.center)
+            .padding(.horizontal, Spacing.xl)
+            .padding(.vertical, Spacing.md)
+            .background(Color.sp.surfaceContainer.opacity(0.95), in: Radius.shape(Radius.lg))
+            .overlay(Radius.shape(Radius.lg).stroke(Color.sp.outlineVariant, lineWidth: 1))
+            .padding(.horizontal, Spacing.xl)
+            .accessibilityIdentifier("reading.error")
+    }
+
     private var cancelButton: some View {
-        SecondaryButton(title: "Cancel", action: model.cancel)
-            .frame(maxWidth: 200)
-            .accessibilityIdentifier("reading.cancel")
-            .padding(.bottom, Spacing.section)
+        VStack(spacing: Spacing.md) {
+            if model.errorMessage != nil {
+                PrimaryButton(title: "Try again", action: model.retry)
+                    .accessibilityIdentifier("reading.retry")
+            }
+            SecondaryButton(title: "Cancel", action: model.cancel)
+                .accessibilityIdentifier("reading.cancel")
+        }
+        .frame(maxWidth: 200)
+        .padding(.bottom, Spacing.section)
     }
 }

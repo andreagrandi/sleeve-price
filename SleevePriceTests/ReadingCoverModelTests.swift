@@ -1,6 +1,7 @@
 import CoreGraphics
+import Foundation
 import Testing
-import SleevePriceKit
+@testable import SleevePriceKit
 @testable import SleevePrice
 
 @MainActor
@@ -28,61 +29,180 @@ struct ReadingCoverModelTests {
         }
     }
 
+    /// Records every query and answers with the next scripted response.
+    private final class SearchSpy: @unchecked Sendable {
+        private let lock = NSLock()
+        private var responses: [Result<[SearchResult], DiscogsError>]
+        private var recorded: [SearchQuery] = []
+
+        init(_ responses: Result<[SearchResult], DiscogsError>...) {
+            self.responses = responses
+        }
+
+        var queries: [SearchQuery] { lock.withLock { recorded } }
+
+        var search: ReadingCoverModel.Search {
+            { [self] query throws(DiscogsError) in
+                let response = lock.withLock { () -> Result<[SearchResult], DiscogsError> in
+                    recorded.append(query)
+                    return responses.count > 1 ? responses.removeFirst() : (responses.first ?? .success([]))
+                }
+                return try response.get()
+            }
+        }
+    }
+
     private final class OutcomeLog {
         var outcomes: [ReadingOutcome] = []
     }
 
-    private struct Failure: Error {}
+    private let barcode = "0602438310364"
+
+    private let titleLines = [
+        RecognizedLine(text: "THE BEATLES", confidence: 0.9, height: 0.08),
+        RecognizedLine(text: "LET IT BE", confidence: 0.9, height: 0.06)
+    ]
 
     private func makePhoto() throws -> CapturedPhoto {
         CapturedPhoto(image: try FakeCaptureService.makeImage())
     }
 
-    private func run(_ reader: any CoverReader) async throws -> [ReadingOutcome] {
-        let log = OutcomeLog()
-        let model = ReadingCoverModel(
+    private static func release(id: Int, masterID: Int?) -> SearchResult {
+        SearchResult(
+            id: id, type: "release", masterID: masterID, artist: "The Beatles", title: "Let It Be",
+            year: 1970, thumbURL: nil, coverURL: nil, formats: ["Vinyl"], labels: [], catalogueNumber: nil, country: nil
+        )
+    }
+
+    private func makeModel(
+        _ reader: any CoverReader,
+        search: SearchSpy = SearchSpy(),
+        log: OutcomeLog = OutcomeLog(),
+        onCancel: @escaping @MainActor () -> Void = {}
+    ) throws -> ReadingCoverModel {
+        ReadingCoverModel(
             photo: try makePhoto(),
             reader: reader,
+            search: search.search,
             onOutcome: { log.outcomes.append($0) },
-            onCancel: {}
+            onCancel: onCancel
         )
+    }
+
+    private func run(
+        _ recognition: RecognitionResult,
+        search: SearchSpy = SearchSpy()
+    ) async throws -> [ReadingOutcome] {
+        let log = OutcomeLog()
+        let model = try makeModel(StubReader(result: .success(recognition)), search: search, log: log)
         model.start()
-        for _ in 0..<200 where log.outcomes.isEmpty {
+        for _ in 0..<200 where log.outcomes.isEmpty && model.errorMessage == nil {
             try await Task.sleep(for: .milliseconds(10))
         }
         return log.outcomes
     }
 
-    private let titleLines = [
-        RecognizedLine(text: "FLEETWOOD MAC", confidence: 0.9, height: 0.08),
-        RecognizedLine(text: "RUMOURS", confidence: 0.9, height: 0.06)
-    ]
-
-    @Test func wordsGoToConfirm() async throws {
-        let outcomes = try await run(StubReader(result: .success(RecognitionResult(lines: titleLines, barcode: nil))))
-        #expect(outcomes.count == 1)
-        guard case .confirm(let words, let barcode) = outcomes.first else {
+    @Test func wordsWithoutBarcodeGoToConfirmWithoutASearch() async throws {
+        let search = SearchSpy()
+        let outcomes = try await run(RecognitionResult(lines: titleLines, barcode: nil), search: search)
+        guard case .confirm(let words, let code) = outcomes.first else {
             Issue.record("Expected confirm, got \(String(describing: outcomes.first))")
             return
         }
         #expect(!words.isEmpty)
-        #expect(barcode == nil)
+        #expect(code == nil)
+        #expect(search.queries.isEmpty)
     }
 
     @Test func nothingFoundGoesToCouldNotRead() async throws {
-        let outcomes = try await run(StubReader(result: .success(RecognitionResult(lines: [], barcode: nil))))
+        let outcomes = try await run(RecognitionResult(lines: [], barcode: nil))
         #expect(outcomes == [.couldNotRead])
     }
 
     @Test func readerErrorGoesToCouldNotRead() async throws {
-        let outcomes = try await run(StubReader(result: .failure(Failure())))
+        struct Failure: Error {}
+        let log = OutcomeLog()
+        let model = try makeModel(StubReader(result: .failure(Failure())), log: log)
+        model.start()
+        try await Task.sleep(for: .milliseconds(100))
+        #expect(log.outcomes == [.couldNotRead])
+    }
+
+    @Test func oneReleaseOpensTheResultWithThatPressingFirst() async throws {
+        let release = Self.release(id: 20801179, masterID: 24212)
+        let search = SearchSpy(.success([release]))
+        let outcomes = try await run(RecognitionResult(lines: titleLines, barcode: barcode), search: search)
+        #expect(outcomes == [.result(.scannedRelease(release: release, code: .barcode(barcode)))])
+        #expect(search.queries == [.barcode(barcode)])
+    }
+
+    @Test func severalReleasesFromDifferentMastersOpenPickAlbum() async throws {
+        let first = Self.release(id: 1, masterID: 10)
+        let second = Self.release(id: 2, masterID: 20)
+        let outcomes = try await run(
+            RecognitionResult(lines: [], barcode: barcode),
+            search: SearchSpy(.success([first, second]))
+        )
+        #expect(outcomes == [.pickAlbum([first, second], code: .barcode(barcode))])
+    }
+
+    @Test func noReleasesWithWordsGoToConfirmWithTheBarcodeBadge() async throws {
+        let outcomes = try await run(
+            RecognitionResult(lines: titleLines, barcode: barcode),
+            search: SearchSpy(.success([]))
+        )
+        guard case .confirm(let words, let code) = outcomes.first else {
+            Issue.record("Expected confirm, got \(String(describing: outcomes.first))")
+            return
+        }
+        #expect(!words.isEmpty)
+        #expect(code == barcode)
+    }
+
+    @Test func noReleasesAndNoWordsGoToCouldNotRead() async throws {
+        let outcomes = try await run(
+            RecognitionResult(lines: [], barcode: barcode),
+            search: SearchSpy(.success([]))
+        )
         #expect(outcomes == [.couldNotRead])
     }
 
-    @Test func barcodeOnlyGoesToConfirmWithNoWords() async throws {
-        let result = RecognitionResult(lines: [], barcode: "0602537867136")
-        let outcomes = try await run(StubReader(result: .success(result)))
-        #expect(outcomes == [.confirm(words: [], barcode: "0602537867136")])
+    @Test func offlineErrorShowsTheSearchByTextMessageAndNeverFallsBackToText() async throws {
+        let log = OutcomeLog()
+        let model = try makeModel(
+            StubReader(result: .success(RecognitionResult(lines: titleLines, barcode: barcode))),
+            search: SearchSpy(.failure(.offline)),
+            log: log
+        )
+        model.start()
+        for _ in 0..<200 where model.errorMessage == nil {
+            try await Task.sleep(for: .milliseconds(10))
+        }
+        #expect(model.errorMessage == "You are offline. Check your connection and try again.")
+        #expect(model.errorMessage == SearchFeedback.message(for: .offline))
+        #expect(log.outcomes.isEmpty)
+    }
+
+    @Test func tryAgainSearchesTheBarcodeAgainWithoutRereadingThePhoto() async throws {
+        let release = Self.release(id: 5, masterID: 50)
+        let search = SearchSpy(.failure(.offline), .success([release]))
+        let log = OutcomeLog()
+        let model = try makeModel(
+            StubReader(result: .success(RecognitionResult(lines: [], barcode: barcode))),
+            search: search,
+            log: log
+        )
+        model.start()
+        for _ in 0..<200 where model.errorMessage == nil {
+            try await Task.sleep(for: .milliseconds(10))
+        }
+        model.retry()
+        #expect(model.errorMessage == nil)
+        for _ in 0..<200 where log.outcomes.isEmpty {
+            try await Task.sleep(for: .milliseconds(10))
+        }
+        #expect(log.outcomes == [.result(.scannedRelease(release: release, code: .barcode(barcode)))])
+        #expect(search.queries.count == 2)
     }
 
     @Test func cancelStopsReadingNeverReportsAndReturnsToCamera() async throws {
@@ -94,6 +214,7 @@ struct ReadingCoverModelTests {
         let model = ReadingCoverModel(
             photo: photo,
             reader: reader,
+            search: SearchSpy().search,
             onOutcome: { log.outcomes.append($0) },
             onCancel: { router.pop() }
         )
@@ -110,11 +231,9 @@ struct ReadingCoverModelTests {
 
     @Test func lateAnswerAfterCancelDoesNotNavigate() async throws {
         let log = OutcomeLog()
-        let model = ReadingCoverModel(
-            photo: try makePhoto(),
-            reader: StubReader(result: .success(RecognitionResult(lines: titleLines, barcode: nil))),
-            onOutcome: { log.outcomes.append($0) },
-            onCancel: {}
+        let model = try makeModel(
+            StubReader(result: .success(RecognitionResult(lines: titleLines, barcode: nil))),
+            log: log
         )
         model.cancel()
         model.start()
