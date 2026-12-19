@@ -6,8 +6,13 @@ struct ResultView: View {
     @Environment(AppRouter.self) private var router
     @State private var model: ResultModel
 
-    init(source: ResultSource, loader: ResultModel.Loader) {
-        _model = State(initialValue: ResultModel(source: source, loader: loader))
+    init(source: ResultSource, loader: ResultModel.Loader, settings: SettingsStore) {
+        _model = State(initialValue: ResultModel(
+            source: source,
+            currency: { settings.currency },
+            preferredCountry: settings.preferredCountry,
+            loader: loader
+        ))
     }
 
     var body: some View {
@@ -74,13 +79,13 @@ private extension ResultModel.Loader {
 #endif
 
 #Preview("Light") {
-    ResultView(source: .master(id: 24212), loader: .preview)
+    ResultView(source: .master(id: 24212), loader: .preview, settings: SettingsStore(defaults: UserDefaults(suiteName: "preview")!))
         .environment(AppRouter())
         .preferredColorScheme(.light)
 }
 
 #Preview("Dark") {
-    ResultView(source: .master(id: 24212), loader: .preview)
+    ResultView(source: .master(id: 24212), loader: .preview, settings: SettingsStore(defaults: UserDefaults(suiteName: "preview")!))
         .environment(AppRouter())
         .preferredColorScheme(.dark)
 }

@@ -47,7 +47,11 @@ final class ResultModel {
     /// The pressing found by code. It is pinned first and stays listed whatever the filters are.
     let scannedPressing: Pressing?
     let scannedCode: ScannedCode?
-    let currency: Currency
+    /// Read at every stats request, so a changed currency applies to the next one.
+    private let currencyProvider: @MainActor () -> Currency
+    /// The currency the stats in `stats` were requested in.
+    private var statsCurrency: Currency
+    var currency: Currency { currencyProvider() }
     private(set) var master: Master?
     private(set) var pressings: [Pressing] = []
     private(set) var stats: [Int: StatsState] = [:]
@@ -65,9 +69,15 @@ final class ResultModel {
     private var statsTasks: [Task<Void, Never>] = []
     private var pageTask: Task<Void, Never>?
 
-    init(source: ResultSource, currency: Currency = .eur, preferredCountry: String? = nil, loader: Loader) {
+    init(
+        source: ResultSource,
+        currency: @escaping @MainActor () -> Currency = { .eur },
+        preferredCountry: String? = nil,
+        loader: Loader
+    ) {
         self.source = source
-        self.currency = currency
+        self.currencyProvider = currency
+        self.statsCurrency = currency()
         self.preferredCountry = preferredCountry
         self.loader = loader
         switch source {
@@ -83,8 +93,8 @@ final class ResultModel {
         pressings = scannedPressing.map { [$0] } ?? []
     }
 
-    convenience init(masterID: Int, currency: Currency = .eur, preferredCountry: String? = nil, loader: Loader) {
-        self.init(source: .master(id: masterID), currency: currency, preferredCountry: preferredCountry, loader: loader)
+    convenience init(masterID: Int, preferredCountry: String? = nil, loader: Loader) {
+        self.init(source: .master(id: masterID), preferredCountry: preferredCountry, loader: loader)
     }
 
     /// Filters only make sense when there is a master to list pressings from.
@@ -163,6 +173,8 @@ final class ResultModel {
         guard loadState != .loading else { return }
         if loadState == .loaded {
             // Back on screen after cancel(): the rows that were still loading are requested again.
+            // If the currency changed meanwhile, the saved stats are stale and requested again too.
+            refreshStatsForCurrencyChange()
             requestStats(startingAt: 0)
             return
         }
@@ -344,8 +356,18 @@ final class ResultModel {
         }
     }
 
+    private func refreshStatsForCurrencyChange() {
+        let current = currency
+        guard current != statsCurrency else { return }
+        statsCurrency = current
+        statsTasks.forEach { $0.cancel() }
+        statsTasks = []
+        stats = [:]
+    }
+
     /// Requests stats for the next unrequested pressings from `index`, at most one batch.
     private func requestStats(startingAt index: Int) {
+        refreshStatsForCurrencyChange()
         let ids = pressings.dropFirst(index)
             .map(\.releaseID)
             .filter { stats[$0] == nil }
@@ -354,6 +376,7 @@ final class ResultModel {
         for id in ids { stats[id] = .loading }
 
         let batch = Array(ids)
+        let currency = statsCurrency
         let task = Task { [weak self, loader, currency] in
             await withTaskGroup(of: (Int, Result<PressingStats, DiscogsError>).self) { group in
                 for id in batch {

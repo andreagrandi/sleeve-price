@@ -5,6 +5,7 @@ import SwiftUI
 struct SleevePriceApp: App {
     /// One client for the whole app. Credentials are read once at launch.
     let discogsClient = Self.makeDiscogsClient()
+    @State private var settings: SettingsStore
 
     init() {
         #if DEBUG
@@ -12,7 +13,12 @@ struct SleevePriceApp: App {
         if ProcessInfo.processInfo.arguments.contains("-ResetRecentSearches") {
             UserDefaults.standard.removeObject(forKey: RecentSearchesStore.defaultsKey)
         }
+        if ProcessInfo.processInfo.arguments.contains("-ResetSettings") {
+            SettingsStore.reset()
+        }
         #endif
+        // Created after the reset, so a fresh install reads the defaults.
+        _settings = State(initialValue: SettingsStore())
     }
 
     var body: some Scene {
@@ -24,9 +30,11 @@ struct SleevePriceApp: App {
                 DiscogsCheckView(client: discogsClient)
             } else {
                 RootView(discogsClient: discogsClient)
+                    .environment(settings)
             }
             #else
             RootView(discogsClient: discogsClient)
+                .environment(settings)
             #endif
         }
     }

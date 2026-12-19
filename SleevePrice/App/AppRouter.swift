@@ -8,6 +8,7 @@ enum Route: Hashable {
     case pickAlbum([SearchResult], code: ScannedCode?)
     case result(ResultSource)
     case settings
+    case settingsChoice(SettingsChoice)
     case couldNotRead
 }
 

@@ -4,6 +4,7 @@ import SwiftUI
 /// The root of the app: a navigation stack on the camera with a sheet for text search.
 struct RootView: View {
     private let loader: ResultModel.Loader
+    @Environment(SettingsStore.self) private var settings
     @State private var router: AppRouter
     /// One model for the app's lifetime, so the sheet reopens with the last typed values.
     @State private var searchModel: SearchByTextModel
@@ -50,8 +51,9 @@ struct RootView: View {
         switch route {
         case .confirmSearch: ConfirmSearchView()
         case .pickAlbum(let results, let code): PickAlbumView(results: results, code: code)
-        case .result(let source): ResultView(source: source, loader: loader)
+        case .result(let source): ResultView(source: source, loader: loader, settings: settings)
         case .settings: SettingsView()
+        case .settingsChoice(let choice): SettingsChoiceView(choice: choice)
         case .couldNotRead: CouldNotReadView()
         }
     }
@@ -62,9 +64,13 @@ private let previewClient = DiscogsClient(credentials: DiscogsCredentials(key: "
 #endif
 
 #Preview("Light") {
-    RootView(discogsClient: previewClient).preferredColorScheme(.light)
+    RootView(discogsClient: previewClient)
+        .environment(SettingsStore(defaults: UserDefaults(suiteName: "preview")!))
+        .preferredColorScheme(.light)
 }
 
 #Preview("Dark") {
-    RootView(discogsClient: previewClient).preferredColorScheme(.dark)
+    RootView(discogsClient: previewClient)
+        .environment(SettingsStore(defaults: UserDefaults(suiteName: "preview")!))
+        .preferredColorScheme(.dark)
 }

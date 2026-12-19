@@ -15,3 +15,14 @@ public enum Currency: String, CaseIterable, Sendable, Hashable, Codable {
     case sek = "SEK"
     case zar = "ZAR"
 }
+
+extension Currency {
+    /// The code with its symbol, for example "EUR (€)".
+    public var displayName: String {
+        let formatter = NumberFormatter()
+        formatter.locale = Locale(identifier: "en_US")
+        formatter.numberStyle = .currency
+        formatter.currencyCode = rawValue
+        return "\(rawValue) (\(formatter.currencySymbol ?? rawValue))"
+    }
+}
