@@ -13,6 +13,7 @@ struct StatusView: View {
     let title: String
     let message: String
     var tint: Color = Color.sp.accentBright
+    var titleIdentifier: String?
     let primaryAction: Action
     var secondaryAction: Action?
 
@@ -59,6 +60,7 @@ struct StatusView: View {
                 .spTextStyle(.headlineLgMobile)
                 .foregroundStyle(Color.sp.onSurface)
                 .multilineTextAlignment(.center)
+                .accessibilityIdentifier(titleIdentifier ?? "")
             Text(message)
                 .spTextStyle(.bodyMd)
                 .foregroundStyle(Color.sp.onSurfaceVariant)
