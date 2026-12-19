@@ -494,4 +494,56 @@ struct ResultModelTests {
         guard case .summary(let summary) = model.headline else { Issue.record("Expected a summary"); return }
         #expect(summary.pressingsForSale == 1)
     }
+
+    // MARK: Currency
+
+    private actor CurrencyRecorder {
+        private(set) var currencies: [Currency] = []
+        func record(_ currency: Currency) { currencies.append(currency) }
+    }
+
+    @MainActor
+    private final class CurrencyBox {
+        var value: Currency = .eur
+    }
+
+    @Test func aChangedCurrencyIsUsedByTheNextStatsRequests() async {
+        let recorder = CurrencyRecorder()
+        let box = CurrencyBox()
+        let master = master
+        let loader = ResultModel.Loader(
+            master: { _ in master },
+            versions: { _, _, _ throws(DiscogsError) in
+                PressingPage(
+                    pressings: (1...12).map { id in
+                        Pressing(releaseID: id, title: "T", country: "UK", year: 1970, label: nil,
+                                 catalogueNumber: nil, formatDescription: "LP", thumbURL: nil)
+                    },
+                    nextPage: nil, availableCountries: [], availableYears: []
+                )
+            },
+            stats: { _, currency throws(DiscogsError) in
+                await recorder.record(currency)
+                return PressingStats(
+                    lowestPrice: Price(amount: 10, currencyCode: currency.rawValue), forSaleCount: 1, blockedFromSale: false
+                )
+            }
+        )
+        let model = ResultModel(source: .master(id: 1), currency: { box.value }, loader: loader)
+        await model.load()
+        await model.settle()
+        #expect(await recorder.currencies == Array(repeating: .eur, count: 10))
+
+        // Settings opens on top of the result, so the result cancels and loads again when it returns.
+        box.value = .gbp
+        model.cancel()
+        await model.load()
+        await model.settle()
+
+        let all = await recorder.currencies
+        #expect(all.count == 20)
+        #expect(all.suffix(10).allSatisfy { $0 == .gbp })
+        guard case .loaded(let stats) = model.stats[1] else { Issue.record("Expected loaded stats"); return }
+        #expect(stats.lowestPrice?.currencyCode == "GBP")
+    }
 }

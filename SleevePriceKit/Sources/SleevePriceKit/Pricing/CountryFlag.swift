@@ -11,6 +11,9 @@ public enum CountryFlag {
             .joined()
     }
 
+    /// Country names as Discogs writes them, sorted, for the Settings choice lists.
+    public static let countryNames: [String] = (Array(codes.keys) + ["Europe"]).sorted()
+
     private static let codes: [String: String] = [
         "UK": "GB", "US": "US", "Canada": "CA", "Germany": "DE", "France": "FR", "Italy": "IT", "Spain": "ES",
         "Netherlands": "NL", "Belgium": "BE", "Japan": "JP", "Australia": "AU", "New Zealand": "NZ",
