@@ -28,8 +28,8 @@ struct FakeCoverReader: CoverReader {
             try await Task.sleep(for: .milliseconds(500))
             return RecognitionResult(
                 lines: [
-                    RecognizedLine(text: "FLEETWOOD MAC", confidence: 0.9, height: 0.08),
-                    RecognizedLine(text: "RUMOURS", confidence: 0.9, height: 0.06)
+                    RecognizedLine(text: "THE BEATLES", confidence: 0.9, height: 0.08),
+                    RecognizedLine(text: "LET IT BE", confidence: 0.9, height: 0.06)
                 ],
                 barcode: nil
             )

@@ -5,6 +5,8 @@ struct WordChip: View {
     let text: String
     let onEdit: () -> Void
     let onRemove: () -> Void
+    /// Identifier for the edit button. The remove button adds ".remove".
+    var identifier = "wordChip"
 
     func edit() {
         onEdit()
@@ -28,7 +30,7 @@ struct WordChip: View {
             .buttonStyle(.plain)
             .accessibilityLabel(text)
             .accessibilityHint("Edit")
-            .accessibilityIdentifier("wordChip.edit")
+            .accessibilityIdentifier(identifier == "wordChip" ? "wordChip.edit" : identifier)
 
             Button(action: remove) {
                 Image(systemName: "xmark")
@@ -40,7 +42,7 @@ struct WordChip: View {
             }
             .buttonStyle(PressedFlag())
             .accessibilityLabel("Remove \(text)")
-            .accessibilityIdentifier("wordChip.remove")
+            .accessibilityIdentifier("\(identifier).remove")
         }
         .frame(height: 40)
         .background(Color.sp.surfaceContainerHigh, in: Radius.full)

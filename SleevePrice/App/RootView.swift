@@ -5,6 +5,7 @@ import SwiftUI
 struct RootView: View {
     private let loader: ResultModel.Loader
     private let coverReader: any CoverReader
+    private let search: ConfirmSearchModel.Search
     @Environment(SettingsStore.self) private var settings
     @State private var router: AppRouter
     /// One model for the app's lifetime, so the sheet reopens with the last typed values.
@@ -14,6 +15,7 @@ struct RootView: View {
     init(discogsClient: DiscogsClient) {
         loader = .live(client: discogsClient)
         coverReader = Self.makeCoverReader()
+        search = { query throws(DiscogsError) in try await discogsClient.search(query) }
         let router = AppRouter()
         #if DEBUG
         // Starts on the result for a master, for screenshots and UI tests: -openResult 24212
@@ -66,7 +68,8 @@ struct RootView: View {
                 reader: coverReader,
                 onOutcome: { [router] outcome in
                     switch outcome {
-                    case .confirm: router.replaceTop(with: .confirmSearch)
+                    case .confirm(let words, let barcode):
+                        router.replaceTop(with: .confirmSearch(.init(words: words, barcode: barcode, photo: photo)))
                     case .couldNotRead: router.replaceTop(with: .couldNotRead)
                     }
                 },
@@ -78,7 +81,7 @@ struct RootView: View {
     @ViewBuilder
     private func destination(for route: Route) -> some View {
         switch route {
-        case .confirmSearch: ConfirmSearchView()
+        case .confirmSearch(let input): ConfirmSearchView(model: ConfirmSearchModel(input: input, search: search))
         case .readingCover(let photo): readingCover(photo)
         case .pickAlbum(let results, let code): PickAlbumView(results: results, code: code)
         case .result(let source): ResultView(source: source, loader: loader, settings: settings)

@@ -4,10 +4,11 @@ import Testing
 @MainActor
 struct AppRouterTests {
     private let selection = ResultSource.master(id: 1)
+    private let input = ConfirmSearchInput(words: ["Abbey Road"], barcode: nil, photo: nil)
 
     @Test func scanAnotherEmptiesPathAfterDeepNavigation() {
         let router = AppRouter()
-        router.push(.confirmSearch)
+        router.push(.confirmSearch(input))
         router.push(.pickAlbum([], code: nil))
         router.push(.result(selection))
         router.push(.settings)
@@ -33,10 +34,10 @@ struct AppRouterTests {
 
     @Test func popRemovesLastRoute() {
         let router = AppRouter()
-        router.push(.confirmSearch)
+        router.push(.confirmSearch(input))
         router.push(.pickAlbum([], code: nil))
         router.pop()
-        #expect(router.path == [.confirmSearch])
+        #expect(router.path == [.confirmSearch(input)])
     }
 
     @Test func popOnEmptyPathDoesNothing() {
@@ -55,10 +56,10 @@ struct AppRouterTests {
 
     @Test func editSearchWithEarlierScreenOnlyPopsOne() {
         let router = AppRouter()
-        router.push(.confirmSearch)
+        router.push(.confirmSearch(input))
         router.push(.pickAlbum([], code: nil))
         router.editSearch()
-        #expect(router.path == [.confirmSearch])
+        #expect(router.path == [.confirmSearch(input)])
         #expect(router.sheet == nil)
     }
 
