@@ -297,7 +297,8 @@ final class ResultModel {
             let page = pageTask
             for task in tasks { await task.value }
             await page?.value
-            if tasks.count == statsTasks.count, page == nil || pageTask == nil { break }
+            // A finished stats batch can start a page load, so a page that was nil above may exist now.
+            if statsTasks == tasks, pageTask == nil || pageTask == page { break }
         }
     }
 

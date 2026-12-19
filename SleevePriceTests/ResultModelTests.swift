@@ -432,6 +432,8 @@ struct ResultModelTests {
             master: { _ in master },
             versions: { _, _, number throws(DiscogsError) in
                 await recorder.recordPage(number)
+                // A slow page 2 makes settle() prove it waits for a page that a top-up starts.
+                if number == 2 { try? await Task.sleep(for: .milliseconds(200)) }
                 return number == 1
                     ? PressingPage(pressings: (1...15).map(pressing), nextPage: 2, availableCountries: [], availableYears: [])
                     : PressingPage(pressings: (16...30).map(pressing), nextPage: nil, availableCountries: [], availableYears: [])
