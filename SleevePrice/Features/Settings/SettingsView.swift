@@ -165,7 +165,16 @@ struct SettingsChoiceView: View {
                 )
             }
         case .shipsFrom:
-            return countryOptions(anyTitle: "Any", selected: settings.shipsFrom, select: settings.setShipsFrom)
+            let any = Option(
+                id: "any", title: "Any", isSelected: settings.shipsFrom == nil,
+                select: { settings.setShipsFrom(nil) }
+            )
+            return [any] + (ShipsFrom.regions + ShipsFrom.countries).map { name in
+                Option(
+                    id: name, title: name, isSelected: settings.shipsFrom == name,
+                    select: { settings.setShipsFrom(name) }
+                )
+            }
         case .preferredCountry:
             return countryOptions(anyTitle: "None", selected: settings.preferredCountry, select: settings.setPreferredCountry)
         }
