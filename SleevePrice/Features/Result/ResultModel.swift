@@ -117,6 +117,12 @@ final class ResultModel {
         allListingsURL ?? scannedPressing.map(listingURL(for:))
     }
 
+    /// The discogs.com page holding the data: the master's, or the scanned release's when there is no master.
+    var attributionURL: URL? {
+        if let masterID { return DiscogsPages.masterPage(masterID: masterID) }
+        return scannedPressing.map { DiscogsPages.releasePage(releaseID: $0.releaseID) }
+    }
+
     /// Filters only make sense when there is a master to list pressings from.
     var hasMaster: Bool { masterID != nil }
 

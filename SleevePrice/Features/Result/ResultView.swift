@@ -27,7 +27,8 @@ struct ResultView: View {
                             master: model.master,
                             formatLine: model.pressings.first?.formatDescription,
                             headline: model.headline,
-                            onSeeListings: { open(model.seeListingsURL) }
+                            onSeeListings: { open(model.seeListingsURL) },
+                            onAttribution: { open(model.attributionURL) }
                         )
                         PressingListView(model: model, onOpen: { open(model.listingURL(for: $0)) })
                     }

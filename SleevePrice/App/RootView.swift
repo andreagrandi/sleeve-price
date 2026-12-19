@@ -55,6 +55,8 @@ struct RootView: View {
         case .settings: SettingsView()
         case .settingsChoice(let choice): SettingsChoiceView(choice: choice)
         case .couldNotRead: CouldNotReadView()
+        case .about: AboutView()
+        case .discogsAttribution: DiscogsAttributionView()
         }
     }
 }

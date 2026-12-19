@@ -587,6 +587,16 @@ struct ResultModelTests {
         #expect(model.allListingsURL == MarketplaceLinks.master(masterID: 24212, settings: box.value))
     }
 
+    @Test func attributionLinksToTheMastersPage() {
+        let model = listingModel(source: .master(id: 24212), box: SettingsBox())
+        #expect(model.attributionURL?.absoluteString == "https://www.discogs.com/master/24212")
+    }
+
+    @Test func attributionLinksToTheReleasePageWithoutAMaster() {
+        let model = listingModel(source: .scannedRelease(release: release(id: 55, masterID: nil), code: nil), box: SettingsBox())
+        #expect(model.attributionURL?.absoluteString == "https://www.discogs.com/release/55")
+    }
+
     @Test func aReleaseWithoutAMasterOpensItsOwnListings() {
         let box = SettingsBox()
         let model = listingModel(source: .scannedRelease(release: release(id: 55, masterID: nil), code: nil), box: box)

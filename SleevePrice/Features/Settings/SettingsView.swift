@@ -47,6 +47,17 @@ struct SettingsView: View {
                             id: "settings.preferredCountry"
                         )
                     }
+                    VStack(alignment: .leading, spacing: Spacing.sm) {
+                        TwoLineList {
+                            row("About Sleeve Price", value: "v\(AppVersion.version)", route: .about, id: "settings.about")
+                            row("Discogs attribution", value: nil, route: .discogsAttribution, id: "settings.attribution")
+                        }
+                        Text("Photos are processed on your iPhone and never uploaded.")
+                            .spTextStyle(.labelSm)
+                            .foregroundStyle(Color.sp.onSurfaceVariant)
+                            .padding(.horizontal, Spacing.sm)
+                            .accessibilityIdentifier("settings.privacyNote")
+                    }
                 }
                 .padding(.horizontal, Spacing.pageMargin)
                 .padding(.bottom, Spacing.section)
@@ -57,18 +68,24 @@ struct SettingsView: View {
     }
 
     private func row(_ title: String, value: String, choice: SettingsChoice, id: String) -> some View {
+        row(title, value: value, route: .settingsChoice(choice), id: id)
+    }
+
+    private func row(_ title: String, value: String?, route: Route, id: String) -> some View {
         Button {
-            router.push(.settingsChoice(choice))
+            router.push(route)
         } label: {
             HStack(spacing: Spacing.md) {
                 Text(title)
                     .spTextStyle(.bodyLg)
                     .foregroundStyle(Color.sp.onSurface)
                 Spacer(minLength: Spacing.md)
-                Text(value)
-                    .spTextStyle(.bodyMd)
-                    .foregroundStyle(Color.sp.onSurfaceVariant)
-                    .lineLimit(1)
+                if let value {
+                    Text(value)
+                        .spTextStyle(.bodyMd)
+                        .foregroundStyle(Color.sp.onSurfaceVariant)
+                        .lineLimit(1)
+                }
                 Image(systemName: "chevron.right")
                     .font(.system(size: 16))
                     .foregroundStyle(Color.sp.onSurfaceVariant)
