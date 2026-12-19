@@ -1,0 +1,46 @@
+#if DEBUG
+import CoreGraphics
+import Foundation
+import SleevePriceKit
+
+/// A scripted reader for UI tests, picked with `-FakeRecognizer words|nothing|slow`.
+struct FakeCoverReader: CoverReader {
+    enum Fixture: String {
+        case words
+        case nothing
+        case slow
+    }
+
+    let fixture: Fixture
+
+    /// The fake named by the launch argument, or nil when the flag is absent or unknown.
+    static var fromLaunchArguments: FakeCoverReader? {
+        let arguments = ProcessInfo.processInfo.arguments
+        guard let flag = arguments.firstIndex(of: "-FakeRecognizer"),
+              arguments.indices.contains(flag + 1),
+              let fixture = Fixture(rawValue: arguments[flag + 1]) else { return nil }
+        return FakeCoverReader(fixture: fixture)
+    }
+
+    func read(_ image: CGImage) async throws -> RecognitionResult {
+        switch fixture {
+        case .words:
+            try await Task.sleep(for: .milliseconds(500))
+            return RecognitionResult(
+                lines: [
+                    RecognizedLine(text: "FLEETWOOD MAC", confidence: 0.9, height: 0.08),
+                    RecognizedLine(text: "RUMOURS", confidence: 0.9, height: 0.06)
+                ],
+                barcode: nil
+            )
+        case .nothing:
+            try await Task.sleep(for: .milliseconds(500))
+            return RecognitionResult(lines: [], barcode: nil)
+        case .slow:
+            // Sleeps until the task is cancelled, which throws.
+            try await Task.sleep(for: .seconds(3600))
+            return RecognitionResult(lines: [], barcode: nil)
+        }
+    }
+}
+#endif

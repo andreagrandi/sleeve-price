@@ -4,6 +4,7 @@ import SwiftUI
 /// The root of the app: a navigation stack on the camera with a sheet for text search.
 struct RootView: View {
     private let loader: ResultModel.Loader
+    private let coverReader: any CoverReader
     @Environment(SettingsStore.self) private var settings
     @State private var router: AppRouter
     /// One model for the app's lifetime, so the sheet reopens with the last typed values.
@@ -12,6 +13,7 @@ struct RootView: View {
 
     init(discogsClient: DiscogsClient) {
         loader = .live(client: discogsClient)
+        coverReader = Self.makeCoverReader()
         let router = AppRouter()
         #if DEBUG
         // Starts on the result for a master, for screenshots and UI tests: -openResult 24212
@@ -50,12 +52,34 @@ struct RootView: View {
         .environment(router)
     }
 
+    private static func makeCoverReader() -> any CoverReader {
+        #if DEBUG
+        if let fake = FakeCoverReader.fromLaunchArguments { return fake }
+        #endif
+        return VisionCoverReader()
+    }
+
+    private func readingCover(_ photo: CapturedPhoto) -> some View {
+        ReadingCoverView(
+            model: ReadingCoverModel(
+                photo: photo,
+                reader: coverReader,
+                onOutcome: { [router] outcome in
+                    switch outcome {
+                    case .confirm: router.replaceTop(with: .confirmSearch)
+                    case .couldNotRead: router.replaceTop(with: .couldNotRead)
+                    }
+                },
+                onCancel: { [router] in router.pop() }
+            )
+        )
+    }
+
     @ViewBuilder
     private func destination(for route: Route) -> some View {
         switch route {
         case .confirmSearch: ConfirmSearchView()
-        // Issue #36 replaces this placeholder with the reading screen.
-        case .readingCover: ConfirmSearchView()
+        case .readingCover(let photo): readingCover(photo)
         case .pickAlbum(let results, let code): PickAlbumView(results: results, code: code)
         case .result(let source): ResultView(source: source, loader: loader, settings: settings)
         case .settings: SettingsView()
