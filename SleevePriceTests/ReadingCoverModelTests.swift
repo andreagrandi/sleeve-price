@@ -178,8 +178,7 @@ struct ReadingCoverModelTests {
         for _ in 0..<200 where model.errorMessage == nil {
             try await Task.sleep(for: .milliseconds(10))
         }
-        #expect(model.errorMessage == "You are offline. Check your connection and try again.")
-        #expect(model.errorMessage == SearchFeedback.message(for: .offline))
+        #expect(model.errorMessage == StatusContent.content(for: .offline).message)
         #expect(log.outcomes.isEmpty)
     }
 

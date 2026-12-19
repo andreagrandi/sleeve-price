@@ -1,3 +1,4 @@
+import Foundation
 import Observation
 import SleevePriceKit
 
@@ -18,11 +19,13 @@ final class ConfirmSearchModel {
     let barcode: String?
     let photo: CapturedPhoto?
     private(set) var isSearching = false
-    private(set) var message: String?
+    private(set) var status: StatusContent?
 
     private let search: Search
+    private var retryGate: RetryGate
 
-    init(input: ConfirmSearchInput, search: @escaping Search) {
+    init(input: ConfirmSearchInput, search: @escaping Search, now: @escaping () -> Date = Date.init) {
+        retryGate = RetryGate(now: now)
         chips = input.words
         barcode = input.barcode
         photo = input.photo
@@ -67,18 +70,42 @@ final class ConfirmSearchModel {
     /// Runs the search and returns where to go next. Returns nil when nothing should happen.
     func submit() async -> SearchOutcome? {
         guard !isSearching, let query else { return nil }
+        return await run(query)
+    }
+
+    /// True when "Try again" can run. A rate limit keeps it closed for a minute.
+    var canRetry: Bool {
+        retryGate.isOpen
+    }
+
+    /// Repeats the search that failed. Does nothing while the backoff runs.
+    func retry() async -> SearchOutcome? {
+        guard canRetry, status != nil, !isSearching, let query else { return nil }
+        return await run(query)
+    }
+
+    /// Goes back to the chips, with the words as they were.
+    func editSearch() {
+        status = nil
+    }
+
+    private func run(_ query: SearchQuery) async -> SearchOutcome? {
         isSearching = true
-        message = nil
+        retryGate.reset()
         defer { isSearching = false }
         do {
             let outcome = SearchRouting.route(results: try await search(query), for: query)
             if outcome == .noResults {
-                message = SearchFeedback.noResults
+                status = .noResults
                 return nil
             }
+            status = nil
             return outcome
         } catch {
-            message = SearchFeedback.message(for: error)
+            guard error != .cancelled else { return nil }
+            let content = StatusContent.content(for: error)
+            retryGate.block(for: content)
+            status = content
             return nil
         }
     }

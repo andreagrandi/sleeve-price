@@ -17,19 +17,23 @@ struct ConfirmSearchView: View {
     var body: some View {
         VStack(spacing: 0) {
             header
-            ScrollView {
-                VStack(alignment: .leading, spacing: Spacing.xl) {
-                    if model.photo != nil {
-                        capturedCover
+            if let status = model.status {
+                statusView(status)
+            } else {
+                ScrollView {
+                    VStack(alignment: .leading, spacing: Spacing.xl) {
+                        if model.photo != nil {
+                            capturedCover
+                        }
+                        chipsSection
+                        refineSection
                     }
-                    chipsSection
-                    refineSection
+                    .padding(.horizontal, Spacing.pageMargin)
+                    .padding(.top, Spacing.sm)
                 }
-                .padding(.horizontal, Spacing.pageMargin)
-                .padding(.top, Spacing.sm)
+                .scrollDismissesKeyboard(.interactively)
+                footer
             }
-            .scrollDismissesKeyboard(.interactively)
-            footer
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
         .background(Color.sp.background)
@@ -154,15 +158,25 @@ struct ConfirmSearchView: View {
         }
     }
 
+    @ViewBuilder
+    private func statusView(_ status: StatusContent) -> some View {
+        if status == .noResults {
+            StatusView(
+                content: status,
+                primaryAction: .init(title: "Edit search", accessibilityIdentifier: "status.editSearch", handler: model.editSearch)
+            )
+        } else {
+            RetryStatusView(
+                content: status,
+                canRetry: { model.canRetry },
+                onRetry: { run { await model.retry() } },
+                onEdit: model.editSearch
+            )
+        }
+    }
+
     private var footer: some View {
         VStack(spacing: Spacing.md) {
-            if let message = model.message {
-                Text(message)
-                    .spTextStyle(.bodyMd)
-                    .foregroundStyle(Color.sp.error)
-                    .multilineTextAlignment(.center)
-                    .accessibilityIdentifier("confirmSearch.message")
-            }
             PrimaryButton(title: "Search", isLoading: model.isSearching, action: runSearch)
                 .disabled(!model.canSearch || model.isSearching)
                 .accessibilityIdentifier("confirmSearch.search")
@@ -189,8 +203,12 @@ struct ConfirmSearchView: View {
 
     private func runSearch() {
         commitEdit()
+        run { await model.submit() }
+    }
+
+    private func run(_ search: @escaping () async -> SearchOutcome?) {
         Task {
-            guard let outcome = await model.submit() else { return }
+            guard let outcome = await search() else { return }
             switch outcome {
             case .noResults: break
             case .pickAlbum(let results, let code): router.push(.pickAlbum(results, code: code))

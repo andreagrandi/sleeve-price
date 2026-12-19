@@ -30,17 +30,38 @@ final class ConfirmSearchUITests: XCTestCase {
     @MainActor
     func testEditingAChipChangesTheChipAndTheSearch() {
         let app = launchAtConfirmSearch()
-        app.buttons["confirmSearch.chip.1"].tap()
-        let field = app.textFields["confirmSearch.chipField.1"]
+        // Only the recorded empty search has a fixture, so the first word goes.
+        app.buttons["confirmSearch.chip.0.remove"].tap()
+        app.buttons["confirmSearch.chip.0"].tap()
+        let field = app.textFields["confirmSearch.chipField.0"]
         XCTAssertTrue(field.waitForExistence(timeout: 5))
         // Puts the cursor at the end so the deletes below clear the whole word.
         field.coordinate(withNormalizedOffset: CGVector(dx: 0.98, dy: 0.5)).tap()
         field.typeText(String(repeating: XCUIKeyboardKey.delete.rawValue, count: 20))
         field.typeText("zzqx no such record xq\n")
-        XCTAssertEqual(app.buttons["confirmSearch.chip.1"].label, "zzqx no such record xq")
+        XCTAssertEqual(app.buttons["confirmSearch.chip.0"].label, "zzqx no such record xq")
         app.buttons["confirmSearch.search"].tap()
-        // The fixtures answer the edited words with no results, so the screen stays and says so.
-        XCTAssertTrue(app.staticTexts["confirmSearch.message"].waitForExistence(timeout: 10))
+        // The fixtures answer the edited words with no results, so the screen says so and offers a way back.
+        XCTAssertTrue(app.staticTexts["status.noResults"].waitForExistence(timeout: 10))
+        app.buttons["status.editSearch"].tap()
+        XCTAssertTrue(app.buttons["confirmSearch.chip.0"].waitForExistence(timeout: 5))
+        XCTAssertEqual(app.buttons["confirmSearch.chip.0"].label, "zzqx no such record xq")
+    }
+
+    @MainActor
+    func testOfflineSearchShowsTheStatusAndTryAgainRepeatsIt() {
+        let app = XCUIApplication()
+        app.launchArguments = ["-UseDiscogsFixtures", "-DiscogsOffline", "-FakeRecognizer", "words"]
+        app.launch()
+        let shutter = app.buttons["camera.takePhoto"]
+        XCTAssertTrue(shutter.waitForExistence(timeout: 10))
+        shutter.tap()
+        XCTAssertTrue(app.buttons["confirmSearch.search"].waitForExistence(timeout: 5))
+        app.buttons["confirmSearch.search"].tap()
+        XCTAssertTrue(app.staticTexts["status.offline"].waitForExistence(timeout: 10))
+        app.buttons["status.retry"].tap()
+        // The retried search succeeds, so the screen moves on to the result.
+        XCTAssertTrue(app.staticTexts["confirmSearch.title"].waitForNonExistence(timeout: 10))
     }
 
     @MainActor

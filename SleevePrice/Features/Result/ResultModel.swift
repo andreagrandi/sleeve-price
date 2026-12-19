@@ -28,14 +28,14 @@ final class ResultModel {
     enum StatsState: Equatable {
         case loading
         case loaded(PressingStats)
-        case failed
+        case failed(DiscogsError)
     }
 
     enum LoadState: Equatable {
         case idle
         case loading
         case loaded
-        case failed(String)
+        case failed(DiscogsError)
     }
 
     /// Stats are requested for this many pressings at a time.
@@ -71,14 +71,17 @@ final class ResultModel {
     private var reloadTask: Task<Void, Never>?
     private var statsTasks: [Task<Void, Never>] = []
     private var pageTask: Task<Void, Never>?
+    private var retryGate: RetryGate
 
     init(
         source: ResultSource,
         currency: @escaping @MainActor () -> Currency = { .eur },
         listingSettings: @escaping @MainActor () -> ListingSettings = { ListingSettings() },
         preferredCountry: String? = nil,
-        loader: Loader
+        loader: Loader,
+        now: @escaping () -> Date = Date.init
     ) {
+        retryGate = RetryGate(now: now)
         self.source = source
         self.listingSettingsProvider = listingSettings
         self.currencyProvider = currency
@@ -235,10 +238,19 @@ final class ResultModel {
             append(page)
             loadState = .loaded
         case (.failure(let error), _), (_, .failure(let error)):
-            loadState = error == .cancelled ? .idle : .failed(Self.message(for: error))
+            recordLoadFailure(error)
             return
         }
         requestStats(startingAt: 0)
+    }
+
+    private func recordLoadFailure(_ error: DiscogsError) {
+        if error == .cancelled {
+            loadState = .idle
+            return
+        }
+        retryGate.block(for: .content(for: error))
+        loadState = .failed(error)
     }
 
     /// A release with no master shows only itself, with the header taken from the search result.
@@ -289,10 +301,31 @@ final class ResultModel {
         }
     }
 
+    /// True when "Try again" can run. A rate limit keeps it closed for a minute.
+    var canRetry: Bool {
+        retryGate.isOpen
+    }
+
+    /// Loads again after a failed load. Does nothing while the backoff runs.
+    func retry() async {
+        guard case .failed = loadState, canRetry else { return }
+        retryGate.reset()
+        await load()
+    }
+
+    /// Requests the stats that failed again. Does nothing while the backoff runs.
+    func retryStats() {
+        guard canRetry else { return }
+        retryGate.reset()
+        stats = stats.filter { if case .failed = $0.value { false } else { true } }
+        requestStats(startingAt: 0)
+    }
+
     /// What the header headline shows, based on the stats loaded so far.
     enum HeadlineState: Equatable {
         case loading
         case nothingForSale
+        case failed(DiscogsError)
         case summary(PriceSummary)
     }
 
@@ -305,7 +338,9 @@ final class ResultModel {
         if let summary = PriceSummary.make(from: loaded) { return .summary(summary) }
         // Keep shimmering only while some stats can still arrive, so failed requests do not shimmer forever.
         let stillLoading = states.isEmpty || states.contains(.loading)
-        return loaded.isEmpty && stillLoading ? .loading : .nothingForSale
+        if loaded.isEmpty, stillLoading { return .loading }
+        if loaded.isEmpty, let error = states.firstFailure { return .failed(error) }
+        return .nothingForSale
     }
 
     /// The text for a row's price line, or nil while its stats are still loading.
@@ -353,7 +388,7 @@ final class ResultModel {
             loadState = .loaded
             requestStats(startingAt: 0)
         case .failure(let error):
-            loadState = error == .cancelled ? .idle : .failed(Self.message(for: error))
+            recordLoadFailure(error)
         }
     }
 
@@ -431,8 +466,9 @@ final class ResultModel {
             stats[id] = .loaded(value)
         case .failure(.cancelled):
             if stats[id] == .loading { stats[id] = nil }
-        case .failure:
-            stats[id] = .failed
+        case .failure(let error):
+            stats[id] = .failed(error)
+            if error == .rateLimited { retryGate.block(for: .content(for: error)) }
         }
     }
 
@@ -451,12 +487,14 @@ final class ResultModel {
             return .failure(error)
         }
     }
+}
 
-    private static func message(for error: DiscogsError) -> String {
-        switch error {
-        case .offline: "You are offline. Check your connection and try again."
-        case .rateLimited: "Discogs is busy. Wait a minute and try again."
-        default: "Discogs could not load this album. Try again."
+private extension Array where Element == ResultModel.StatsState {
+    /// The error of the first failed request.
+    var firstFailure: DiscogsError? {
+        for state in self {
+            if case .failed(let error) = state { return error }
         }
+        return nil
     }
 }

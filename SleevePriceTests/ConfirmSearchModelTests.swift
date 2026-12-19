@@ -81,15 +81,59 @@ struct ConfirmSearchModelTests {
         #expect(await model.submit() == .pickAlbum(results, code: nil))
     }
 
-    @Test func noResultsShowTheSharedMessage() async {
+    @Test func noResultsShowTheNoResultsStatus() async {
         let model = makeModel(results: [])
         #expect(await model.submit() == nil)
-        #expect(model.message == SearchFeedback.noResults)
+        #expect(model.status == .noResults)
     }
 
-    @Test func searchErrorShowsTheSharedMessage() async {
+    @Test func editSearchClearsTheStatusAndKeepsTheChips() async {
+        let model = makeModel(results: [])
+        _ = await model.submit()
+        model.editSearch()
+        #expect(model.status == nil)
+        #expect(model.chips == ["The Beatles", "Let It Be"])
+    }
+
+    @Test func searchErrorShowsTheOfflineStatus() async {
         let model = makeModel(search: { _ throws(DiscogsError) in throw .offline })
         #expect(await model.submit() == nil)
-        #expect(model.message == SearchFeedback.message(for: .offline))
+        #expect(model.status == .content(for: .offline))
+    }
+
+    @Test func retryRepeatsTheQuery() async {
+        let failing = FailureSwitch()
+        let found = Self.result(id: 7)
+        let model = makeModel(search: { _ throws(DiscogsError) in
+            if failing.isOn { throw .offline }
+            return [found]
+        })
+        _ = await model.submit()
+        failing.isOn = false
+        #expect(await model.retry() == .result(.master(id: 7)))
+        #expect(model.status == nil)
+    }
+
+    @Test func rateLimitKeepsRetryClosedForAMinute() async {
+        let clock = TestClock()
+        let calls = CallCounter()
+        let model = ConfirmSearchModel(
+            input: ConfirmSearchInput(words: ["Beatles"], barcode: nil, photo: nil),
+            search: { _ throws(DiscogsError) in
+                calls.count += 1
+                throw .rateLimited
+            },
+            now: { clock.date }
+        )
+        _ = await model.submit()
+        #expect(!model.canRetry)
+        clock.advance(by: 59)
+        #expect(!model.canRetry)
+        _ = await model.retry()
+        #expect(calls.count == 1)
+        clock.advance(by: 1)
+        #expect(model.canRetry)
+        _ = await model.retry()
+        #expect(calls.count == 2)
     }
 }

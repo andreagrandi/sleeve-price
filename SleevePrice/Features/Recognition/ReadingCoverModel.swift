@@ -105,7 +105,7 @@ final class ReadingCoverModel {
             }
         } catch {
             guard !isStopped, !Task.isCancelled else { return }
-            errorMessage = SearchFeedback.message(for: error)
+            errorMessage = StatusContent.content(for: error).message
         }
     }
 

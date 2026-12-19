@@ -46,6 +46,7 @@ struct SleevePriceApp: App {
     private static func makeDiscogsClient() -> DiscogsClient {
         #if DEBUG
         if ProcessInfo.processInfo.arguments.contains("-UseDiscogsFixtures") {
+            FixtureURLProtocol.mode = FixtureURLProtocol.Mode(arguments: ProcessInfo.processInfo.arguments)
             // The fixture protocol ignores credentials, but the client refuses to send without them.
             return DiscogsClient(
                 credentials: DiscogsCredentials(key: "fixtures", secret: "fixtures"),
