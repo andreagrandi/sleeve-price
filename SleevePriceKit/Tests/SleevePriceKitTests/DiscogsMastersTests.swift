@@ -72,6 +72,17 @@ extension DiscogsClientTests {
         #expect(try sentQuery()["country"] == nil)
     }
 
+    @Test func versionsRequestSendsCountryAndYearTogetherAndIgnoresForSaleOnly() async throws {
+        let client = mastersClient(body: #"{"versions": []}"#)
+        _ = try await client.versions(
+            masterID: 1, filters: PressingFilters(country: "Italy", year: 1970, forSaleOnly: true)
+        )
+        #expect(try sentQuery() == [
+            "format": "Vinyl", "sort": "released", "sort_order": "asc", "per_page": "50",
+            "page": "1", "country": "Italy", "released": "1970"
+        ])
+    }
+
     @Test func recordedVersionsDecodePressings() async throws {
         try await withFixtureClient { client in
             let page = try await client.versions(masterID: 24212)

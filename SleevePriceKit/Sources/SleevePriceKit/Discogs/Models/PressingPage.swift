@@ -1,13 +1,16 @@
 import Foundation
 
-/// Optional narrowing of a master's pressings. Unset values are not sent.
+/// Optional narrowing of a master's pressings. Country and year are sent to Discogs when set.
+/// `forSaleOnly` has no API parameter, so the app applies it to loaded pressings and `versions` ignores it.
 public struct PressingFilters: Hashable, Sendable {
     public var country: String?
     public var year: Int?
+    public var forSaleOnly: Bool
 
-    public init(country: String? = nil, year: Int? = nil) {
+    public init(country: String? = nil, year: Int? = nil, forSaleOnly: Bool = false) {
         self.country = country
         self.year = year
+        self.forSaleOnly = forSaleOnly
     }
 }
 

@@ -274,3 +274,33 @@ final class ResultHeaderUITests: XCTestCase {
         XCTAssertTrue(app.staticTexts["camera.title"].waitForExistence(timeout: 5))
     }
 }
+
+final class PressingFiltersUITests: XCTestCase {
+    @MainActor
+    func testPickingACountryShowsOnlyPressingsFromIt() {
+        let app = XCUIApplication()
+        app.launchArguments = ["-UseDiscogsFixtures", "-AppleLanguages", "(en)", "-AppleLocale", "en_US", "-openResult", "24212"]
+        app.launch()
+
+        let country = app.buttons["result.filter.country"]
+        XCTAssertTrue(country.waitForExistence(timeout: 15))
+        XCTAssertTrue(app.staticTexts["result.pressing.377554.heading"].waitForExistence(timeout: 15))
+        country.tap()
+        let uk = app.buttons["UK"]
+        XCTAssertTrue(uk.waitForExistence(timeout: 5))
+        uk.tap()
+
+        // 377554 is a US pressing, so it disappears once the UK list loads.
+        let gone = expectation(
+            for: NSPredicate(format: "exists == false"),
+            evaluatedWith: app.staticTexts["result.pressing.377554.heading"]
+        )
+        wait(for: [gone], timeout: 15)
+        let headings = app.staticTexts.matching(NSPredicate(format: "identifier ENDSWITH '.heading' AND identifier BEGINSWITH 'result.pressing.'"))
+        XCTAssertTrue(headings.firstMatch.waitForExistence(timeout: 10))
+        XCTAssertGreaterThan(headings.count, 0)
+        for index in 0..<headings.count {
+            XCTAssertTrue(headings.element(boundBy: index).label.hasPrefix("🇬🇧 UK"), headings.element(boundBy: index).label)
+        }
+    }
+}
