@@ -9,6 +9,10 @@ struct ResultHeaderView: View {
     let headline: ResultModel.HeadlineState
     /// The "See listings on Discogs" button is hidden until this is set.
     var onSeeListings: (() -> Void)?
+    /// Requests the failed stats again. The button shows only when the headline failed.
+    var onRetryStats: (() -> Void)?
+    /// Whether the retry button is enabled, read again every second.
+    var canRetryStats: () -> Bool = { true }
     /// Opens the discogs.com page that holds the data.
     var onAttribution: (() -> Void)?
 
@@ -81,10 +85,16 @@ struct ResultHeaderView: View {
                 ShimmerView(width: 160, height: 40)
                     .accessibilityIdentifier("result.headline.loading")
             case .nothingForSale:
-                Text("No copies for sale on Discogs right now.")
-                    .spTextStyle(.bodyLg)
-                    .foregroundStyle(Color.sp.onSurface)
-                    .accessibilityIdentifier("result.noCopies")
+                compactStatus(.nothingForSale)
+            case .failed(let error):
+                compactStatus(.content(for: error))
+                if let onRetryStats {
+                    TimelineView(.periodic(from: .now, by: 1)) { _ in
+                        SecondaryButton(title: "Try again", action: onRetryStats)
+                            .disabled(!canRetryStats())
+                            .accessibilityIdentifier("result.retryStats")
+                    }
+                }
             case .summary(let summary):
                 VStack(alignment: .leading, spacing: Spacing.xs) {
                     headlineText(for: summary)
@@ -107,6 +117,24 @@ struct ResultHeaderView: View {
         .frame(maxWidth: .infinity, alignment: .leading)
         .background(Color.sp.surfaceContainer, in: Radius.shape(Radius.lg))
         .overlay(Radius.shape(Radius.lg).stroke(Color.sp.outlineVariant, lineWidth: 1))
+    }
+
+    private func compactStatus(_ content: StatusContent) -> some View {
+        HStack(alignment: .top, spacing: Spacing.md) {
+            Image(systemName: content.systemImage)
+                .font(.system(size: 20))
+                .foregroundStyle(content.tint)
+                .frame(width: 24, height: 24)
+            VStack(alignment: .leading, spacing: Spacing.xs) {
+                Text(content.title)
+                    .spTextStyle(.headlineMd)
+                    .foregroundStyle(Color.sp.onSurface)
+                    .accessibilityIdentifier(content.identifier)
+                Text(content.message)
+                    .spTextStyle(.bodyMd)
+                    .foregroundStyle(Color.sp.onSurfaceVariant)
+            }
+        }
     }
 
     private func headlineText(for summary: PriceSummary) -> some View {

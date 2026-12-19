@@ -21,11 +21,8 @@ struct PressingListView: View {
                     .frame(maxWidth: .infinity)
                     .padding(.vertical, Spacing.xl)
                     .accessibilityIdentifier("result.pressings.loading")
-            case .failed(let message):
-                Text(message)
-                    .spTextStyle(.bodyMd)
-                    .foregroundStyle(Color.sp.onSurfaceVariant)
-                    .accessibilityIdentifier("result.pressings.error")
+            case .failed:
+                EmptyView()
             case .loaded:
                 if model.visiblePressings.isEmpty, model.isFilling {
                     ProgressView()

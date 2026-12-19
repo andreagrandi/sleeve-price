@@ -76,12 +76,12 @@ struct SearchByTextModelTests {
         #expect(outcome == .pickAlbum(results, code: nil))
     }
 
-    @Test func noResultsShowsAMessageAndDoesNotRoute() async {
+    @Test func noResultsShowsTheNoResultsStatusAndDoesNotRoute() async {
         let model = model(returning: [])
         model.artist = "Nobody"
         let outcome = await model.submit()
         #expect(outcome == nil)
-        #expect(model.message != nil)
+        #expect(model.status == .noResults)
     }
 
     @Test func codeSearchWithOneReleaseOpensItsMasterWithThePressing() async {
@@ -97,8 +97,55 @@ struct SearchByTextModelTests {
         model.artist = "The Beatles"
         let outcome = await model.submit()
         #expect(outcome == nil)
-        #expect(model.message != nil)
+        #expect(model.status == .content(for: .offline))
         #expect(!model.isSearching)
+    }
+
+    @Test func editSearchClearsTheStatusAndKeepsTheFields() async {
+        let model = model(returning: [])
+        model.artist = "Nobody"
+        _ = await model.submit()
+        model.editSearch()
+        #expect(model.status == nil)
+        #expect(model.artist == "Nobody")
+    }
+
+    @Test func retryRepeatsTheFailedQueryWithoutRecordingItAgain() async {
+        let failing = FailureSwitch()
+        let store = freshStore()
+        let found = result(id: 24212)
+        let model = SearchByTextModel(recents: store, search: { _ throws(DiscogsError) in
+            if failing.isOn { throw .offline }
+            return [found]
+        })
+        model.artist = "The Beatles"
+        _ = await model.submit()
+        #expect(model.status == .content(for: .offline))
+        failing.isOn = false
+        let outcome = await model.retry()
+        #expect(outcome == .result(.master(id: 24212)))
+        #expect(model.status == nil)
+        #expect(store.searches.count == 1)
+    }
+
+    @Test func rateLimitKeepsRetryClosedForAMinute() async {
+        let clock = TestClock()
+        let calls = CallCounter()
+        let model = SearchByTextModel(recents: freshStore(), search: { _ throws(DiscogsError) in
+            calls.count += 1
+            throw .rateLimited
+        }, now: { clock.date })
+        model.artist = "The Beatles"
+        _ = await model.submit()
+        #expect(!model.canRetry)
+        clock.advance(by: 59)
+        #expect(!model.canRetry)
+        _ = await model.retry()
+        #expect(calls.count == 1)
+        clock.advance(by: 1)
+        #expect(model.canRetry)
+        _ = await model.retry()
+        #expect(calls.count == 2)
     }
 
     @Test func submitRecordsTheTypedSearch() async {

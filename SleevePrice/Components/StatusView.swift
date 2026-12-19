@@ -6,6 +6,7 @@ struct StatusView: View {
         let title: String
         var systemImage: String?
         var accessibilityIdentifier: String?
+        var isEnabled = true
         let handler: () -> Void
     }
 
@@ -29,6 +30,7 @@ struct StatusView: View {
                     systemImage: primaryAction.systemImage,
                     action: primaryAction.handler
                 )
+                .disabled(!primaryAction.isEnabled)
                 .accessibilityIdentifier(primaryAction.accessibilityIdentifier ?? "")
                 if let secondaryAction {
                     SecondaryButton(
@@ -36,6 +38,7 @@ struct StatusView: View {
                         systemImage: secondaryAction.systemImage,
                         action: secondaryAction.handler
                     )
+                    .disabled(!secondaryAction.isEnabled)
                     .accessibilityIdentifier(secondaryAction.accessibilityIdentifier ?? "")
                 }
             }
@@ -71,6 +74,20 @@ struct StatusView: View {
         .frame(maxWidth: .infinity)
         .background(Color.sp.surfaceContainerLow, in: Radius.shape(Radius.lg))
         .overlay(Radius.shape(Radius.lg).stroke(Color.sp.outlineVariant, lineWidth: 1))
+    }
+}
+
+extension StatusView {
+    init(content: StatusContent, primaryAction: Action, secondaryAction: Action? = nil) {
+        self.init(
+            systemImage: content.systemImage,
+            title: content.title,
+            message: content.message,
+            tint: content.tint,
+            titleIdentifier: content.identifier,
+            primaryAction: primaryAction,
+            secondaryAction: secondaryAction
+        )
     }
 }
 

@@ -21,20 +21,15 @@ struct ResultView: View {
         ZStack(alignment: .bottom) {
             VStack(spacing: Spacing.lg) {
                 topBar
-                ScrollView {
-                    VStack(alignment: .leading, spacing: Spacing.xl) {
-                        ResultHeaderView(
-                            master: model.master,
-                            formatLine: model.pressings.first?.formatDescription,
-                            headline: model.headline,
-                            onSeeListings: { open(model.seeListingsURL) },
-                            onAttribution: { open(model.attributionURL) }
-                        )
-                        PressingListView(model: model, onOpen: { open(model.listingURL(for: $0)) })
-                    }
-                    .padding(.horizontal, Spacing.pageMargin)
-                    // Keeps the floating pill clear of the last row.
-                    .padding(.bottom, 52 + Spacing.xl + Spacing.lg)
+                if case .failed(let error) = model.loadState {
+                    RetryStatusView(
+                        content: .content(for: error),
+                        canRetry: { model.canRetry },
+                        onRetry: { Task { await model.retry() } }
+                    )
+                    .padding(.bottom, pillClearance)
+                } else {
+                    resultList
                 }
             }
             FloatingPill(title: "Scan another", systemImage: "camera.fill", action: { router.scanAnother() })
@@ -49,6 +44,28 @@ struct ResultView: View {
         }
         .task { await model.load() }
         .onDisappear { model.cancel() }
+    }
+
+    /// Keeps the floating pill clear of the last row.
+    private let pillClearance = 52 + Spacing.xl + Spacing.lg
+
+    private var resultList: some View {
+        ScrollView {
+            VStack(alignment: .leading, spacing: Spacing.xl) {
+                ResultHeaderView(
+                    master: model.master,
+                    formatLine: model.pressings.first?.formatDescription,
+                    headline: model.headline,
+                    onSeeListings: { open(model.seeListingsURL) },
+                    onRetryStats: model.retryStats,
+                    canRetryStats: { model.canRetry },
+                    onAttribution: { open(model.attributionURL) }
+                )
+                PressingListView(model: model, onOpen: { open(model.listingURL(for: $0)) })
+            }
+            .padding(.horizontal, Spacing.pageMargin)
+            .padding(.bottom, pillClearance)
+        }
     }
 
     private func open(_ url: URL?) {

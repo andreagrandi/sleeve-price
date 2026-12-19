@@ -20,12 +20,18 @@ struct SearchByTextView: View {
     var body: some View {
         VStack(spacing: Spacing.lg) {
             header
-            ScrollView {
-                content
+                .padding(.horizontal, Spacing.pageMargin)
+            if let status = model.status {
+                // StatusView sets its own page margins.
+                statusView(status)
+            } else {
+                ScrollView {
+                    content
+                }
+                .scrollDismissesKeyboard(.interactively)
+                .padding(.horizontal, Spacing.pageMargin)
             }
-            .scrollDismissesKeyboard(.interactively)
         }
-        .padding(.horizontal, Spacing.pageMargin)
         .frame(maxWidth: .infinity, maxHeight: .infinity)
         .background(Color.sp.background)
         .textInputAutocapitalization(.words)
@@ -60,13 +66,6 @@ struct SearchByTextView: View {
                         .accessibilityIdentifier("searchByText.code")
                 }
             }
-            if let message = model.message {
-                Text(message)
-                    .spTextStyle(.bodyMd)
-                    .foregroundStyle(Color.sp.onSurfaceVariant)
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                    .accessibilityIdentifier("searchByText.message")
-            }
             PrimaryButton(title: "Search on Discogs", isLoading: model.isSearching, action: runSearch)
                 .disabled(!model.canSearch)
                 .accessibilityIdentifier("searchByText.search")
@@ -78,6 +77,23 @@ struct SearchByTextView: View {
             #endif
         }
         .padding(.bottom, Spacing.lg)
+    }
+
+    @ViewBuilder
+    private func statusView(_ status: StatusContent) -> some View {
+        if status == .noResults {
+            StatusView(
+                content: status,
+                primaryAction: .init(title: "Edit search", accessibilityIdentifier: "status.editSearch", handler: model.editSearch)
+            )
+        } else {
+            RetryStatusView(
+                content: status,
+                canRetry: { model.canRetry },
+                onRetry: { run { await model.retry() } },
+                onEdit: model.editSearch
+            )
+        }
     }
 
     private var recentSearches: some View {
@@ -188,8 +204,12 @@ struct SearchByTextView: View {
     #endif
 
     private func runSearch() {
+        run { await model.submit() }
+    }
+
+    private func run(_ search: @escaping () async -> SearchOutcome?) {
         Task {
-            guard let outcome = await model.submit() else { return }
+            guard let outcome = await search() else { return }
             router.dismissSheet()
             switch outcome {
             case .noResults: break

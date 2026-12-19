@@ -178,7 +178,7 @@ struct ResultModelTests {
         #expect(model.priceLine(for: model.pressings[0]) != "Price unavailable")
     }
 
-    @Test func aVersionsErrorShowsAMessage() async {
+    @Test func aVersionsErrorFailsTheLoadWithThatError() async {
         let loader = ResultModel.Loader(
             master: { _ in Master(id: 1, artist: nil, title: "T", year: nil, coverURL: nil, mainReleaseID: nil) },
             versions: { _, _, _ throws(DiscogsError) in throw .offline },
@@ -186,11 +186,7 @@ struct ResultModelTests {
         )
         let model = ResultModel(masterID: 1, loader: loader)
         await model.load()
-        if case .failed(let message) = model.loadState {
-            #expect(!message.isEmpty)
-        } else {
-            Issue.record("Expected a failed load state")
-        }
+        #expect(model.loadState == .failed(.offline))
     }
 
     @Test func headlineIsLoadingBeforeAnyStatsArrive() async {
@@ -224,6 +220,81 @@ struct ResultModelTests {
         await model.load()
         await model.settle()
         #expect(model.headline == .nothingForSale)
+        #expect(model.seeListingsURL != nil)
+    }
+
+    @Test func headlineIsFailedWhenEveryStatsRequestFailedOffline() async {
+        let model = model(recorder: Recorder()) { _ in .failure(.offline) }
+        await model.load()
+        await model.settle()
+        #expect(model.headline == .failed(.offline))
+    }
+
+    @Test func headlineIsNothingForSaleWhenSomeStatsLoadedWithNoneForSaleAndOthersFailed() async {
+        let none = PressingStats(lowestPrice: nil, forSaleCount: 0, blockedFromSale: false)
+        let model = model(recorder: Recorder()) { id in id == 1 ? .success(none) : .failure(.offline) }
+        await model.load()
+        await model.settle()
+        #expect(model.headline == .nothingForSale)
+    }
+
+    @Test func retryStatsRequestsTheFailedRowsAgain() async {
+        let recorder = Recorder()
+        let failing = FailureSwitch()
+        let model = model(recorder: recorder) { _ in failing.isOn ? .failure(.offline) : nil }
+        await model.load()
+        await model.settle()
+        #expect(model.headline == .failed(.offline))
+        failing.isOn = false
+        model.retryStats()
+        await model.settle()
+        guard case .summary = model.headline else { Issue.record("Expected a summary"); return }
+        #expect(await recorder.statsIDs.count == 20)
+    }
+
+    @Test func retryReloadsAfterAFailedLoad() async {
+        let failing = FailureSwitch()
+        let master = master
+        let loader = ResultModel.Loader(
+            master: { _ in master },
+            versions: { _, _, _ throws(DiscogsError) in
+                if failing.isOn { throw .offline }
+                return PressingPage(pressings: [], nextPage: nil, availableCountries: [], availableYears: [])
+            },
+            stats: { _, _ throws(DiscogsError) in throw .offline }
+        )
+        let model = ResultModel(masterID: 1, loader: loader)
+        await model.load()
+        #expect(model.loadState == .failed(.offline))
+        failing.isOn = false
+        await model.retry()
+        #expect(model.loadState == .loaded)
+    }
+
+    @Test func rateLimitedLoadKeepsRetryClosedForAMinute() async {
+        let clock = TestClock()
+        let calls = CallCounter()
+        let master = master
+        let loader = ResultModel.Loader(
+            master: { _ in master },
+            versions: { _, _, _ throws(DiscogsError) in
+                calls.count += 1
+                throw .rateLimited
+            },
+            stats: { _, _ throws(DiscogsError) in throw .rateLimited }
+        )
+        let model = ResultModel(source: .master(id: 1), loader: loader, now: { clock.date })
+        await model.load()
+        #expect(model.loadState == .failed(.rateLimited))
+        #expect(!model.canRetry)
+        clock.advance(by: 59)
+        #expect(!model.canRetry)
+        await model.retry()
+        #expect(calls.count == 1)
+        clock.advance(by: 1)
+        #expect(model.canRetry)
+        await model.retry()
+        #expect(calls.count == 2)
     }
 
     // MARK: Filters
