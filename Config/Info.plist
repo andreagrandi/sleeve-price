@@ -8,5 +8,10 @@
 	<string>$(DISCOGS_CONSUMER_SECRET)</string>
 	<key>NSCameraUsageDescription</key>
 	<string>Sleeve Price reads the record cover to find its price. Photos stay on your iPhone.</string>
+	<key>UILaunchScreen</key>
+	<dict>
+		<key>UIColorName</key>
+		<string>launchBackground</string>
+	</dict>
 </dict>
 </plist>
