@@ -73,6 +73,9 @@ struct SearchByTextView: View {
             if !model.recents.searches.isEmpty {
                 recentSearches
             }
+            #if DEBUG
+            pastedTextField
+            #endif
         }
         .padding(.bottom, Spacing.lg)
     }
@@ -161,6 +164,29 @@ struct SearchByTextView: View {
         }
     }
 
+    #if DEBUG
+    private var pastedTextField: some View {
+        VStack(spacing: Spacing.md) {
+            field(label: "Debug: paste raw OCR text") {
+                TextField("", text: $model.pastedText, prompt: prompt("One line of cover text per line"), axis: .vertical)
+                    .lineLimit(4...8)
+                    .textInputAutocapitalization(.never)
+                    .accessibilityIdentifier("searchByText.pastedText")
+            }
+            SecondaryButton(title: "Clean up and confirm", action: confirmPastedText)
+                .disabled(SearchByTextModel.pastedWords(from: model.pastedText).isEmpty)
+                .accessibilityIdentifier("searchByText.confirmPasted")
+        }
+    }
+
+    private func confirmPastedText() {
+        let words = SearchByTextModel.pastedWords(from: model.pastedText)
+        guard !words.isEmpty else { return }
+        router.dismissSheet()
+        router.push(.confirmSearch(.init(words: words, barcode: nil, photo: nil)))
+    }
+    #endif
+
     private func runSearch() {
         Task {
             guard let outcome = await model.submit() else { return }
@@ -179,7 +205,6 @@ struct SearchByTextView: View {
 private func previewModel() -> SearchByTextModel {
     SearchByTextModel(recents: RecentSearchesStore(defaults: UserDefaults(suiteName: "preview")!), search: { _ in [] })
 }
-#endif
 
 #Preview("Light") {
     SearchByTextView(model: previewModel())
@@ -192,3 +217,4 @@ private func previewModel() -> SearchByTextModel {
         .environment(AppRouter())
         .preferredColorScheme(.dark)
 }
+#endif

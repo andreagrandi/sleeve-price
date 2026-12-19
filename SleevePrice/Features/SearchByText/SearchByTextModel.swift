@@ -72,6 +72,22 @@ final class SearchByTextModel {
         return RecentSearch(artist: Self.clean(artist), title: Self.clean(title), code: nil, date: .now)
     }
 
+    #if DEBUG
+    /// Raw text pasted in debug builds to try the OCR cleanup without a photo.
+    var pastedText = ""
+
+    /// Pasted lines all get the same height, so the cleanup keeps them in reading order.
+    static let pastedLineHeight = 0.05
+
+    /// Runs the pasted text through the same cleanup as OCR output.
+    static func pastedWords(from text: String) -> [String] {
+        let lines = text
+            .split(whereSeparator: \.isNewline)
+            .map { RecognizedLine(text: String($0), confidence: 1, height: pastedLineHeight) }
+        return SearchWordCleaner.words(from: lines)
+    }
+    #endif
+
     private static func clean(_ text: String) -> String? {
         let trimmed = text.trimmingCharacters(in: .whitespacesAndNewlines)
         return trimmed.isEmpty ? nil : trimmed
