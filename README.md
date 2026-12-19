@@ -13,6 +13,7 @@ Vinyl prices from a photo
 - `SleevePriceTests/` and `SleevePriceUITests/` hold the unit and UI tests.
 - `SleevePriceKit/` is a local Swift package with the shared logic: `Discogs`, `Recognition`, `Query`, `Links` and `Pricing`.
 - `Config/` holds the Debug and Release xcconfig files, the partial `Info.plist` that carries the Discogs credentials, and `Secrets.example.xcconfig`.
+- `website/` is the static site for sleeveprice.app, built with Astro, Tailwind and daisyUI.
 
 ## Discogs credentials
 
@@ -52,3 +53,15 @@ Debug builds replay recorded Discogs responses, so you need no credentials or ne
 - `-discogsCheck` opens a debug screen that runs the Let It Be master search and lists the results.
 
 See the README in the fixture folder for how to record them again.
+
+## Website
+
+The site at https://sleeveprice.app lives in `website/`. Run it locally:
+
+```sh
+cd website
+npm install
+npm run dev
+```
+
+`npm run build` writes the static site to `website/dist`. CI builds it on every pull request. Cloudflare Workers Builds deploys it from `master` with `npx wrangler deploy`, which serves `dist` on `sleeveprice.app` and `www.sleeveprice.app` as set in `website/wrangler.jsonc`.

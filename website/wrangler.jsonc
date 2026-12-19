@@ -1,0 +1,19 @@
+{
+  "$schema": "https://developers.cloudflare.com/workers/wrangler/config-schema.json",
+  "name": "sleeveprice",
+  "compatibility_date": "2026-12-19",
+  "workers_dev": false,
+  "routes": [
+    {
+      "pattern": "sleeveprice.app",
+      "custom_domain": true
+    },
+    {
+      "pattern": "www.sleeveprice.app",
+      "custom_domain": true
+    }
+  ],
+  "assets": {
+    "directory": "./dist"
+  }
+}
