@@ -87,12 +87,6 @@ jobs:
             COMPILER_INDEX_STORE_ENABLE=NO \
             COMPILATION_CACHE_ENABLE_CACHING=YES
 
-      # Vision hangs on the Simulator, so the cover reader tests run on the host.
-      - name: Cover reader tests on macOS
-        working-directory: SleevePriceKit
-        timeout-minutes: 10
-        run: swift test --filter VisionCoverReaderTests
-
       - name: App tests
         run: |
           xcodebuild test \

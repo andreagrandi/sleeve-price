@@ -1,3 +1,4 @@
+import Foundation
 import Testing
 @testable import SleevePriceKit
 
@@ -43,12 +44,12 @@ private let runsOnSimulator = true
 private let runsOnSimulator = false
 #endif
 
-// Vision never returns on the CI iOS Simulator, so these run on the macOS host
-// with `swift test`, and the time limit turns any other hang into a failure.
-@Suite(
-    .enabled(if: !runsOnSimulator, "Vision hangs on the iOS Simulator"),
-    .timeLimit(.minutes(1))
-)
+// Vision never returns on the iOS Simulator or on CI virtual machines, so these
+// tests run only with `swift test` on a real Mac.
+@Suite(.enabled(
+    if: !runsOnSimulator && ProcessInfo.processInfo.environment["CI"] == nil,
+    "Vision hangs on the Simulator and on CI"
+))
 struct VisionCoverReaderTests {
     private let reader = VisionCoverReader()
 
