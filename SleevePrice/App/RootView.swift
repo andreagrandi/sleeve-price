@@ -8,6 +8,7 @@ struct RootView: View {
     @State private var router: AppRouter
     /// One model for the app's lifetime, so the sheet reopens with the last typed values.
     @State private var searchModel: SearchByTextModel
+    @State private var cameraModel: CameraModel
 
     init(discogsClient: DiscogsClient) {
         loader = .live(client: discogsClient)
@@ -22,6 +23,9 @@ struct RootView: View {
         }
         #endif
         _router = State(initialValue: router)
+        _cameraModel = State(initialValue: CameraModel.live { image in
+            router.push(.readingCover(CapturedPhoto(image: image)))
+        })
         _searchModel = State(initialValue: SearchByTextModel(
             recents: RecentSearchesStore(),
             search: { query throws(DiscogsError) in try await discogsClient.search(query) }
@@ -30,7 +34,7 @@ struct RootView: View {
 
     var body: some View {
         NavigationStack(path: $router.path) {
-            CameraView()
+            CameraView(model: cameraModel)
                 .toolbar(.hidden, for: .navigationBar)
                 .navigationDestination(for: Route.self) { route in
                     destination(for: route)
@@ -50,6 +54,8 @@ struct RootView: View {
     private func destination(for route: Route) -> some View {
         switch route {
         case .confirmSearch: ConfirmSearchView()
+        // Issue #36 replaces this placeholder with the reading screen.
+        case .readingCover: ConfirmSearchView()
         case .pickAlbum(let results, let code): PickAlbumView(results: results, code: code)
         case .result(let source): ResultView(source: source, loader: loader, settings: settings)
         case .settings: SettingsView()

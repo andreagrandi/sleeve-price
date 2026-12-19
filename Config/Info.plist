@@ -6,5 +6,7 @@
 	<string>$(DISCOGS_CONSUMER_KEY)</string>
 	<key>DiscogsConsumerSecret</key>
 	<string>$(DISCOGS_CONSUMER_SECRET)</string>
+	<key>NSCameraUsageDescription</key>
+	<string>Sleeve Price reads the record cover to find its price. Photos stay on your iPhone.</string>
 </dict>
 </plist>
