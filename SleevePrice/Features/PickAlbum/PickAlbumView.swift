@@ -6,8 +6,8 @@ struct PickAlbumView: View {
     private let model: PickAlbumModel
     @Environment(AppRouter.self) private var router
 
-    init(results: [SearchResult]) {
-        model = PickAlbumModel(results: results)
+    init(results: [SearchResult], code: ScannedCode? = nil) {
+        model = PickAlbumModel(results: results, code: code)
     }
 
     var body: some View {
@@ -25,7 +25,7 @@ struct PickAlbumView: View {
                                 title: row.title,
                                 subtitle: row.subtitle,
                                 caption: row.caption,
-                                action: { router.push(.result(row.selection)) },
+                                action: { router.push(.result(row.source)) },
                                 thumbnail: { thumbnail(row.thumbURL) }
                             )
                             .accessibilityIdentifier("pickAlbum.row.\(index)")

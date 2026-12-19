@@ -42,7 +42,11 @@ final class ResultModel {
     /// The next page is requested when one of this many last rows appears.
     static let pageLookahead = 5
 
-    let masterID: Int
+    let source: ResultSource
+    private let masterID: Int?
+    /// The pressing found by code. It is pinned first and stays listed whatever the filters are.
+    let scannedPressing: Pressing?
+    let scannedCode: ScannedCode?
     let currency: Currency
     private(set) var master: Master?
     private(set) var pressings: [Pressing] = []
@@ -61,17 +65,49 @@ final class ResultModel {
     private var statsTasks: [Task<Void, Never>] = []
     private var pageTask: Task<Void, Never>?
 
-    init(masterID: Int, currency: Currency = .eur, preferredCountry: String? = nil, loader: Loader) {
-        self.masterID = masterID
+    init(source: ResultSource, currency: Currency = .eur, preferredCountry: String? = nil, loader: Loader) {
+        self.source = source
         self.currency = currency
         self.preferredCountry = preferredCountry
         self.loader = loader
+        switch source {
+        case .master(let id):
+            masterID = id
+            scannedPressing = nil
+            scannedCode = nil
+        case .scannedRelease(let release, let code):
+            masterID = release.masterID
+            scannedPressing = Self.pressing(from: release)
+            scannedCode = code
+        }
+        pressings = scannedPressing.map { [$0] } ?? []
+    }
+
+    convenience init(masterID: Int, currency: Currency = .eur, preferredCountry: String? = nil, loader: Loader) {
+        self.init(source: .master(id: masterID), currency: currency, preferredCountry: preferredCountry, loader: loader)
+    }
+
+    /// Filters only make sense when there is a master to list pressings from.
+    var hasMaster: Bool { masterID != nil }
+
+    private static func pressing(from release: SearchResult) -> Pressing {
+        Pressing(
+            releaseID: release.id,
+            title: release.title,
+            country: release.country,
+            year: release.year,
+            label: release.labels.first,
+            catalogueNumber: release.catalogueNumber,
+            formatDescription: release.formats.filter { $0 != "Vinyl" }.joined(separator: ", "),
+            thumbURL: release.thumbURL
+        )
     }
 
     /// The pressings to show. "For sale only" hides those whose loaded stats show nothing to buy.
     var visiblePressings: [Pressing] {
         guard filters.forSaleOnly else { return pressings }
         return pressings.filter { pressing in
+            if pressing.releaseID == scannedPressing?.releaseID { return true }
             guard case .loaded(let stats) = self.stats[pressing.releaseID] else { return true }
             return Self.isForSale(stats)
         }
@@ -130,14 +166,18 @@ final class ResultModel {
             requestStats(startingAt: 0)
             return
         }
+        guard let masterID else {
+            loadWithoutMaster()
+            return
+        }
         if hasLoadedFacets {
             await reload()
             return
         }
         loadState = .loading
-        async let masterResult = fetchMaster()
+        async let masterResult = fetchMaster(masterID)
         // The unfiltered first page gives the facet values and, when no preferred country applies, the list itself.
-        let pageResult = await fetchPage(1, filters: PressingFilters())
+        let pageResult = await fetchPage(masterID, 1, filters: PressingFilters())
         let masterOutcome = await masterResult
         if Task.isCancelled {
             loadState = .idle
@@ -160,6 +200,18 @@ final class ResultModel {
             loadState = error == .cancelled ? .idle : .failed(Self.message(for: error))
             return
         }
+        requestStats(startingAt: 0)
+    }
+
+    /// A release with no master shows only itself, with the header taken from the search result.
+    private func loadWithoutMaster() {
+        if case .scannedRelease(let release, _) = source {
+            master = Master(
+                id: release.id, artist: release.artist, title: release.title, year: release.year,
+                coverURL: release.coverURL ?? release.thumbURL, mainReleaseID: nil
+            )
+        }
+        loadState = .loaded
         requestStats(startingAt: 0)
     }
 
@@ -240,7 +292,7 @@ final class ResultModel {
     /// Drops the current list and loads page 1 again with the current filters.
     private func restart() {
         cancel()
-        pressings = []
+        pressings = scannedPressing.map { [$0] } ?? []
         nextPage = nil
         loadState = .loading
         reloadTask = Task { [weak self] in
@@ -249,15 +301,16 @@ final class ResultModel {
     }
 
     private func reload() async {
+        guard let masterID else { return }
         loadState = .loading
-        let result = await fetchPage(1, filters: filters)
+        let result = await fetchPage(masterID, 1, filters: filters)
         if Task.isCancelled {
             if loadState == .loading { loadState = .idle }
             return
         }
         switch result {
         case .success(let page):
-            pressings = []
+            pressings = scannedPressing.map { [$0] } ?? []
             append(page)
             loadState = .loaded
             requestStats(startingAt: 0)
@@ -273,7 +326,7 @@ final class ResultModel {
     }
 
     private func loadNextPage() {
-        guard pageTask == nil, let page = nextPage, loadState == .loaded else { return }
+        guard pageTask == nil, let page = nextPage, let masterID, loadState == .loaded else { return }
         pageTask = Task { [weak self, loader, masterID, filters] in
             let result: Result<PressingPage, DiscogsError>
             do throws(DiscogsError) {
@@ -334,7 +387,7 @@ final class ResultModel {
         }
     }
 
-    private func fetchMaster() async -> Result<Master, DiscogsError> {
+    private func fetchMaster(_ masterID: Int) async -> Result<Master, DiscogsError> {
         do throws(DiscogsError) {
             return .success(try await loader.master(masterID))
         } catch {
@@ -342,7 +395,7 @@ final class ResultModel {
         }
     }
 
-    private func fetchPage(_ page: Int, filters: PressingFilters) async -> Result<PressingPage, DiscogsError> {
+    private func fetchPage(_ masterID: Int, _ page: Int, filters: PressingFilters) async -> Result<PressingPage, DiscogsError> {
         do throws(DiscogsError) {
             return .success(try await loader.versions(masterID, filters, page))
         } catch {

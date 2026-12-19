@@ -304,3 +304,33 @@ final class PressingFiltersUITests: XCTestCase {
         }
     }
 }
+
+final class ScannedPressingUITests: XCTestCase {
+    @MainActor
+    func testBarcodeSearchShowsTheScannedPressingFirstWithABadge() {
+        let app = XCUIApplication()
+        app.launchArguments = ["-UseDiscogsFixtures", "-ResetRecentSearches", "-AppleLanguages", "(en)", "-AppleLocale", "en_US"]
+        app.launch()
+        app.buttons["camera.typeInstead"].tap()
+        let code = app.textFields["searchByText.code"]
+        XCTAssertTrue(code.waitForExistence(timeout: 5))
+        code.tap()
+        code.typeText("602438310364\n")
+
+        let badge = app.otherElements["result.scannedBadge"].exists
+            ? app.otherElements["result.scannedBadge"]
+            : app.staticTexts["result.scannedBadge"]
+        XCTAssertTrue(badge.waitForExistence(timeout: 15))
+        XCTAssertTrue(badge.label.contains("Barcode found · 602438310364"), badge.label)
+
+        let price = app.staticTexts["result.pressing.20801179.price"]
+        XCTAssertTrue(price.waitForExistence(timeout: 15))
+        XCTAssertEqual(price.label, "from €34 · 5 for sale")
+        XCTAssertEqual(app.staticTexts["result.pressing.20801179.heading"].label, "🇺🇸 US · 2021")
+
+        // The scanned pressing sits above the master's first pressing, which is 377554.
+        let first = app.staticTexts["result.pressing.377554.heading"]
+        XCTAssertTrue(first.waitForExistence(timeout: 10))
+        XCTAssertLessThan(app.staticTexts["result.pressing.20801179.heading"].frame.minY, first.frame.minY)
+    }
+}

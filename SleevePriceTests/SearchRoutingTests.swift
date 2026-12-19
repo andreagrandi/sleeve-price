@@ -19,28 +19,24 @@ struct SearchRoutingTests {
 
     @Test func exactlyOneMasterRoutesStraightToTheResult() {
         let outcome = SearchRouting.route(results: [result(id: 24212)], for: textQuery)
-        #expect(outcome == .result(AlbumSelection(masterID: 24212, releaseID: nil)))
+        #expect(outcome == .result(.master(id: 24212)))
     }
 
     @Test func severalMastersRouteToPickAlbum() {
         let results = [result(id: 1), result(id: 2)]
-        #expect(SearchRouting.route(results: results, for: textQuery) == .pickAlbum(results))
+        #expect(SearchRouting.route(results: results, for: textQuery) == .pickAlbum(results, code: nil))
     }
 
     @Test func oneReleaseFromACodeOpensItsMasterWithThePressing() {
-        let outcome = SearchRouting.route(
-            results: [result(id: 99, type: "release", masterID: 24212)],
-            for: .barcode("602438310364")
-        )
-        #expect(outcome == .result(AlbumSelection(masterID: 24212, releaseID: 99)))
+        let release = result(id: 99, type: "release", masterID: 24212)
+        let outcome = SearchRouting.route(results: [release], for: .barcode("602438310364"))
+        #expect(outcome == .result(.scannedRelease(release: release, code: .barcode("602438310364"))))
     }
 
     @Test func oneReleaseWithoutAMasterKeepsANilMaster() {
-        let outcome = SearchRouting.route(
-            results: [result(id: 99, type: "release", masterID: nil)],
-            for: .catalogueNumber("PCS 7096")
-        )
-        #expect(outcome == .result(AlbumSelection(masterID: nil, releaseID: 99)))
+        let release = result(id: 99, type: "release", masterID: nil)
+        let outcome = SearchRouting.route(results: [release], for: .catalogueNumber("PCS 7096"))
+        #expect(outcome == .result(.scannedRelease(release: release, code: .catalogueNumber("PCS 7096"))))
     }
 
     @Test func severalReleasesFromACodeRouteToDistinctMasters() {
@@ -52,6 +48,6 @@ struct SearchRoutingTests {
             results: [first, duplicate, other, noMaster],
             for: .catalogueNumber("PCS 7096")
         )
-        #expect(outcome == .pickAlbum([first, other, noMaster]))
+        #expect(outcome == .pickAlbum([first, other, noMaster], code: .catalogueNumber("PCS 7096")))
     }
 }

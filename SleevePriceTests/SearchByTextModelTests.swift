@@ -65,7 +65,7 @@ struct SearchByTextModelTests {
         let model = model(returning: [result(id: 24212)])
         model.artist = "The Beatles"
         let outcome = await model.submit()
-        #expect(outcome == .result(AlbumSelection(masterID: 24212, releaseID: nil)))
+        #expect(outcome == .result(.master(id: 24212)))
     }
 
     @Test func textSearchWithSeveralMastersRoutesToPickAlbum() async {
@@ -73,7 +73,7 @@ struct SearchByTextModelTests {
         let model = model(returning: results)
         model.artist = "The Beatles"
         let outcome = await model.submit()
-        #expect(outcome == .pickAlbum(results))
+        #expect(outcome == .pickAlbum(results, code: nil))
     }
 
     @Test func noResultsShowsAMessageAndDoesNotRoute() async {
@@ -85,10 +85,11 @@ struct SearchByTextModelTests {
     }
 
     @Test func codeSearchWithOneReleaseOpensItsMasterWithThePressing() async {
-        let model = model(returning: [result(id: 99, type: "release", masterID: 24212)])
+        let release = result(id: 99, type: "release", masterID: 24212)
+        let model = model(returning: [release])
         model.code = "602438310364"
         let outcome = await model.submit()
-        #expect(outcome == .result(AlbumSelection(masterID: 24212, releaseID: 99)))
+        #expect(outcome == .result(.scannedRelease(release: release, code: .barcode("602438310364"))))
     }
 
     @Test func discogsErrorShowsAMessage() async {

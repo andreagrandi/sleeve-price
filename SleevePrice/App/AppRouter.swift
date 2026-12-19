@@ -5,8 +5,8 @@ import SleevePriceKit
 /// A screen pushed onto the navigation stack above the camera.
 enum Route: Hashable {
     case confirmSearch
-    case pickAlbum([SearchResult])
-    case result(AlbumSelection)
+    case pickAlbum([SearchResult], code: ScannedCode?)
+    case result(ResultSource)
     case settings
     case couldNotRead
 }

@@ -3,13 +3,11 @@ import SwiftUI
 
 /// The result screen: the header with the lowest price, then the pressings list.
 struct ResultView: View {
-    let selection: AlbumSelection
     @Environment(AppRouter.self) private var router
-    @State private var model: ResultModel?
+    @State private var model: ResultModel
 
-    init(selection: AlbumSelection, loader: ResultModel.Loader) {
-        self.selection = selection
-        _model = State(initialValue: selection.masterID.map { ResultModel(masterID: $0, loader: loader) })
+    init(source: ResultSource, loader: ResultModel.Loader) {
+        _model = State(initialValue: ResultModel(source: source, loader: loader))
     }
 
     var body: some View {
@@ -18,18 +16,12 @@ struct ResultView: View {
                 topBar
                 ScrollView {
                     VStack(alignment: .leading, spacing: Spacing.xl) {
-                        if let model {
-                            ResultHeaderView(
-                                master: model.master,
-                                formatLine: model.pressings.first?.formatDescription,
-                                headline: model.headline
-                            )
-                            PressingListView(model: model)
-                        } else {
-                            Text("This release is not part of a master, so there is no pressings list.")
-                                .spTextStyle(.bodyMd)
-                                .foregroundStyle(Color.sp.onSurfaceVariant)
-                        }
+                        ResultHeaderView(
+                            master: model.master,
+                            formatLine: model.pressings.first?.formatDescription,
+                            headline: model.headline
+                        )
+                        PressingListView(model: model)
                     }
                     .padding(.horizontal, Spacing.pageMargin)
                     // Keeps the floating pill clear of the last row.
@@ -42,8 +34,8 @@ struct ResultView: View {
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
         .background(Color.sp.background)
-        .task { await model?.load() }
-        .onDisappear { model?.cancel() }
+        .task { await model.load() }
+        .onDisappear { model.cancel() }
     }
 
     private var topBar: some View {
@@ -82,13 +74,13 @@ private extension ResultModel.Loader {
 #endif
 
 #Preview("Light") {
-    ResultView(selection: AlbumSelection(masterID: 24212, releaseID: nil), loader: .preview)
+    ResultView(source: .master(id: 24212), loader: .preview)
         .environment(AppRouter())
         .preferredColorScheme(.light)
 }
 
 #Preview("Dark") {
-    ResultView(selection: AlbumSelection(masterID: 24212, releaseID: nil), loader: .preview)
+    ResultView(source: .master(id: 24212), loader: .preview)
         .environment(AppRouter())
         .preferredColorScheme(.dark)
 }

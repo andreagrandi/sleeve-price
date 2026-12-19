@@ -17,7 +17,7 @@ struct RootView: View {
         if let flag = arguments.firstIndex(of: "-openResult"),
            arguments.indices.contains(flag + 1),
            let masterID = Int(arguments[flag + 1]) {
-            router.push(.result(AlbumSelection(masterID: masterID, releaseID: nil)))
+            router.push(.result(.master(id: masterID)))
         }
         #endif
         _router = State(initialValue: router)
@@ -49,8 +49,8 @@ struct RootView: View {
     private func destination(for route: Route) -> some View {
         switch route {
         case .confirmSearch: ConfirmSearchView()
-        case .pickAlbum(let results): PickAlbumView(results: results)
-        case .result(let selection): ResultView(selection: selection, loader: loader)
+        case .pickAlbum(let results, let code): PickAlbumView(results: results, code: code)
+        case .result(let source): ResultView(source: source, loader: loader)
         case .settings: SettingsView()
         case .couldNotRead: CouldNotReadView()
         }
