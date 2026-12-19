@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 # Records the Discogs responses that tests and the -UseDiscogsFixtures launch mode replay.
-# Usage: scripts/record-discogs-fixtures.sh. Reads credentials from Config/Secrets.xcconfig.
+# Usage: scripts/record-discogs-fixtures.sh [--add-missing]. Reads credentials from Config/Secrets.xcconfig.
+# With --add-missing nothing is deleted and only the stats fixtures in STATS_IDS that do not exist yet are recorded.
 set -euo pipefail
 
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
@@ -13,8 +14,17 @@ USER_AGENT="User-Agent: SleevePrice/0.1 +https://github.com/andreagrandi/sleeve-
 # num_for_sale 0 (7973434), one blocked from sale (6485686) and the barcode release.
 MASTER_ID=24212
 BARCODE=602438310364
-STATS_IDS=(377554 461415 4126379 3708038 6485686 7973434 20801179)
+# The first ten pressings on page 1 of the versions list are also here, for the pressings list.
+STATS_IDS=(377554 461415 4126379 3708038 6485686 7973434 20801179
+    4541526 6547102 1088126 4786344 4477040 1125105 1398043)
 RATE_LIMITED_ID=4790817
+
+ADD_MISSING=false
+case "${1:-}" in
+    "") ;;
+    --add-missing) ADD_MISSING=true ;;
+    *) echo "Usage: $0 [--add-missing]" >&2; exit 2 ;;
+esac
 
 setting() {
     sed -nE "s/^$1[[:space:]]*=[[:space:]]*(.*)$/\1/p" "$SECRETS" | tr -d '[:space:]'
@@ -105,20 +115,29 @@ record_rate_limit() {
 }
 
 mkdir -p "$OUT"
-rm -f "$OUT"/*.json
 
-fetch /database/search "q=the beatles let it be" type=master format=Vinyl per_page=25
-fetch /database/search "artist=The Beatles" "release_title=Let It Be" type=master format=Vinyl per_page=25
-fetch /database/search "barcode=$BARCODE" type=release format=Vinyl per_page=25
-fetch /database/search "q=zzqx no such record xq" type=master format=Vinyl per_page=25
-fetch "/masters/$MASTER_ID"
-for page in 1 2; do
-    fetch "/masters/$MASTER_ID/versions" format=Vinyl sort=released sort_order=asc per_page=50 "page=$page"
-done
-for id in "${STATS_IDS[@]}"; do
-    fetch "/marketplace/stats/$id" curr_abbr=EUR
-done
-record_rate_limit
+if $ADD_MISSING; then
+    for id in "${STATS_IDS[@]}"; do
+        if [[ ! -f "$OUT/$(fixture_name "/marketplace/stats/$id" curr_abbr=EUR)" ]]; then
+            fetch "/marketplace/stats/$id" curr_abbr=EUR
+        fi
+    done
+else
+    rm -f "$OUT"/*.json
+
+    fetch /database/search "q=the beatles let it be" type=master format=Vinyl per_page=25
+    fetch /database/search "artist=The Beatles" "release_title=Let It Be" type=master format=Vinyl per_page=25
+    fetch /database/search "barcode=$BARCODE" type=release format=Vinyl per_page=25
+    fetch /database/search "q=zzqx no such record xq" type=master format=Vinyl per_page=25
+    fetch "/masters/$MASTER_ID"
+    for page in 1 2; do
+        fetch "/masters/$MASTER_ID/versions" format=Vinyl sort=released sort_order=asc per_page=50 "page=$page"
+    done
+    for id in "${STATS_IDS[@]}"; do
+        fetch "/marketplace/stats/$id" curr_abbr=EUR
+    done
+    record_rate_limit
+fi
 
 if rg -q -F -e "$KEY" -e "$SECRET" "$OUT"; then
     echo "A credential ended up in $OUT. Delete the fixtures and check the script." >&2

@@ -3,6 +3,7 @@ import XCTest
 final class NavigationUITests: XCTestCase {
     private func launch() -> XCUIApplication {
         let app = XCUIApplication()
+        app.launchArguments = ["-UseDiscogsFixtures"]
         app.launch()
         return app
     }
