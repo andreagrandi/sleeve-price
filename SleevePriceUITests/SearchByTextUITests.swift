@@ -184,8 +184,10 @@ final class PickAlbumUITests: XCTestCase {
     func testTappingARowOpensThatMastersResult() {
         let app = reachPickAlbum()
         app.buttons["pickAlbum.row.0"].tap()
-        XCTAssertTrue(app.staticTexts["result.title"].waitForExistence(timeout: 5))
-        XCTAssertEqual(app.staticTexts["result.masterID"].label, "24212")
+        let title = app.staticTexts["result.title"]
+        XCTAssertTrue(title.waitForExistence(timeout: 10))
+        let loaded = expectation(for: NSPredicate(format: "label == %@", "Let It Be"), evaluatedWith: title)
+        wait(for: [loaded], timeout: 10)
     }
 
     @MainActor
@@ -226,5 +228,49 @@ final class PressingsUITests: XCTestCase {
         )
         XCTAssertEqual(app.staticTexts["result.pressing.461415.price"].label, "from €4 · 134 for sale")
         XCTAssertEqual(app.staticTexts["result.pressing.461415.heading"].label, "🇬🇧 UK · 1970")
+    }
+}
+
+final class ResultHeaderUITests: XCTestCase {
+    @MainActor
+    private func launchResult() -> XCUIApplication {
+        let app = XCUIApplication()
+        app.launchArguments = [
+            "-UseDiscogsFixtures", "-AppleLanguages", "(en)", "-AppleLocale", "en_US", "-openResult", "24212"
+        ]
+        app.launch()
+        return app
+    }
+
+    @MainActor
+    func testHeaderShowsLowestPriceAndCountsFromLoadedStats() {
+        let app = launchResult()
+        let headline = app.staticTexts["result.headline"]
+        XCTAssertTrue(headline.waitForExistence(timeout: 15))
+        // Lowest of the first ten pressings is 3.00 EUR (1125105), so the headline is "from €3".
+        // The count line adds up every pressing loaded so far, and more rows can load while the screen is visible,
+        // so only its shape is checked here. The totals are covered by unit tests.
+        XCTAssertEqual(headline.label, "from €3")
+        let countLine = app.staticTexts["result.countLine"].label
+        XCTAssertTrue(countLine.contains(" vinyl copies for sale across "), countLine)
+        XCTAssertTrue(countLine.hasSuffix(" pressings"), countLine)
+        XCTAssertEqual(app.staticTexts["result.artist"].label, "The Beatles")
+        XCTAssertEqual(app.staticTexts["result.title"].label, "Let It Be")
+        XCTAssertTrue(app.staticTexts["result.details"].label.hasPrefix("1970"))
+        XCTAssertEqual(
+            app.staticTexts["result.note"].label,
+            "Lowest listed price. Shipping not included. Condition not guaranteed."
+        )
+        XCTAssertTrue(app.staticTexts["result.attribution"].exists)
+        XCTAssertFalse(app.buttons["result.seeListings"].exists)
+    }
+
+    @MainActor
+    func testScanAnotherReturnsToTheCamera() {
+        let app = launchResult()
+        let pill = app.buttons["result.scanAnother"]
+        XCTAssertTrue(pill.waitForExistence(timeout: 10))
+        pill.tap()
+        XCTAssertTrue(app.staticTexts["camera.title"].waitForExistence(timeout: 5))
     }
 }

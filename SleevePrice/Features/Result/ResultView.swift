@@ -1,7 +1,7 @@
 import SleevePriceKit
 import SwiftUI
 
-/// The result screen. For now it shows the master title and the pressings list.
+/// The result screen: the header with the lowest price, then the pressings list.
 struct ResultView: View {
     let selection: AlbumSelection
     @Environment(AppRouter.self) private var router
@@ -13,42 +13,49 @@ struct ResultView: View {
     }
 
     var body: some View {
-        VStack(spacing: Spacing.lg) {
-            ScreenHeader(title: "Result", titleIdentifier: "result.title") {
-                IconButton(systemImage: "gearshape", accessibilityLabel: "Settings", action: router.openSettings)
-                    .accessibilityIdentifier("result.settings")
-            }
-            ScrollView {
-                VStack(alignment: .leading, spacing: Spacing.lg) {
-                    if let model {
-                        if let master = model.master {
-                            Text(master.title)
-                                .spTextStyle(.headlineLg)
-                                .foregroundStyle(Color.sp.onSurface)
-                                .accessibilityIdentifier("result.masterTitle")
+        ZStack(alignment: .bottom) {
+            VStack(spacing: Spacing.lg) {
+                topBar
+                ScrollView {
+                    VStack(alignment: .leading, spacing: Spacing.xl) {
+                        if let model {
+                            ResultHeaderView(
+                                master: model.master,
+                                formatLine: model.pressings.first?.formatDescription,
+                                headline: model.headline
+                            )
+                            PressingListView(model: model)
+                        } else {
+                            Text("This release is not part of a master, so there is no pressings list.")
+                                .spTextStyle(.bodyMd)
+                                .foregroundStyle(Color.sp.onSurfaceVariant)
                         }
-                        Text(String(model.masterID))
-                            .spTextStyle(.labelSm)
-                            .foregroundStyle(Color.sp.onSurfaceVariant)
-                            .accessibilityIdentifier("result.masterID")
-                        PressingListView(model: model)
-                    } else {
-                        Text("This release is not part of a master, so there is no pressings list.")
-                            .spTextStyle(.bodyMd)
-                            .foregroundStyle(Color.sp.onSurfaceVariant)
                     }
+                    .padding(.horizontal, Spacing.pageMargin)
+                    // Keeps the floating pill clear of the last row.
+                    .padding(.bottom, 52 + Spacing.xl + Spacing.lg)
                 }
-                .padding(.horizontal, Spacing.pageMargin)
             }
-            PrimaryButton(title: "Scan another", action: { router.scanAnother() })
+            FloatingPill(title: "Scan another", systemImage: "camera.fill", action: { router.scanAnother() })
                 .accessibilityIdentifier("result.scanAnother")
-                .padding(.horizontal, Spacing.pageMargin)
-                .padding(.bottom, Spacing.lg)
+                .padding(.bottom, Spacing.xl)
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
         .background(Color.sp.background)
         .task { await model?.load() }
         .onDisappear { model?.cancel() }
+    }
+
+    private var topBar: some View {
+        HStack {
+            IconButton(systemImage: "arrow.left", accessibilityLabel: "Back", action: router.pop)
+                .accessibilityIdentifier("header.back")
+            Spacer()
+            IconButton(systemImage: "gearshape", accessibilityLabel: "Settings", action: router.openSettings)
+                .accessibilityIdentifier("result.settings")
+        }
+        .padding(.horizontal, Spacing.pageMargin)
+        .padding(.vertical, Spacing.sm)
     }
 }
 

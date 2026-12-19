@@ -192,4 +192,37 @@ struct ResultModelTests {
             Issue.record("Expected a failed load state")
         }
     }
+
+    @Test func headlineIsLoadingBeforeAnyStatsArrive() async {
+        let model = model(recorder: Recorder())
+        #expect(model.headline == .loading)
+    }
+
+    @Test func headlineChangesAsMoreStatsLoad() async {
+        let cheaper = PressingStats(
+            lowestPrice: Price(amount: 5, currencyCode: "EUR"), forSaleCount: 2, blockedFromSale: false
+        )
+        let model = model(recorder: Recorder()) { id in id >= 11 ? .success(cheaper) : nil }
+        await model.load()
+        await model.settle()
+        guard case .summary(let first) = model.headline else { Issue.record("Expected a summary"); return }
+        #expect(first.lowestPrice.amount == Decimal(string: "24.10"))
+        #expect(first.copiesForSale == 30)
+        #expect(first.pressingsForSale == 10)
+
+        model.rowAppeared(releaseID: 11)
+        await model.settle()
+        guard case .summary(let second) = model.headline else { Issue.record("Expected a summary"); return }
+        #expect(second.lowestPrice.amount == 5)
+        #expect(second.copiesForSale == 50)
+        #expect(second.pressingsForSale == 20)
+    }
+
+    @Test func headlineSaysNothingForSaleWhenEveryLoadedPressingHasNone() async {
+        let none = PressingStats(lowestPrice: nil, forSaleCount: 0, blockedFromSale: false)
+        let model = model(recorder: Recorder()) { _ in .success(none) }
+        await model.load()
+        await model.settle()
+        #expect(model.headline == .nothingForSale)
+    }
 }

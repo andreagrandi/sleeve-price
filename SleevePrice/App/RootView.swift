@@ -4,12 +4,23 @@ import SwiftUI
 /// The root of the app: a navigation stack on the camera with a sheet for text search.
 struct RootView: View {
     private let loader: ResultModel.Loader
-    @State private var router = AppRouter()
+    @State private var router: AppRouter
     /// One model for the app's lifetime, so the sheet reopens with the last typed values.
     @State private var searchModel: SearchByTextModel
 
     init(discogsClient: DiscogsClient) {
         loader = .live(client: discogsClient)
+        let router = AppRouter()
+        #if DEBUG
+        // Starts on the result for a master, for screenshots and UI tests: -openResult 24212
+        let arguments = ProcessInfo.processInfo.arguments
+        if let flag = arguments.firstIndex(of: "-openResult"),
+           arguments.indices.contains(flag + 1),
+           let masterID = Int(arguments[flag + 1]) {
+            router.push(.result(AlbumSelection(masterID: masterID, releaseID: nil)))
+        }
+        #endif
+        _router = State(initialValue: router)
         _searchModel = State(initialValue: SearchByTextModel(
             recents: RecentSearchesStore(),
             search: { query throws(DiscogsError) in try await discogsClient.search(query) }
