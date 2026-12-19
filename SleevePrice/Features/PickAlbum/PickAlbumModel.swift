@@ -8,13 +8,14 @@ struct PickAlbumModel {
         let subtitle: String
         let caption: String?
         let thumbURL: URL?
-        let selection: AlbumSelection
+        let source: ResultSource
     }
 
     let rows: [Row]
 
-    init(results: [SearchResult]) {
-        rows = results.map(Self.row)
+    /// `code` is the code the search used, so a tapped release opens as the scanned pressing.
+    init(results: [SearchResult], code: ScannedCode? = nil) {
+        rows = results.map { Self.row(for: $0, code: code) }
     }
 
     var countLine: String {
@@ -22,13 +23,13 @@ struct PickAlbumModel {
         return "\(matches) found on Discogs. Tap a release to check prices."
     }
 
-    private static func row(for result: SearchResult) -> Row {
+    private static func row(for result: SearchResult, code: ScannedCode?) -> Row {
         let subtitle = [result.artist, result.year.map(String.init)]
             .compactMap { $0 }
             .joined(separator: " · ")
-        let selection = result.type == "master"
-            ? AlbumSelection(masterID: result.id, releaseID: nil)
-            : AlbumSelection(masterID: result.masterID, releaseID: result.id)
+        let source: ResultSource = result.type == "master"
+            ? .master(id: result.id)
+            : .scannedRelease(release: result, code: code)
         // Every search filters on vinyl, so the word adds nothing to the caption.
         let formats = result.formats.filter { $0 != "Vinyl" }
         return Row(
@@ -36,7 +37,7 @@ struct PickAlbumModel {
             subtitle: subtitle,
             caption: formats.isEmpty ? nil : formats.joined(separator: ", "),
             thumbURL: result.thumbURL,
-            selection: selection
+            source: source
         )
     }
 }

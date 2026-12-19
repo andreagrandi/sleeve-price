@@ -1,18 +1,23 @@
 import SleevePriceKit
 
-/// The album a result screen should show.
-struct AlbumSelection: Hashable {
-    /// The master to show. Nil only for a release that has no master.
-    let masterID: Int?
-    /// The scanned pressing for barcode and catalogue number searches. Nil for text searches.
-    let releaseID: Int?
+/// The barcode or catalogue number a pressing was found with.
+enum ScannedCode: Hashable {
+    case barcode(String)
+    case catalogueNumber(String)
+}
+
+/// What a result screen shows.
+enum ResultSource: Hashable {
+    case master(id: Int)
+    /// A pressing found by code. It is listed first, and its master supplies the other pressings.
+    case scannedRelease(release: SearchResult, code: ScannedCode?)
 }
 
 /// Where a finished search sends the user.
 enum SearchOutcome: Equatable {
     case noResults
-    case pickAlbum([SearchResult])
-    case result(AlbumSelection)
+    case pickAlbum([SearchResult], code: ScannedCode?)
+    case result(ResultSource)
 }
 
 /// Decides where search results lead. Shared by every screen that runs a search.
@@ -21,15 +26,16 @@ enum SearchRouting {
         guard let first = results.first else { return .noResults }
         switch query {
         case .barcode, .catalogueNumber:
+            let code = ScannedCode(query)
             if results.count == 1 {
-                return .result(AlbumSelection(masterID: first.masterID, releaseID: first.id))
+                return .result(.scannedRelease(release: first, code: code))
             }
-            return .pickAlbum(distinctMasters(results))
+            return .pickAlbum(distinctMasters(results), code: code)
         case .words, .artistTitle:
             if results.count == 1 {
-                return .result(AlbumSelection(masterID: first.id, releaseID: nil))
+                return .result(.master(id: first.id))
             }
-            return .pickAlbum(results)
+            return .pickAlbum(results, code: nil)
         }
     }
 
@@ -39,6 +45,17 @@ enum SearchRouting {
         return results.filter { result in
             guard let masterID = result.masterID else { return true }
             return seen.insert(masterID).inserted
+        }
+    }
+}
+
+extension ScannedCode {
+    /// Nil for searches that did not use a code.
+    init?(_ query: SearchQuery) {
+        switch query {
+        case .barcode(let value): self = .barcode(value)
+        case .catalogueNumber(let value): self = .catalogueNumber(value)
+        case .words, .artistTitle: return nil
         }
     }
 }

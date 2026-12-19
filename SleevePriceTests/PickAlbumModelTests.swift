@@ -49,16 +49,18 @@ struct PickAlbumModelTests {
 
     @Test func masterRowSelectsItsMaster() {
         let row = PickAlbumModel(results: [result(id: 24212)]).rows[0]
-        #expect(row.selection == AlbumSelection(masterID: 24212, releaseID: nil))
+        #expect(row.source == .master(id: 24212))
     }
 
-    @Test func releaseRowSelectsItsMasterAndThePressing() {
-        let row = PickAlbumModel(results: [result(id: 99, type: "release", masterID: 24212)]).rows[0]
-        #expect(row.selection == AlbumSelection(masterID: 24212, releaseID: 99))
+    @Test func releaseRowOpensAsTheScannedPressingWithTheSearchCode() {
+        let release = result(id: 99, type: "release", masterID: 24212)
+        let row = PickAlbumModel(results: [release], code: .barcode("602438310364")).rows[0]
+        #expect(row.source == .scannedRelease(release: release, code: .barcode("602438310364")))
     }
 
-    @Test func releaseWithoutMasterHasNilMaster() {
-        let row = PickAlbumModel(results: [result(id: 99, type: "release", masterID: nil)]).rows[0]
-        #expect(row.selection == AlbumSelection(masterID: nil, releaseID: 99))
+    @Test func releaseRowWithoutACodeHasNoCode() {
+        let release = result(id: 99, type: "release", masterID: nil)
+        let row = PickAlbumModel(results: [release]).rows[0]
+        #expect(row.source == .scannedRelease(release: release, code: nil))
     }
 }

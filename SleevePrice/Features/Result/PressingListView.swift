@@ -10,7 +10,10 @@ struct PressingListView: View {
             Text("Pressings")
                 .spTextStyle(.headlineMd)
                 .foregroundStyle(Color.sp.onSurface)
-            filterChips
+            if model.hasMaster {
+                filterChips
+            }
+            scannedBadge
             switch model.loadState {
             case .idle, .loading:
                 ProgressView()
@@ -37,6 +40,21 @@ struct PressingListView: View {
                     list
                 }
             }
+        }
+    }
+
+    @ViewBuilder
+    private var scannedBadge: some View {
+        if let code = model.scannedCode, model.scannedPressing != nil {
+            BadgeView(title: Self.badgeTitle(for: code), systemImage: "checkmark.circle.fill", tint: Color.sp.success)
+                .accessibilityIdentifier("result.scannedBadge")
+        }
+    }
+
+    static func badgeTitle(for code: ScannedCode) -> String {
+        switch code {
+        case .barcode(let value): "Barcode found · \(value)"
+        case .catalogueNumber(let value): "Catalogue no. found · \(value)"
         }
     }
 
@@ -89,7 +107,11 @@ struct PressingListView: View {
                 if index > 0 {
                     Rectangle().fill(Color.sp.outlineVariant).frame(height: 1)
                 }
-                PressingRow(pressing: pressing, priceLine: model.priceLine(for: pressing))
+                PressingRow(
+                    pressing: pressing,
+                    priceLine: model.priceLine(for: pressing),
+                    isScanned: pressing.releaseID == model.scannedPressing?.releaseID
+                )
                     .onAppear { model.rowAppeared(releaseID: pressing.releaseID) }
             }
         }

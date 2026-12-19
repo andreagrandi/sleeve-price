@@ -395,4 +395,103 @@ struct ResultModelTests {
         #expect(model.visiblePressings.isEmpty)
         #expect(!model.isFilling)
     }
+
+    // MARK: Scanned pressing
+
+    private func release(id: Int, masterID: Int?) -> SearchResult {
+        SearchResult(
+            id: id, type: "release", masterID: masterID, artist: "The Beatles", title: "Let It Be", year: 1984,
+            thumbURL: nil, coverURL: nil, formats: ["Vinyl", "LP", "Album"], labels: ["Apple Records"],
+            catalogueNumber: "PCS 7096", country: "Japan"
+        )
+    }
+
+    private func scannedLoader(recorder: Recorder) -> ResultModel.Loader {
+        let master = master
+        let forSale = stats
+        return ResultModel.Loader(
+            master: { _ in
+                await recorder.recordPage(0)
+                return master
+            },
+            versions: { _, _, number throws(DiscogsError) in
+                await recorder.recordPage(number)
+                return PressingPage(
+                    pressings: (1...50).map { id in
+                        Pressing(releaseID: id, title: "T", country: "UK", year: 1970, label: nil,
+                                 catalogueNumber: nil, formatDescription: "LP", thumbURL: nil)
+                    },
+                    nextPage: nil, availableCountries: ["UK", "Japan"], availableYears: [1970]
+                )
+            },
+            stats: { id, _ throws(DiscogsError) in
+                await recorder.recordStats(id)
+                return forSale
+            }
+        )
+    }
+
+    @Test func scannedPressingIsListedFirstWithoutDuplicates() async {
+        let model = ResultModel(
+            source: .scannedRelease(release: release(id: 7, masterID: 1), code: .barcode("602438310364")),
+            loader: scannedLoader(recorder: Recorder())
+        )
+        await model.load()
+        await model.settle()
+        let ids = model.pressings.map(\.releaseID)
+        #expect(ids.first == 7)
+        #expect(ids.count == 50)
+        #expect(Set(ids).count == 50)
+        #expect(model.pressings[0].label == "Apple Records")
+        #expect(model.pressings[0].formatDescription == "LP, Album")
+        #expect(model.pressings[0].country == "Japan")
+        #expect(model.scannedCode == .barcode("602438310364"))
+    }
+
+    @Test func scannedPressingOutsideTheFirstTenStillLoadsItsStats() async {
+        let recorder = Recorder()
+        let model = ResultModel(
+            source: .scannedRelease(release: release(id: 999, masterID: 1), code: nil),
+            loader: scannedLoader(recorder: recorder)
+        )
+        await model.load()
+        await model.settle()
+        let ids = await recorder.statsIDs
+        #expect(ids.contains(999))
+        #expect(ids.count == 10)
+        #expect(model.pressings.first?.releaseID == 999)
+        #expect(model.priceLine(for: model.pressings[0]) != nil)
+    }
+
+    @Test func scannedPressingStaysPinnedWhateverTheFilters() async {
+        let model = ResultModel(
+            source: .scannedRelease(release: release(id: 999, masterID: 1), code: nil),
+            loader: scannedLoader(recorder: Recorder())
+        )
+        await model.load()
+        await model.settle()
+        model.selectYear(1970)
+        await model.settle()
+        #expect(model.pressings.first?.releaseID == 999)
+        model.setForSaleOnly(true)
+        #expect(model.visiblePressings.first?.releaseID == 999)
+    }
+
+    @Test func releaseWithoutAMasterShowsOnlyItselfAndRequestsOnlyItsStats() async {
+        let recorder = Recorder()
+        let model = ResultModel(
+            source: .scannedRelease(release: release(id: 55, masterID: nil), code: .catalogueNumber("PCS 7096")),
+            loader: scannedLoader(recorder: recorder)
+        )
+        await model.load()
+        await model.settle()
+        #expect(model.pressings.map(\.releaseID) == [55])
+        #expect(await recorder.pages.isEmpty)
+        #expect(await recorder.statsIDs == [55])
+        #expect(!model.hasMaster)
+        #expect(model.master?.title == "Let It Be")
+        #expect(model.master?.artist == "The Beatles")
+        guard case .summary(let summary) = model.headline else { Issue.record("Expected a summary"); return }
+        #expect(summary.pressingsForSale == 1)
+    }
 }

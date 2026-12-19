@@ -167,8 +167,8 @@ struct SearchByTextView: View {
             router.dismissSheet()
             switch outcome {
             case .noResults: break
-            case .pickAlbum(let results): router.push(.pickAlbum(results))
-            case .result(let selection): router.push(.result(selection))
+            case .pickAlbum(let results, let code): router.push(.pickAlbum(results, code: code))
+            case .result(let source): router.push(.result(source))
             }
         }
     }

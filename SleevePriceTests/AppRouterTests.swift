@@ -3,12 +3,12 @@ import Testing
 
 @MainActor
 struct AppRouterTests {
-    private let selection = AlbumSelection(masterID: 1, releaseID: nil)
+    private let selection = ResultSource.master(id: 1)
 
     @Test func scanAnotherEmptiesPathAfterDeepNavigation() {
         let router = AppRouter()
         router.push(.confirmSearch)
-        router.push(.pickAlbum([]))
+        router.push(.pickAlbum([], code: nil))
         router.push(.result(selection))
         router.push(.settings)
         router.scanAnother()
@@ -34,7 +34,7 @@ struct AppRouterTests {
     @Test func popRemovesLastRoute() {
         let router = AppRouter()
         router.push(.confirmSearch)
-        router.push(.pickAlbum([]))
+        router.push(.pickAlbum([], code: nil))
         router.pop()
         #expect(router.path == [.confirmSearch])
     }
@@ -47,7 +47,7 @@ struct AppRouterTests {
 
     @Test func editSearchFromTextSearchReopensTheSheet() {
         let router = AppRouter()
-        router.push(.pickAlbum([]))
+        router.push(.pickAlbum([], code: nil))
         router.editSearch()
         #expect(router.path.isEmpty)
         #expect(router.sheet == .searchByText)
@@ -56,7 +56,7 @@ struct AppRouterTests {
     @Test func editSearchWithEarlierScreenOnlyPopsOne() {
         let router = AppRouter()
         router.push(.confirmSearch)
-        router.push(.pickAlbum([]))
+        router.push(.pickAlbum([], code: nil))
         router.editSearch()
         #expect(router.path == [.confirmSearch])
         #expect(router.sheet == nil)

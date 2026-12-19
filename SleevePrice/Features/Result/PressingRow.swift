@@ -6,6 +6,8 @@ struct PressingRow: View {
     let pressing: Pressing
     /// Nil while the stats are loading, which shows a shimmer.
     let priceLine: String?
+    /// The pressing the user found by code. It gets an accent outline.
+    var isScanned = false
 
     var body: some View {
         HStack(alignment: .top, spacing: Spacing.md) {
@@ -37,6 +39,11 @@ struct PressingRow: View {
         .padding(.horizontal, Spacing.lg)
         .padding(.vertical, Spacing.md)
         .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
+        .overlay {
+            if isScanned {
+                Radius.shape(Radius.lg).stroke(Color.sp.accent, lineWidth: 2)
+            }
+        }
         .accessibilityElement(children: .contain)
         .accessibilityIdentifier("result.pressing.\(pressing.releaseID)")
     }
