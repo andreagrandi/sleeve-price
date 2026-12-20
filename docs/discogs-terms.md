@@ -39,3 +39,25 @@ Cover images are the one exception. The app keeps them in memory and in the Cach
 Prices and listings are "Marketplace Data", which the terms class as Restricted Data. Restricted Data may not be transferred to third parties or used for any commercial purpose. Commercial use of the API is otherwise generally allowed, but the terms prohibit charging for features that use Discogs data Discogs gives away free, and using the data to drive traffic to non-Discogs sites.
 
 What the app does: it shows Discogs prices to the user and links only to discogs.com. It sends no Discogs data anywhere else. Charging for the app, or adding ads, needs a fresh read of these clauses first.
+
+## Recent sales and median price
+
+Checked on 2026-12-20 for #62, against the [API documentation](https://www.discogs.com/developers) and the [API Terms of Use](https://support.discogs.com/hc/en-us/articles/360009334593-API-Terms-of-Use), last updated 27 May 2025.
+
+Answer: there is no permitted source. No documented endpoint returns sales history, sold counts or a median sale price for a release, and the terms class sales history as restricted Marketplace Data.
+
+What the documented endpoints return:
+
+- `GET /marketplace/stats/{release_id}` returns `lowest_price`, `num_for_sale` and `blocked_from_sale`. The documentation says these values reflect "the state of the release in the marketplace currently". They describe current listings, not past sales.
+- `GET /marketplace/price_suggestions/{release_id}` returns one suggested price per condition grade. It needs an authenticated user who has filled in seller settings, and it does not say the values come from past sales.
+- `GET /releases/{release_id}` returns `lowest_price` and `num_for_sale` for current listings, and community data such as `have`, `want` and the rating. It has no sales fields.
+- `GET /marketplace/orders` returns only "the authenticated user's orders", so it cannot show what other people paid.
+- The only median in the documentation is `GET /users/{username}/collection/value`, which returns the minimum, median and maximum value of a user's own collection and needs the collection owner's authentication. It is not a sale price for a release.
+
+What the terms say:
+
+- The terms list "sales history" among the examples of Marketplace Data, which is Restricted Data.
+- The terms forbid accessing "undocumented functionality" of the API.
+- The terms forbid automated systems that "access, analyze, or scrape" Discogs properties in a way the terms do not allow, unless Discogs authorises it in writing.
+
+The sales statistics on discogs.com release pages are not part of the API, so reading them from the app would be scraping. A median of recent sales therefore stays out of the app unless Discogs documents an endpoint for it or gives written permission.
