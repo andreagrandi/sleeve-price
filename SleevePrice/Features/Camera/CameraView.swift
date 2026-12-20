@@ -199,7 +199,7 @@ struct CameraView: View {
 
     private var bottomBar: some View {
         HStack {
-            PhotosPicker(selection: $pickedItem, matching: .images, photoLibrary: .shared()) {
+            PhotosPicker(selection: $pickedItem, matching: .images) {
                 libraryLabel
             }
             .accessibilityLabel("Choose photo from library")

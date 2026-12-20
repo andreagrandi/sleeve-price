@@ -61,3 +61,11 @@ What the terms say:
 - The terms forbid automated systems that "access, analyze, or scrape" Discogs properties in a way the terms do not allow, unless Discogs authorises it in writing.
 
 The sales statistics on discogs.com release pages are not part of the API, so reading them from the app would be scraping. A median of recent sales therefore stays out of the app unless Discogs documents an endpoint for it or gives written permission.
+
+## Consumer key and secret
+
+Checked on 2026-12-20 for #128, against the API Terms of Use last updated 27 May 2025.
+
+The terms do not require the consumer key or secret to stay confidential, and do not forbid shipping them in a client app. They do require developers to "comply with Our security requirements", and they forbid circumventing the API's security features or rate limits, for example by creating extra keys.
+
+What the app does: it ships the key and secret in its `Info.plist`, as `prd.md` decided. If someone abuses the key, register a new one and ship an update.
