@@ -1,5 +1,8 @@
 # App Store
 
+- [listing.md](listing.md): every App Store Connect field, with the App Privacy, age rating, content rights, export compliance, trader status and review notes answers.
+- [review-audit.md](review-audit.md): the App Review Guidelines audit.
+
 ## Screenshots
 
 `screenshots/6.9-inch/` holds the iPhone screenshots for App Store Connect, in listing order:
