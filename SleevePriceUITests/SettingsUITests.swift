@@ -104,6 +104,28 @@ final class SettingsUITests: XCTestCase {
     }
 
     @MainActor
+    func testAboutPrivacyPolicyOpensASafariView() {
+        let app = launch(reset: true)
+        openSettings(in: app)
+        let about = app.buttons["settings.about"]
+        for _ in 0..<3 where !about.isHittable { app.swipeUp() }
+        about.tap()
+        let privacyPolicy = app.buttons["about.privacyPolicy"]
+        XCTAssertTrue(privacyPolicy.waitForExistence(timeout: 5))
+        privacyPolicy.tap()
+
+        let safari = XCUIApplication(bundleIdentifier: "com.apple.SafariViewService")
+        // The button is labelled "Close" on current iOS versions and "Done" on older ones.
+        XCTAssertTrue(
+            safari.buttons["Close"].waitForExistence(timeout: 15) || safari.buttons["Done"].exists,
+            "Safari view did not appear"
+        )
+        let close = safari.buttons["Close"].exists ? safari.buttons["Close"] : safari.buttons["Done"]
+        close.tap()
+        XCTAssertTrue(privacyPolicy.waitForExistence(timeout: 10))
+    }
+
+    @MainActor
     func testAttributionShowsTheDiscogsNotice() {
         let app = launch(reset: true)
         openSettings(in: app)
