@@ -72,9 +72,10 @@ jobs:
           xcrun simctl boot "$udid"
           echo "SIMULATOR_UDID=$udid" >> "$GITHUB_ENV"
 
-      # A generic destination lets the build start without waiting for the
-      # booting Simulator. ARCHS keeps it to arm64, the runner's Simulator
-      # architecture; a generic build would otherwise compile x86_64 too.
+      # The Simulator takes about five minutes to boot on the runner, and the
+      # boot slows xcodebuild's start-up and the compile. Booting after the
+      # build was slower still, so the two overlap. ARCHS keeps the generic
+      # build to arm64, the runner's Simulator architecture.
       - name: Build for testing
         run: |
           xcodebuild build-for-testing \
