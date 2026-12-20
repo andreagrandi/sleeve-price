@@ -219,9 +219,9 @@ struct CameraView: View {
             .font(.system(size: 22))
             .foregroundStyle(Color.sp.onSurface)
             .frame(width: 48, height: 48)
-        .background(Color.sp.surfaceContainerHigh)
-        .clipShape(Radius.shape(Radius.md))
-        .overlay(Radius.shape(Radius.md).stroke(Color.sp.outlineVariant, lineWidth: 2))
+            .background(Color.sp.surfaceContainerHigh)
+            .clipShape(Radius.shape(Radius.md))
+            .overlay(Radius.shape(Radius.md).stroke(Color.sp.outlineVariant, lineWidth: 2))
     }
 
     private func loadPickedPhoto(_ item: PhotosPickerItem?) async {
