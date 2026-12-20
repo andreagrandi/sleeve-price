@@ -1,3 +1,4 @@
+#if DEBUG
 import SwiftUI
 
 struct DesignSystemPreview: View {
@@ -166,3 +167,4 @@ struct DesignSystemPreview: View {
     DesignSystemPreview()
         .preferredColorScheme(.dark)
 }
+#endif

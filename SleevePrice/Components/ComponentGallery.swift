@@ -1,3 +1,4 @@
+#if DEBUG
 import SwiftUI
 
 /// A debug screen that shows one of each tappable component, used by the touch target UI tests.
@@ -45,3 +46,4 @@ struct ComponentGallery: View {
 #Preview("Dark") {
     ComponentGallery().preferredColorScheme(.dark)
 }
+#endif
