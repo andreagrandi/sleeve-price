@@ -7,10 +7,26 @@ import UIKit
 /// A still photo on its way to recognition. Identity is the id, so routes stay cheap to compare.
 struct CapturedPhoto: Hashable, Identifiable {
     let id = UUID()
-    let image: CGImage
+    /// The whole shot, shown on the reading screen.
+    let display: CGImage
+    /// What recognition and the confirm screen use: the guide crop for a shutter photo, else the whole shot.
+    let recognition: CGImage
+    /// The guide's rect in `display` pixels, so the reading screen can put the sleeve inside its scan frame.
+    let focus: CGRect
 
+    init(display: CGImage, recognition: CGImage, focus: CGRect) {
+        self.display = display
+        self.recognition = recognition
+        self.focus = focus
+    }
+
+    /// An uncropped photo, as from the library: the whole image is the focus.
     init(image: CGImage) {
-        self.image = image
+        self.init(
+            display: image,
+            recognition: image,
+            focus: CGRect(x: 0, y: 0, width: image.width, height: image.height)
+        )
     }
 
     static func == (lhs: CapturedPhoto, rhs: CapturedPhoto) -> Bool {
@@ -34,7 +50,7 @@ final class CameraModel {
     private let service: any CaptureService
     private let access: any CameraAccess
     private let latestPhotoSource: any LatestPhotoThumbnail
-    private let onPhoto: @MainActor (CGImage) -> Void
+    private let onPhoto: @MainActor (CapturedPhoto) -> Void
     private var isActive = false
     private var isRunning = false
     private var guide: (rect: CGRect, previewSize: CGSize)?
@@ -43,7 +59,7 @@ final class CameraModel {
         service: any CaptureService,
         access: any CameraAccess,
         latestPhoto: any LatestPhotoThumbnail = NoLatestPhoto(),
-        onPhoto: @escaping @MainActor (CGImage) -> Void
+        onPhoto: @escaping @MainActor (CapturedPhoto) -> Void
     ) {
         self.service = service
         self.access = access
@@ -54,7 +70,7 @@ final class CameraModel {
 
     /// The camera on a device, and fakes in the Simulator so it never shows a permission alert.
     /// Debug builds accept `-CameraAccessDenied` to show the denied screen on either.
-    static func live(onPhoto: @escaping @MainActor (CGImage) -> Void) -> CameraModel {
+    static func live(onPhoto: @escaping @MainActor (CapturedPhoto) -> Void) -> CameraModel {
         #if DEBUG
         if ProcessInfo.processInfo.arguments.contains("-CameraAccessDenied") {
             return CameraModel(service: FakeCaptureService(), access: FakeCameraAccess(status: .denied), onPhoto: onPhoto)
@@ -104,7 +120,7 @@ final class CameraModel {
         isCapturing = true
         defer { isCapturing = false }
         guard let image = try? await service.capturePhoto() else { return }
-        use(photo: croppedToGuide(image))
+        use(photo: photoCroppedToGuide(image))
     }
 
     /// Records where the frame guide sits in the preview, so the shutter photo can match what the user framed.
@@ -112,21 +128,19 @@ final class CameraModel {
         self.guide = (guide, previewSize)
     }
 
-    private func croppedToGuide(_ image: CGImage) -> CGImage {
+    private func photoCroppedToGuide(_ image: CGImage) -> CapturedPhoto {
+        let size = CGSize(width: image.width, height: image.height)
         guard let guide,
-              let rect = GuideCrop.pixelRect(
-                  guide: guide.rect,
-                  previewSize: guide.previewSize,
-                  imageSize: CGSize(width: image.width, height: image.height)
-              ),
-              let cropped = image.cropping(to: rect) else { return image }
-        return cropped
+              let cropRect = GuideCrop.pixelRect(guide: guide.rect, previewSize: guide.previewSize, imageSize: size),
+              let focus = GuideCrop.pixelRect(guide: guide.rect, previewSize: guide.previewSize, imageSize: size, margin: 0),
+              let cropped = image.cropping(to: cropRect) else { return CapturedPhoto(image: image) }
+        return CapturedPhoto(display: image, recognition: cropped, focus: focus)
     }
 
     /// Feeds a library pick into recognition. A failed load or an undecodable file leaves the user on the camera.
     func usePickedPhoto(load: () async throws -> Data?) async {
         guard let data = try? await load(), let image = try? decodeImage(data: data) else { return }
-        use(photo: image)
+        use(photo: CapturedPhoto(image: image))
     }
 
     /// Updates the library button thumbnail, if the user already allows photo access.
@@ -135,7 +149,7 @@ final class CameraModel {
     }
 
     /// The one way a photo enters recognition, shared by the shutter and the library picker.
-    func use(photo: CGImage) {
+    func use(photo: CapturedPhoto) {
         onPhoto(photo)
     }
 

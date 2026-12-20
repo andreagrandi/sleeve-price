@@ -80,7 +80,7 @@ final class ReadingCoverModel {
     private func read() async {
         let result: RecognitionResult
         do {
-            result = try await reader.read(photo.image)
+            result = try await reader.read(photo.recognition)
         } catch {
             finish(with: .couldNotRead)
             return
