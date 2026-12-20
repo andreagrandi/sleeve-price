@@ -3,7 +3,7 @@ import CoreGraphics
 import Foundation
 import SleevePriceKit
 
-/// A scripted reader for UI tests, picked with `-FakeRecognizer words|nothing|slow|barcode`.
+/// A scripted reader for UI tests, picked with `-FakeRecognizer words|nothing|slow|barcode|screenshots`.
 struct FakeCoverReader: CoverReader {
     enum Fixture: String {
         case words
@@ -11,6 +11,8 @@ struct FakeCoverReader: CoverReader {
         case slow
         /// A barcode that the Discogs fixtures answer with one release.
         case barcode
+        /// The fictional record that the App Store screenshots show.
+        case screenshots
     }
 
     let fixture: Fixture
@@ -24,6 +26,12 @@ struct FakeCoverReader: CoverReader {
         return FakeCoverReader(fixture: fixture)
     }
 
+    /// The cover text of the fictional main album, as the cleaner turns it into chips.
+    static let screenshotLines = [
+        RecognizedLine(text: "THE VELVET HOURS", confidence: 0.9, height: 0.08),
+        RecognizedLine(text: "LOW TIDE RADIO", confidence: 0.9, height: 0.06)
+    ]
+
     func read(_ image: CGImage) async throws -> RecognitionResult {
         switch fixture {
         case .words:
@@ -35,6 +43,9 @@ struct FakeCoverReader: CoverReader {
                 ],
                 barcode: nil
             )
+        case .screenshots:
+            try await Task.sleep(for: .milliseconds(500))
+            return RecognitionResult(lines: Self.screenshotLines, barcode: nil)
         case .nothing:
             try await Task.sleep(for: .milliseconds(500))
             return RecognitionResult(lines: [], barcode: nil)

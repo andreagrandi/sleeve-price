@@ -25,15 +25,38 @@ struct RootView: View {
            let masterID = Int(arguments[flag + 1]) {
             router.push(.result(.master(id: masterID)))
         }
+        // The other screens the screenshot script opens: -openSettings and -openConfirmSearch.
+        let process = ProcessInfo.processInfo
+        if process.hasFlag("-openSettings") {
+            router.push(.settings)
+        }
+        if process.hasFlag("-openConfirmSearch") {
+            router.push(.confirmSearch(Self.screenshotConfirmInput()))
+        }
+        // Pair with -FakeRecognizer slow, so the reading screen stays up for the screenshot.
+        if process.hasFlag("-openReadingCover"), let photo = Self.screenshotCameraPhoto() {
+            router.push(.readingCover(photo))
+        }
         #endif
         _router = State(initialValue: router)
         _cameraModel = State(initialValue: CameraModel.live { image in
             router.push(.readingCover(CapturedPhoto(image: image)))
         })
-        _searchModel = State(initialValue: SearchByTextModel(
+        let searchModel = SearchByTextModel(
             recents: RecentSearchesStore(),
             search: { query throws(DiscogsError) in try await discogsClient.search(query) }
-        ))
+        )
+        #if DEBUG
+        // Opens the search sheet with the fictional album typed in, so no real placeholder text shows.
+        if process.hasFlag("-openSearchByText") {
+            searchModel.artist = "The Velvet Hours"
+            searchModel.title = "Low Tide Radio"
+            // Filled too, because the empty field's placeholder shows a real catalogue number.
+            searchModel.code = "HLP 1042"
+            router.present(.searchByText)
+        }
+        #endif
+        _searchModel = State(initialValue: searchModel)
     }
 
     var body: some View {
@@ -52,7 +75,57 @@ struct RootView: View {
             }
         }
         .environment(router)
+        #if DEBUG
+        .task { await openPickAlbumIfRequested() }
+        #endif
     }
+
+    #if DEBUG
+    /// The Confirm search input for the fictional album, with its bundled cover as the captured photo.
+    private static func screenshotConfirmInput() -> ConfirmSearchInput {
+        ConfirmSearchInput(
+            words: SearchWordCleaner.words(from: FakeCoverReader.screenshotLines),
+            barcode: nil,
+            photo: screenshotCoverPhoto()
+        )
+    }
+
+    /// The bundled Low Tide Radio cover, standing in for a photo the camera took.
+    private static func screenshotCoverPhoto() -> CapturedPhoto? {
+        screenshotCover()?.cgImage.map { CapturedPhoto(image: $0) }
+    }
+
+    /// A 3:4 portrait photo, like the camera's, with the whole sleeve inside the reading screen's frame.
+    private static func screenshotCameraPhoto() -> CapturedPhoto? {
+        guard let cover = screenshotCover() else { return nil }
+        let screen = UIScreen.main.bounds.size
+        // The photo fills the screen height, so one photo point is one screen point and the sides are cropped.
+        let size = CGSize(width: screen.height * 3 / 4, height: screen.height)
+        // The reading frame is at most 300 points wide, with its centre about 46% down the screen.
+        let side = min(300, screen.width - 40)
+        let centre = CGPoint(x: size.width / 2, y: screen.height * 0.46)
+        let image = UIGraphicsImageRenderer(size: size).image { context in
+            UIColor(white: 0.18, alpha: 1).setFill()
+            context.fill(CGRect(origin: .zero, size: size))
+            cover.draw(in: CGRect(x: centre.x - side / 2, y: centre.y - side / 2, width: side, height: side))
+        }
+        return image.cgImage.map { CapturedPhoto(image: $0) }
+    }
+
+    private static func screenshotCover() -> UIImage? {
+        FixtureURLProtocol.directory
+            .flatMap { UIImage(contentsOfFile: $0.appendingPathComponent("low-tide-radio.jpg").path) }
+    }
+
+    /// With -openPickAlbum, runs the search for the fictional album and opens the list of matches.
+    private func openPickAlbumIfRequested() async {
+        guard ProcessInfo.processInfo.hasFlag("-openPickAlbum") else { return }
+        let query = SearchQuery.words(SearchWordCleaner.words(from: FakeCoverReader.screenshotLines))
+        guard let results = try? await search(query),
+              case .pickAlbum(let albums, let code) = SearchRouting.route(results: results, for: query) else { return }
+        router.push(.pickAlbum(albums, code: code))
+    }
+    #endif
 
     private static func makeCoverReader() -> any CoverReader {
         #if DEBUG

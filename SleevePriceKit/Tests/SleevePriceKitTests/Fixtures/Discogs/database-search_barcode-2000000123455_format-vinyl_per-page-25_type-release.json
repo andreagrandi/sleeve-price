@@ -1,0 +1,58 @@
+{
+  "request": {
+    "path": "/database/search",
+    "query": {
+      "barcode": "2000000123455",
+      "type": "release",
+      "format": "Vinyl",
+      "per_page": "25"
+    }
+  },
+  "status": 200,
+  "headers": {
+    "content-type": "application/json",
+    "x-discogs-ratelimit": "60"
+  },
+  "body": {
+    "pagination": {
+      "page": 1,
+      "pages": 1,
+      "per_page": 25,
+      "items": 1,
+      "urls": {}
+    },
+    "results": [
+      {
+        "country": "Europe",
+        "year": "2021",
+        "format": ["Vinyl", "LP", "Album", "Reissue", "Remastered"],
+        "label": ["Harbour Lane Records"],
+        "type": "release",
+        "genre": ["Rock"],
+        "style": ["Soft Rock"],
+        "id": 900100015,
+        "barcode": ["2 000000 123455"],
+        "master_id": 900000001,
+        "master_url": "https://api.discogs.com/masters/900000001",
+        "uri": "/release/900100015-The-Velvet-Hours-Low-Tide-Radio",
+        "catno": "HLP 1042-21",
+        "title": "The Velvet Hours - Low Tide Radio",
+        "thumb": "https://covers.fixtures.invalid/low-tide-radio.jpg",
+        "cover_image": "https://covers.fixtures.invalid/low-tide-radio.jpg",
+        "resource_url": "https://api.discogs.com/releases/900100015",
+        "community": {
+          "want": 410,
+          "have": 620
+        },
+        "format_quantity": 1,
+        "formats": [
+          {
+            "name": "Vinyl",
+            "qty": "1",
+            "descriptions": ["LP", "Album", "Reissue", "Remastered"]
+          }
+        ]
+      }
+    ]
+  }
+}

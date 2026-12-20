@@ -105,7 +105,8 @@ struct CameraView: View {
             .ignoresSafeArea()
             .onGeometryChange(for: CGRect.self) { $0.frame(in: .global) } action: { previewFrame = $0 }
         } else {
-            Color.black.ignoresSafeArea()
+            // No camera, as in the Simulator: a dark grey keeps the guide and controls readable, where black looked empty.
+            Color.sp.surfaceContainerLow.ignoresSafeArea()
         }
     }
 

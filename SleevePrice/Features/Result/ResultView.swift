@@ -13,11 +13,16 @@ struct ResultView: View {
     #endif
 
     init(source: ResultSource, loader: ResultModel.Loader, settings: SettingsStore) {
+        var preferredCountry = settings.preferredCountry
+        #if DEBUG
+        // Opens the result with a country filter applied, for screenshots: -resultCountry UK
+        preferredCountry = ProcessInfo.processInfo.value(afterFlag: "-resultCountry") ?? preferredCountry
+        #endif
         _model = State(initialValue: ResultModel(
             source: source,
             currency: { settings.currency },
             listingSettings: { settings.listingSettings },
-            preferredCountry: settings.preferredCountry,
+            preferredCountry: preferredCountry,
             loader: loader
         ))
     }

@@ -271,7 +271,7 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 			shellPath = /bin/sh;
-			shellScript = "if [ \"$CONFIGURATION\" != \"Debug\" ]; then\n    exit 0\nfi\nDEST=\"$TARGET_BUILD_DIR/$UNLOCALIZED_RESOURCES_FOLDER_PATH/DiscogsFixtures.bundle\"\nrm -rf \"$DEST\"\nmkdir -p \"$DEST\"\ncp \"$SRCROOT\"/SleevePriceKit/Tests/SleevePriceKitTests/Fixtures/Discogs/*.json \"$DEST/\"\n";
+			shellScript = "if [ \"$CONFIGURATION\" != \"Debug\" ]; then\n    exit 0\nfi\nDEST=\"$TARGET_BUILD_DIR/$UNLOCALIZED_RESOURCES_FOLDER_PATH/DiscogsFixtures.bundle\"\nrm -rf \"$DEST\"\nmkdir -p \"$DEST\"\ncp \"$SRCROOT\"/SleevePriceKit/Tests/SleevePriceKitTests/Fixtures/Discogs/*.json \"$DEST/\"\ncp \"$SRCROOT\"/SleevePriceKit/Tests/SleevePriceKitTests/Fixtures/Covers/*.jpg \"$DEST/\"\n";
 		};
 /* End PBXShellScriptBuildPhase section */
 

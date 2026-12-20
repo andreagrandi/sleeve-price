@@ -1,0 +1,80 @@
+{
+  "request": {
+    "path": "/masters/900000001/versions",
+    "query": {
+      "format": "Vinyl",
+      "sort": "released",
+      "sort_order": "asc",
+      "per_page": "50",
+      "page": "1"
+    }
+  },
+  "status": 200,
+  "headers": {
+    "content-type": "application/json",
+    "x-discogs-ratelimit": "60"
+  },
+  "body": {
+    "pagination": {
+      "page": 1,
+      "pages": 1,
+      "per_page": 50,
+      "items": 15,
+      "urls": {}
+    },
+    "filters": {
+      "applied": {
+        "format": ["Vinyl"]
+      },
+      "available": {
+        "label": {
+          "Harbour Lane Records": 7,
+          "Coastline Records": 5,
+          "Hafenlicht": 1,
+          "Seaside Music": 1,
+          "Kustlijn": 1
+        },
+        "country": {
+          "UK": 4,
+          "US": 4,
+          "Europe": 2,
+          "Germany": 1,
+          "Japan": 1,
+          "Netherlands": 1,
+          "Australia": 1,
+          "France": 1
+        },
+        "released": {
+          "1974": 3,
+          "1975": 3,
+          "1978": 1,
+          "1979": 1,
+          "1980": 1,
+          "1984": 1,
+          "1996": 1,
+          "2012": 1,
+          "2015": 1,
+          "2019": 1,
+          "2021": 1
+        }
+      }
+    },
+    "versions": [
+      {"id": 900100001, "label": "Harbour Lane Records", "country": "UK", "title": "Low Tide Radio", "major_formats": ["Vinyl"], "format": "LP, Album, Stereo", "catno": "HLP 1042", "released": "1974", "status": "Accepted", "resource_url": "https://api.discogs.com/releases/900100001", "thumb": "https://covers.fixtures.invalid/low-tide-radio.jpg", "stats": {"community": {"in_wantlist": 1210, "in_collection": 2380}}},
+      {"id": 900100002, "label": "Coastline Records", "country": "US", "title": "Low Tide Radio", "major_formats": ["Vinyl"], "format": "LP, Album, Stereo", "catno": "CL-3301", "released": "1974", "status": "Accepted", "resource_url": "https://api.discogs.com/releases/900100002", "thumb": "https://covers.fixtures.invalid/low-tide-radio.jpg", "stats": {"community": {"in_wantlist": 980, "in_collection": 2110}}},
+      {"id": 900100003, "label": "Hafenlicht", "country": "Germany", "title": "Low Tide Radio", "major_formats": ["Vinyl"], "format": "LP, Album, Stereo", "catno": "HL 66 042", "released": "1974", "status": "Accepted", "resource_url": "https://api.discogs.com/releases/900100003", "thumb": "https://covers.fixtures.invalid/low-tide-radio.jpg", "stats": {"community": {"in_wantlist": 420, "in_collection": 760}}},
+      {"id": 900100004, "label": "Seaside Music", "country": "Japan", "title": "Low Tide Radio", "major_formats": ["Vinyl"], "format": "LP, Album, Stereo", "catno": "SMP-1042", "released": "1975", "status": "Accepted", "resource_url": "https://api.discogs.com/releases/900100004", "thumb": "https://covers.fixtures.invalid/low-tide-radio.jpg", "stats": {"community": {"in_wantlist": 530, "in_collection": 410}}},
+      {"id": 900100005, "label": "Kustlijn", "country": "Netherlands", "title": "Low Tide Radio", "major_formats": ["Vinyl"], "format": "LP, Album, Stereo", "catno": "6410 042", "released": "1975", "status": "Accepted", "resource_url": "https://api.discogs.com/releases/900100005", "thumb": "https://covers.fixtures.invalid/low-tide-radio.jpg", "stats": {"community": {"in_wantlist": 190, "in_collection": 340}}},
+      {"id": 900100006, "label": "Coastline Records", "country": "Australia", "title": "Low Tide Radio", "major_formats": ["Vinyl"], "format": "LP, Album, Stereo", "catno": "CL-3301", "released": "1975", "status": "Accepted", "resource_url": "https://api.discogs.com/releases/900100006", "thumb": "https://covers.fixtures.invalid/low-tide-radio.jpg", "stats": {"community": {"in_wantlist": 150, "in_collection": 220}}},
+      {"id": 900100007, "label": "Harbour Lane Records", "country": "UK", "title": "Low Tide Radio", "major_formats": ["Vinyl"], "format": "LP, Album, Repress, Stereo", "catno": "HLP 1042", "released": "1978", "status": "Accepted", "resource_url": "https://api.discogs.com/releases/900100007", "thumb": "https://covers.fixtures.invalid/low-tide-radio.jpg", "stats": {"community": {"in_wantlist": 310, "in_collection": 890}}},
+      {"id": 900100008, "label": "Harbour Lane Records", "country": "France", "title": "Low Tide Radio", "major_formats": ["Vinyl"], "format": "LP, Album, Reissue, Stereo", "catno": "2310 042", "released": "1979", "status": "Accepted", "resource_url": "https://api.discogs.com/releases/900100008", "thumb": "https://covers.fixtures.invalid/low-tide-radio.jpg", "stats": {"community": {"in_wantlist": 120, "in_collection": 260}}},
+      {"id": 900100009, "label": "Coastline Records", "country": "US", "title": "Low Tide Radio", "major_formats": ["Vinyl"], "format": "LP, Album, Repress", "catno": "CL-3301", "released": "1980", "status": "Accepted", "resource_url": "https://api.discogs.com/releases/900100009", "thumb": "https://covers.fixtures.invalid/low-tide-radio.jpg", "stats": {"community": {"in_wantlist": 260, "in_collection": 1020}}},
+      {"id": 900100010, "label": "Harbour Lane Records", "country": "UK", "title": "Low Tide Radio", "major_formats": ["Vinyl"], "format": "LP, Album, Reissue", "catno": "HLP 1042", "released": "1984", "status": "Accepted", "resource_url": "https://api.discogs.com/releases/900100010", "thumb": "https://covers.fixtures.invalid/low-tide-radio.jpg", "stats": {"community": {"in_wantlist": 240, "in_collection": 710}}},
+      {"id": 900100011, "label": "Coastline Records", "country": "US", "title": "Low Tide Radio", "major_formats": ["Vinyl"], "format": "LP, Album, Reissue, Remastered, 180 Gram", "catno": "CL-3301-R", "released": "1996", "status": "Accepted", "resource_url": "https://api.discogs.com/releases/900100011", "thumb": "https://covers.fixtures.invalid/low-tide-radio.jpg", "stats": {"community": {"in_wantlist": 380, "in_collection": 950}}},
+      {"id": 900100012, "label": "Harbour Lane Records", "country": "Europe", "title": "Low Tide Radio", "major_formats": ["Vinyl"], "format": "LP, Album, Reissue, Remastered, 180 Gram", "catno": "HLP 1042", "released": "2012", "status": "Accepted", "resource_url": "https://api.discogs.com/releases/900100012", "thumb": "https://covers.fixtures.invalid/low-tide-radio.jpg", "stats": {"community": {"in_wantlist": 450, "in_collection": 1240}}},
+      {"id": 900100013, "label": "Harbour Lane Records", "country": "UK", "title": "Low Tide Radio", "major_formats": ["Vinyl"], "format": "LP, Album, Reissue, Remastered, Stereo", "catno": "HLP 1042 RE", "released": "2015", "status": "Accepted", "resource_url": "https://api.discogs.com/releases/900100013", "thumb": "https://covers.fixtures.invalid/low-tide-radio.jpg", "stats": {"community": {"in_wantlist": 330, "in_collection": 870}}},
+      {"id": 900100014, "label": "Coastline Records", "country": "US", "title": "Low Tide Radio", "major_formats": ["Vinyl"], "format": "LP, Album, Reissue, Remastered, Clear", "catno": "CL-3301-50", "released": "2019", "status": "Accepted", "resource_url": "https://api.discogs.com/releases/900100014", "thumb": "https://covers.fixtures.invalid/low-tide-radio.jpg", "stats": {"community": {"in_wantlist": 690, "in_collection": 1530}}},
+      {"id": 900100015, "label": "Harbour Lane Records", "country": "Europe", "title": "Low Tide Radio", "major_formats": ["Vinyl"], "format": "LP, Album, Reissue, Remastered", "catno": "HLP 1042-21", "released": "2021", "status": "Accepted", "resource_url": "https://api.discogs.com/releases/900100015", "thumb": "https://covers.fixtures.invalid/low-tide-radio.jpg", "stats": {"community": {"in_wantlist": 410, "in_collection": 620}}}
+    ]
+  }
+}
