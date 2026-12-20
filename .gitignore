@@ -68,3 +68,6 @@ DerivedData/
 
 # Local Discogs credentials
 Config/Secrets.xcconfig
+
+# App Store upload set, built by scripts/export-app-store-screenshots.sh
+docs/app-store/screenshots/

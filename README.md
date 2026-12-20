@@ -62,7 +62,7 @@ The App Store and website screenshots come from the Simulator, in fixture mode, 
 scripts/capture-screenshots.sh screenshots
 ```
 
-The current set is committed in `screenshots/`. Run the script again after UI changes and commit the new files. The website and App Store Connect use them.
+The current set is committed in `screenshots/`. Run the script again after UI changes and commit the new files. The website uses them, and `scripts/export-app-store-screenshots.sh` turns them into the App Store set described in `docs/app-store/README.md`.
 
 The Simulator has no camera, so `01-camera` and `02-reading-cover` are edited by hand to show a real scan, and the edits live in `screenshots/edited/`. The script never writes there, so a new run does not overwrite them. Where an edited version exists, use it in place of the raw capture. App Store Connect needs the exact size, 1320x2868, so scale any edited image to that before committing it.
 
