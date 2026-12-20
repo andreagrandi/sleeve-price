@@ -4,6 +4,8 @@ import SwiftUI
 struct ReadingCoverView: View {
     @State private var model: ReadingCoverModel
     @State private var beamAtBottom = false
+    @State private var backgroundFrame: CGRect?
+    @State private var scanFrameRect: CGRect?
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     init(model: ReadingCoverModel) {
@@ -14,14 +16,10 @@ struct ReadingCoverView: View {
         ZStack {
             // The photo sits in an overlay, so a photo wider than the screen cannot widen the layout.
             Color.black
-                .overlay {
-                    Image(model.photo.image, scale: 1, label: Text("Captured cover"))
-                        .resizable()
-                        .scaledToFill()
-                        .accessibilityIdentifier("reading.photo")
-                }
+                .overlay { photoLayer }
                 .clipped()
                 .overlay(Color.black.opacity(0.65))
+                .onGeometryChange(for: CGRect.self) { $0.frame(in: .global) } action: { backgroundFrame = $0 }
                 .ignoresSafeArea()
             VStack(spacing: Spacing.xl) {
                 topBar
@@ -40,6 +38,25 @@ struct ReadingCoverView: View {
         .environment(\.colorScheme, .dark)
         .onAppear { model.start() }
         .onDisappear { model.stop() }
+    }
+
+    /// The background ignores safe areas and the scan frame does not, so both are measured globally
+    /// and the frame is moved by the background's origin. Nothing shows until both are known.
+    @ViewBuilder
+    private var photoLayer: some View {
+        let photo = model.photo
+        if let backgroundFrame, let scanFrameRect,
+           let frame = ReadingPhotoLayout.imageFrame(
+               imageSize: CGSize(width: photo.display.width, height: photo.display.height),
+               focus: photo.focus,
+               target: scanFrameRect.offsetBy(dx: -backgroundFrame.minX, dy: -backgroundFrame.minY)
+           ) {
+            Image(photo.display, scale: 1, label: Text("Captured cover"))
+                .resizable()
+                .frame(width: frame.width, height: frame.height)
+                .position(x: frame.midX, y: frame.midY)
+                .accessibilityIdentifier("reading.photo")
+        }
     }
 
     private var topBar: some View {
@@ -79,6 +96,8 @@ struct ReadingCoverView: View {
         .background(Color.black.opacity(0.2))
         .clipShape(Radius.shape(Radius.lg))
         .overlay(Radius.shape(Radius.lg).strokeBorder(Color.sp.accent, lineWidth: 2))
+        // Measured before the padding, so the photo lines up with the visible frame.
+        .onGeometryChange(for: CGRect.self) { $0.frame(in: .global) } action: { scanFrameRect = $0 }
         .padding(.horizontal, Spacing.xl)
         .accessibilityHidden(true)
         .onAppear {

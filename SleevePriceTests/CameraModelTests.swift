@@ -7,7 +7,7 @@ import Testing
 @MainActor
 struct CameraModelTests {
     private final class PhotoLog {
-        var photos: [CGImage] = []
+        var photos: [CapturedPhoto] = []
     }
 
     private func makeModel(
@@ -42,8 +42,20 @@ struct CameraModelTests {
         model.setGuide(CGRect(x: 16, y: 16, width: 32, height: 32), in: CGSize(width: 64, height: 64))
         await model.capture()
         let photo = try #require(log.photos.first)
-        #expect(photo.width == 38)
-        #expect(photo.height == 38)
+        #expect(photo.display.width == 64)
+        #expect(photo.display.height == 64)
+        #expect(photo.recognition.width == 38)
+        #expect(photo.recognition.height == 38)
+        let expectedFocus = try #require(
+            GuideCrop.pixelRect(
+                guide: CGRect(x: 16, y: 16, width: 32, height: 32),
+                previewSize: CGSize(width: 64, height: 64),
+                imageSize: CGSize(width: 64, height: 64),
+                margin: 0
+            )
+        )
+        #expect(photo.focus == expectedFocus)
+        #expect(photo.focus == CGRect(x: 16, y: 16, width: 32, height: 32))
     }
 
     @Test func shutterPhotoIsFullFrameWithoutAGuide() async throws {
@@ -52,8 +64,10 @@ struct CameraModelTests {
         model.setActive(true)
         await model.capture()
         let photo = try #require(log.photos.first)
-        #expect(photo.width == 64)
-        #expect(photo.height == 64)
+        #expect(photo.display.width == 64)
+        #expect(photo.recognition.width == 64)
+        #expect(photo.recognition.height == 64)
+        #expect(photo.focus == CGRect(x: 0, y: 0, width: 64, height: 64))
     }
 
     @Test func shutterPhotoIsFullFrameWhenTheGuideMissesTheImage() async throws {
@@ -63,8 +77,10 @@ struct CameraModelTests {
         model.setGuide(CGRect(x: 500, y: 500, width: 10, height: 10), in: CGSize(width: 64, height: 64))
         await model.capture()
         let photo = try #require(log.photos.first)
-        #expect(photo.width == 64)
-        #expect(photo.height == 64)
+        #expect(photo.display.width == 64)
+        #expect(photo.recognition.width == 64)
+        #expect(photo.recognition.height == 64)
+        #expect(photo.focus == CGRect(x: 0, y: 0, width: 64, height: 64))
     }
 
     @Test func pickedPhotoIsNeverCropped() async throws {
@@ -74,8 +90,10 @@ struct CameraModelTests {
         let data = try pngData()
         await model.usePickedPhoto { data }
         let photo = try #require(log.photos.first)
-        #expect(photo.width == 64)
-        #expect(photo.height == 64)
+        #expect(photo.display.width == 64)
+        #expect(photo.recognition.width == 64)
+        #expect(photo.recognition.height == 64)
+        #expect(photo.focus == CGRect(x: 0, y: 0, width: 64, height: 64))
     }
 
     @Test func secondTapDuringCaptureIsIgnored() async {
@@ -110,7 +128,7 @@ struct CameraModelTests {
                 bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue
             )?.makeImage()
         )
-        model.use(photo: image)
+        model.use(photo: CapturedPhoto(image: image))
         #expect(log.photos.count == 1)
     }
 

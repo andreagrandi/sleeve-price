@@ -59,7 +59,7 @@ struct ConfirmSearchView: View {
     private var capturedCover: some View {
         HStack(spacing: Spacing.lg) {
             if let photo = model.photo {
-                Image(photo.image, scale: 1, label: Text("Captured cover"))
+                Image(photo.recognition, scale: 1, label: Text("Captured cover"))
                     .resizable()
                     .scaledToFill()
                     .frame(width: 80, height: 80)

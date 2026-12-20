@@ -39,8 +39,8 @@ struct RootView: View {
         }
         #endif
         _router = State(initialValue: router)
-        _cameraModel = State(initialValue: CameraModel.live { image in
-            router.push(.readingCover(CapturedPhoto(image: image)))
+        _cameraModel = State(initialValue: CameraModel.live { photo in
+            router.push(.readingCover(photo))
         })
         let searchModel = SearchByTextModel(
             recents: RecentSearchesStore(),
@@ -101,21 +101,24 @@ struct RootView: View {
         screenshotCover()?.cgImage.map { CapturedPhoto(image: $0) }
     }
 
-    /// A 3:4 portrait photo, like the camera's, with the whole sleeve inside the reading screen's frame.
+    /// A 3:4 portrait photo, like the camera's, with the cover as the focus the reading screen frames.
     private static func screenshotCameraPhoto() -> CapturedPhoto? {
         guard let cover = screenshotCover() else { return nil }
         let screen = UIScreen.main.bounds.size
-        // The photo fills the screen height, so one photo point is one screen point and the sides are cropped.
-        let size = CGSize(width: screen.height * 3 / 4, height: screen.height)
-        // The reading frame is at most 300 points wide, with its centre about 46% down the screen.
+        // Twice the screen height, so the photo still covers the screen once the cover is moved onto the frame.
+        let size = CGSize(width: screen.height * 2 * 3 / 4, height: screen.height * 2)
         let side = min(300, screen.width - 40)
-        let centre = CGPoint(x: size.width / 2, y: screen.height * 0.46)
+        let rect = CGRect(x: (size.width - side) / 2, y: (size.height - side) / 2, width: side, height: side)
         let image = UIGraphicsImageRenderer(size: size).image { context in
             UIColor(white: 0.18, alpha: 1).setFill()
             context.fill(CGRect(origin: .zero, size: size))
-            cover.draw(in: CGRect(x: centre.x - side / 2, y: centre.y - side / 2, width: side, height: side))
+            cover.draw(in: rect)
         }
-        return image.cgImage.map { CapturedPhoto(image: $0) }
+        // cgImage is in pixels, so the point rect is scaled by the renderer's scale.
+        let scale = image.scale
+        let focus = CGRect(x: rect.minX * scale, y: rect.minY * scale, width: rect.width * scale, height: rect.height * scale)
+        guard let display = image.cgImage, let recognition = display.cropping(to: focus) else { return nil }
+        return CapturedPhoto(display: display, recognition: recognition, focus: focus)
     }
 
     private static func screenshotCover() -> UIImage? {
