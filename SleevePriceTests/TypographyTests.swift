@@ -60,5 +60,25 @@ struct TypographyTests {
         #expect(style.size == SPTextStyle.labelMd.size)
         #expect(style.weight == SPTextStyle.labelMd.weight)
         #expect(style.design == SPTextStyle.labelMd.design)
+        #expect(style.relativeTo == SPTextStyle.labelMd.relativeTo)
+    }
+
+    @Test func everyStyleScalesWithTheClosestSystemTextStyle() {
+        let expected: [(SPTextStyle, Font.TextStyle)] = [
+            (.displayLg, .largeTitle), (.displayLgMobile, .largeTitle),
+            (.headlineLg, .title), (.headlineLgMobile, .title2), (.headlineMd, .title3),
+            (.titleLg, .title3), (.titleMd, .headline),
+            (.bodyLg, .body), (.bodyMd, .subheadline),
+            (.labelLg, .callout), (.labelMd, .footnote), (.labelSm, .caption), (.monoSm, .caption)
+        ]
+        #expect(expected.count == SPTextStyle.all.count)
+        for (style, textStyle) in expected {
+            #expect(style.relativeTo == textStyle, "\(style.name) scales with the wrong text style")
+        }
+    }
+
+    @Test func fontScaleOfOneKeepsTheDesignSize() {
+        #expect(SPTextStyle.bodyLg.font(scale: 1) == SPTextStyle.bodyLg.font)
+        #expect(SPTextStyle.bodyLg.font(scale: 2) == Font.system(size: 32, weight: .regular, design: .default))
     }
 }

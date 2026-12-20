@@ -59,6 +59,10 @@ struct RootView: View {
         _searchModel = State(initialValue: searchModel)
     }
 
+    /// Text grows up to the largest standard size. The accessibility sizes above it break the settings rows,
+    /// the screen titles and the result layout, so they render at this size. A sheet does not inherit it.
+    private static let textSizes = ...DynamicTypeSize.xxxLarge
+
     var body: some View {
         NavigationStack(path: $router.path) {
             CameraView(model: cameraModel)
@@ -72,9 +76,11 @@ struct RootView: View {
             switch sheet {
             case .searchByText:
                 SearchByTextView(model: searchModel)
+                    .dynamicTypeSize(Self.textSizes)
             }
         }
         .environment(router)
+        .dynamicTypeSize(Self.textSizes)
         #if DEBUG
         .task { await openPickAlbumIfRequested() }
         #endif
