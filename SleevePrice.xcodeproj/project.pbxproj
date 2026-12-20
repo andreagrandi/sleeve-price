@@ -116,6 +116,7 @@
 			isa = PBXNativeTarget;
 			buildConfigurationList = AA0000000000000000000A01 /* Build configuration list for PBXNativeTarget "SleevePrice" */;
 			buildPhases = (
+				AA0000000000000000000722 /* Check Discogs credentials (Release only) */,
 				AA0000000000000000000701 /* Sources */,
 				AA0000000000000000000601 /* Frameworks */,
 				AA0000000000000000000711 /* Resources */,
@@ -254,6 +255,25 @@
 /* End PBXResourcesBuildPhase section */
 
 /* Begin PBXShellScriptBuildPhase section */
+		AA0000000000000000000722 /* Check Discogs credentials (Release only) */ = {
+			isa = PBXShellScriptBuildPhase;
+			alwaysOutOfDate = 1;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			inputFileListPaths = (
+			);
+			inputPaths = (
+			);
+			name = "Check Discogs credentials (Release only)";
+			outputFileListPaths = (
+			);
+			outputPaths = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+			shellPath = /bin/sh;
+			shellScript = "if [ \"$CONFIGURATION\" != \"Release\" ]; then\n    exit 0\nfi\nstatus=0\nif [ -z \"$DISCOGS_CONSUMER_KEY\" ]; then\n    echo \"error: DISCOGS_CONSUMER_KEY is empty. Add it to Config/Secrets.xcconfig before building Release.\"\n    status=1\nfi\nif [ -z \"$DISCOGS_CONSUMER_SECRET\" ]; then\n    echo \"error: DISCOGS_CONSUMER_SECRET is empty. Add it to Config/Secrets.xcconfig before building Release.\"\n    status=1\nfi\nexit $status\n";
+		};
 		AA0000000000000000000721 /* Copy Discogs fixtures (Debug only) */ = {
 			isa = PBXShellScriptBuildPhase;
 			alwaysOutOfDate = 1;

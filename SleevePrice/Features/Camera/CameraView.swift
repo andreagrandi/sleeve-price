@@ -51,14 +51,12 @@ struct CameraView: View {
         .onChange(of: scenePhase) { _, phase in
             if phase == .active {
                 model.refreshAccess()
-                Task { await model.refreshLatestPhoto() }
             }
         }
         .onChange(of: pickedItem) { _, item in
             Task { await loadPickedPhoto(item) }
         }
         .task { await model.requestAccessIfNeeded() }
-        .task { await model.refreshLatestPhoto() }
     }
 
     private var deniedView: some View {
@@ -217,18 +215,10 @@ struct CameraView: View {
     }
 
     private var libraryLabel: some View {
-        Group {
-            if let thumbnail = model.latestPhoto {
-                Image(uiImage: thumbnail)
-                    .resizable()
-                    .scaledToFill()
-            } else {
-                Image(systemName: "photo.on.rectangle")
-                    .font(.system(size: 22))
-                    .foregroundStyle(Color.sp.onSurface)
-            }
-        }
-        .frame(width: 48, height: 48)
+        Image(systemName: "photo.on.rectangle")
+            .font(.system(size: 22))
+            .foregroundStyle(Color.sp.onSurface)
+            .frame(width: 48, height: 48)
         .background(Color.sp.surfaceContainerHigh)
         .clipShape(Radius.shape(Radius.md))
         .overlay(Radius.shape(Radius.md).stroke(Color.sp.outlineVariant, lineWidth: 2))

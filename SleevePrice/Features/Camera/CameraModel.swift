@@ -45,11 +45,9 @@ final class CameraModel {
     private(set) var accessStatus: CameraAccessStatus
     private(set) var isTorchOn = false
     private(set) var isCapturing = false
-    private(set) var latestPhoto: UIImage?
 
     private let service: any CaptureService
     private let access: any CameraAccess
-    private let latestPhotoSource: any LatestPhotoThumbnail
     private let onPhoto: @MainActor (CapturedPhoto) -> Void
     private var isActive = false
     private var isRunning = false
@@ -58,12 +56,10 @@ final class CameraModel {
     init(
         service: any CaptureService,
         access: any CameraAccess,
-        latestPhoto: any LatestPhotoThumbnail = NoLatestPhoto(),
         onPhoto: @escaping @MainActor (CapturedPhoto) -> Void
     ) {
         self.service = service
         self.access = access
-        latestPhotoSource = latestPhoto
         self.onPhoto = onPhoto
         accessStatus = access.status
     }
@@ -77,9 +73,9 @@ final class CameraModel {
         }
         #endif
         #if targetEnvironment(simulator)
-        return CameraModel(service: FakeCaptureService(), access: FakeCameraAccess(status: .authorized), latestPhoto: PhotoKitLatestPhoto(), onPhoto: onPhoto)
+        return CameraModel(service: FakeCaptureService(), access: FakeCameraAccess(status: .authorized), onPhoto: onPhoto)
         #else
-        return CameraModel(service: AVCaptureService(), access: AVCameraAccess(), latestPhoto: PhotoKitLatestPhoto(), onPhoto: onPhoto)
+        return CameraModel(service: AVCaptureService(), access: AVCameraAccess(), onPhoto: onPhoto)
         #endif
     }
 
@@ -141,11 +137,6 @@ final class CameraModel {
     func usePickedPhoto(load: () async throws -> Data?) async {
         guard let data = try? await load(), let image = try? decodeImage(data: data) else { return }
         use(photo: CapturedPhoto(image: image))
-    }
-
-    /// Updates the library button thumbnail, if the user already allows photo access.
-    func refreshLatestPhoto() async {
-        latestPhoto = await latestPhotoSource.load()
     }
 
     /// The one way a photo enters recognition, shared by the shutter and the library picker.
