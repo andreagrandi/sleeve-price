@@ -1,9 +1,20 @@
 name: CI
 
+# Changes only to the website, docs or mockups cannot affect the app, so they skip
+# this workflow. The website has its own workflow.
 on:
   pull_request:
+    paths-ignore: &app-unaffected
+      - "website/**"
+      - "docs/**"
+      - "ui-mockups/**"
+      - "screenshots/**"
+      - "prd.md"
+      - "LICENSE"
+      - ".github/workflows/website.yml"
   push:
     branches: [master]
+    paths-ignore: *app-unaffected
 
 concurrency:
   group: ci-${{ github.ref }}
@@ -13,6 +24,23 @@ permissions:
   contents: read
 
 jobs:
+  # The package tests take seconds, but on the Simulator they waited about two
+  # minutes for it to boot. On a second runner with swift test they finish
+  # while the app job is still building.
+  package:
+    name: Package tests
+    runs-on: macos-26
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Select Xcode from README.md
+        run: .github/scripts/select-xcode.sh
+
+      - name: Package tests
+        working-directory: SleevePriceKit
+        run: swift test
+
   test:
     name: Build and test
     runs-on: macos-26
@@ -23,24 +51,8 @@ jobs:
     steps:
       - uses: actions/checkout@v7
 
-      # README.md is the single source for the Xcode version, so the
-      # workflow reads it from there instead of repeating it.
       - name: Select Xcode from README.md
-        run: |
-          version=$(sed -n 's/^- Xcode \([0-9][0-9.]*\)$/\1/p' README.md | head -n 1)
-          if [ -z "$version" ]; then
-            echo "::error file=README.md::No '- Xcode <version>' line found in README.md"
-            exit 1
-          fi
-          app="/Applications/Xcode_${version}.app"
-          if [ ! -d "$app" ]; then
-            echo "::error::Xcode $version from README.md is not installed on this runner. Installed versions:"
-            ls -d /Applications/Xcode_*.app
-            exit 1
-          fi
-          sudo xcode-select -s "$app/Contents/Developer"
-          xcodebuild -version
-          echo "XCODE_VERSION=$version" >> "$GITHUB_ENV"
+        run: .github/scripts/select-xcode.sh
 
       # The runner has the same device name on several iOS runtimes, so pick
       # the newest one by UDID. The boot runs while the code compiles, and
@@ -74,19 +86,6 @@ jobs:
           key: xcode-${{ runner.arch }}-${{ env.XCODE_VERSION }}-${{ github.sha }}
           restore-keys: xcode-${{ runner.arch }}-${{ env.XCODE_VERSION }}-
 
-      # Both test steps build for the same Simulator into the same DerivedData,
-      # so the app build reuses the package and the SDK modules.
-      - name: Package tests
-        working-directory: SleevePriceKit
-        run: |
-          xcodebuild test \
-            -scheme SleevePriceKit \
-            -destination "platform=iOS Simulator,id=${SIMULATOR_UDID}" \
-            -derivedDataPath "../${DERIVED_DATA}" \
-            -resultBundlePath ../build/SleevePriceKit.xcresult \
-            COMPILER_INDEX_STORE_ENABLE=NO \
-            COMPILATION_CACHE_ENABLE_CACHING=YES
-
       - name: App tests
         run: |
           xcodebuild test \
@@ -116,25 +115,3 @@ jobs:
           name: xcresult
           path: build/*.xcresult
           if-no-files-found: ignore
-
-  website:
-    name: Build website
-    runs-on: ubuntu-latest
-    timeout-minutes: 10
-    steps:
-      - uses: actions/checkout@v7
-
-      - name: Set up Node.js
-        uses: actions/setup-node@v7
-        with:
-          node-version: 24
-          cache: npm
-          cache-dependency-path: website/package-lock.json
-
-      - name: Install dependencies
-        working-directory: website
-        run: npm ci
-
-      - name: Build website
-        working-directory: website
-        run: npm run build
