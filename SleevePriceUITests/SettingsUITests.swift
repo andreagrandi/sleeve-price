@@ -42,8 +42,12 @@ final class SettingsUITests: XCTestCase {
         about.tap()
         app.expectText("about.title")
         // MARKETING_VERSION in project.pbxproj.
-        XCTAssertEqual(app.staticTexts["about.version.value"].label, "1.0")
-        XCTAssertTrue(app.staticTexts["about.build.value"].exists)
+        XCTAssertTrue(app.staticTexts["about.version"].label.hasPrefix("Version 1.0 ("))
+        XCTAssertTrue(app.buttons["about.website"].exists)
+        XCTAssertTrue(app.buttons["about.sourceCode"].exists)
+        let author = app.buttons["about.author"]
+        scrollTo(author, in: app)
+        XCTAssertEqual(author.label, "Made with love by Andrea Grandi")
 
         app.tapButton("about.privacyPolicy")
         let safari = XCUIApplication(bundleIdentifier: "com.apple.SafariViewService")
@@ -54,6 +58,8 @@ final class SettingsUITests: XCTestCase {
         )
         let close = safari.buttons["Close"].exists ? safari.buttons["Close"] : safari.buttons["Done"]
         close.tap()
+        // The About buttons exist under the Safari view, so wait for Safari to go before tapping back.
+        XCTAssertTrue(close.disappears(timeout: 10), "Safari view did not close")
         XCTAssertTrue(app.buttons["about.privacyPolicy"].appears(timeout: 10))
         app.tapButton("header.back")
         app.expectText("settings.title")
