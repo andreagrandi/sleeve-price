@@ -1,10 +1,238 @@
 ---
+// Every claim here must match the app and prd.md sections 4 and 5. Images show only the fictional album from #134.
 import BaseLayout from '../layouts/BaseLayout.astro';
+import AppStoreButton from '../components/AppStoreButton.astro';
+import WaveDivider from '../components/WaveDivider.astro';
+import { APP_STORE_URL } from '../config';
+
+const steps = [
+  {
+    title: 'Scan the sleeve or the barcode.',
+    text: 'Take a photo of the front cover, or of the barcode on the back. The same button reads both.',
+  },
+  {
+    title: 'Confirm the search.',
+    text: 'Check the words read from the cover, remove or edit any of them, then search Discogs for vinyl pressings.',
+  },
+  {
+    title: 'See the price and every pressing.',
+    text: 'See the lowest listed price, then every pressing with its country, year, label, catalogue number and own price.',
+  },
+];
+
+// Screens are 660x1434. Detail crops keep their source size, so each one carries its own dimensions.
+const features = [
+  {
+    title: 'Reads covers and barcodes on your iPhone.',
+    text: "Apple's Vision framework reads the text on the cover and EAN or UPC barcodes on your iPhone. The photo is never uploaded. If a barcode matches one pressing, the app goes straight to it.",
+    screen: { src: '/images/screens/camera.webp', alt: 'The Sleeve Price camera screen framing a record sleeve' },
+    detail: {
+      src: '/images/details/cover-frame.webp',
+      alt: 'Close-up of the scan frame around the sleeve, with the hint "Cover or barcode"',
+      width: 1120,
+      height: 1270,
+      size: 'w-40 md:w-48',
+    },
+  },
+  {
+    title: 'Lowest price at a glance.',
+    text: 'See the lowest listed price across all vinyl pressings, how many copies are for sale and across how many pressings. Shipping is not included.',
+    screen: { src: '/images/screens/result.webp', alt: 'The Sleeve Price result screen for Low Tide Radio by The Velvet Hours' },
+    detail: {
+      src: '/images/details/result-price.webp',
+      alt: 'Close-up of the price card: from €13, 70 vinyl copies for sale across 9 pressings',
+      width: 1280,
+      height: 650,
+      size: 'w-64 md:w-72',
+    },
+  },
+  {
+    title: 'Every pressing, priced on its own.',
+    text: 'Each vinyl pressing shows its country, year, label, catalogue number, its lowest listed price and how many copies are for sale.',
+    screen: { src: '/images/screens/result.webp', alt: 'The list of pressings on the Sleeve Price result screen' },
+    detail: {
+      src: '/images/details/pressing-row.webp',
+      alt: 'Close-up of one pressing: UK 1974, Harbour Lane Records, HLP 1042, from €39, 6 for sale',
+      width: 1230,
+      height: 270,
+      size: 'w-64 md:w-72',
+    },
+  },
+  {
+    title: 'Filter down to the pressing in your hand.',
+    text: 'Narrow the list by country of pressing and year, or show only pressings with copies for sale.',
+    screen: { src: '/images/screens/result-filtered.webp', alt: 'The Sleeve Price result screen filtered to UK pressings' },
+    detail: {
+      src: '/images/details/filter-chips.webp',
+      alt: 'Close-up of the filters: country of pressing set to UK, year, and for sale only',
+      width: 1260,
+      height: 150,
+      size: 'w-64 md:w-72',
+    },
+  },
+  {
+    title: 'Opens Discogs listings already filtered.',
+    text: 'Tap a pressing to open its Discogs listings with your minimum condition, ships-from country and currency already set. Condition and seller country filter the Discogs page, where you also see shipping costs.',
+    screen: { src: '/images/screens/settings.webp', alt: 'The Sleeve Price settings screen' },
+    detail: {
+      src: '/images/details/discogs-settings.webp',
+      alt: 'Close-up of the currency, minimum condition and ships from settings',
+      width: 1260,
+      height: 660,
+      size: 'w-64 md:w-72',
+    },
+  },
+  {
+    title: 'Type instead when a sleeve has no text.',
+    text: 'Search by artist and title, or by barcode or catalogue number. Your last 10 searches stay on your iPhone for a quick repeat.',
+    screen: { src: '/images/screens/search-by-text.webp', alt: 'The Sleeve Price search by text screen' },
+    detail: {
+      src: '/images/details/search-fields.webp',
+      alt: 'Close-up of the artist, title and barcode or catalogue number fields',
+      width: 1260,
+      height: 720,
+      size: 'w-64 md:w-72',
+    },
+  },
+];
 ---
 
-<BaseLayout title="Sleeve Price: scan a sleeve, check the price" description="Point your iPhone camera at a record sleeve or its barcode to see the lowest Discogs price and every vinyl pressing.">
-  <section class="mx-auto max-w-6xl px-gutter-md py-section md:px-page-margin">
-    <h1 class="font-display text-display-lg-mobile md:text-display-lg">Sleeve Price</h1>
-    <p class="mt-gutter-md font-body text-body-lg">Point your phone at a record sleeve and see what it sells for.</p>
+<BaseLayout
+  title="Sleeve Price: scan a sleeve, check the price"
+  description="Take a photo of a record sleeve or its barcode with your iPhone to see the lowest listed price on Discogs and every vinyl pressing."
+>
+  <section class="mx-auto max-w-6xl px-gutter-md py-gutter-xl md:px-page-margin md:py-section">
+    <div class="grid grid-cols-1 items-center gap-gutter-xl lg:grid-cols-12">
+      <div class="flex flex-col items-start gap-gutter-md md:gap-gutter-lg lg:col-span-6">
+        <span
+          class="inline-flex items-center rounded-full border-2 border-deep-teal bg-tertiary px-gutter-md py-gutter-xs font-label text-label-sm text-on-tertiary"
+        >
+          iPhone app for vinyl collectors
+        </span>
+        <h1 class="font-display text-display-lg-mobile text-balance text-on-surface md:text-display-lg">
+          Scan a sleeve. Check the price.
+        </h1>
+        <p class="max-w-prose font-body text-body-md text-pretty text-on-surface md:text-body-lg">
+          Take a photo of a record sleeve or its barcode with your iPhone to see the lowest listed price on Discogs and
+          every vinyl pressing with its own price.
+        </p>
+        <AppStoreButton class="px-gutter-lg py-gutter-md text-label-lg" badgeClass="h-12" />
+      </div>
+
+      <div class="flex items-center justify-center gap-gutter-lg lg:col-span-6 lg:justify-end">
+        <div
+          class="hidden w-40 shrink-0 flex-col gap-gutter-sm rounded-lg border-2 border-deep-teal bg-surface-container p-gutter-sm md:flex"
+        >
+          <img
+            src="/images/app-icon.png"
+            alt="The Sleeve Price app icon"
+            width="512"
+            height="512"
+            class="aspect-square w-full rounded-md"
+          />
+          <span class="text-center font-mono text-mono-sm text-on-surface">SLEEVE PRICE · iOS</span>
+        </div>
+        <div class="rounded-xl border-2 border-deep-teal bg-surface-dark p-gutter-md">
+          <img
+            src="/images/screens/result.webp"
+            alt="The Sleeve Price result screen: Low Tide Radio by The Velvet Hours, from €13, with a list of pressings"
+            width="660"
+            height="1434"
+            fetchpriority="high"
+            class="w-56 rounded-xl border-2 border-cream md:w-64"
+          />
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <WaveDivider />
+
+  <section class="mx-auto max-w-6xl px-gutter-md py-gutter-xl md:px-page-margin md:py-section">
+    <h2 class="mb-gutter-lg font-headline text-headline-lg-mobile text-on-surface md:mb-gutter-xl md:text-headline-lg">
+      How it works
+    </h2>
+    <ol class="grid grid-cols-1 items-stretch gap-gutter-md md:grid-cols-3 md:gap-gutter-lg">
+      {
+        steps.map(({ title, text }, index) => (
+          <li class="flex h-full flex-col gap-gutter-md rounded-lg border-2 border-deep-teal bg-surface-container p-gutter-lg text-on-surface-container">
+            <span
+              class="inline-flex h-9 w-9 items-center justify-center rounded-full border-2 border-deep-teal bg-tertiary font-headline text-label-lg text-on-tertiary"
+              aria-hidden="true"
+            >
+              {index + 1}
+            </span>
+            <h3 class="font-headline text-headline-sm">{title}</h3>
+            <p class="font-body text-body-md text-pretty">{text}</p>
+          </li>
+        ))
+      }
+    </ol>
+  </section>
+
+  <WaveDivider />
+
+  <section
+    class="mx-auto flex max-w-6xl flex-col gap-gutter-xl px-gutter-md py-gutter-xl md:gap-section md:px-page-margin md:py-section"
+  >
+    {
+      features.map(({ title, text, screen, detail }, index) => (
+        <div class="grid grid-cols-1 items-center gap-gutter-lg lg:grid-cols-12 lg:gap-gutter-xl">
+          <div
+            class:list={[
+              'flex flex-col items-center justify-center gap-gutter-md rounded-lg border-2 border-deep-teal bg-surface-dark p-gutter-lg md:flex-row md:gap-0 md:p-gutter-xl lg:col-span-7',
+              index % 2 === 1 && 'lg:order-2',
+            ]}
+          >
+            <img
+              src={screen.src}
+              alt={screen.alt}
+              width="660"
+              height="1434"
+              loading="lazy"
+              decoding="async"
+              class="w-48 shrink-0 rounded-xl border-2 border-cream md:w-52"
+            />
+            <div class="hidden h-0.5 w-10 shrink-0 bg-mint-surface md:block" aria-hidden="true" />
+            <img
+              src={detail.src}
+              alt={detail.alt}
+              width={detail.width}
+              height={detail.height}
+              loading="lazy"
+              decoding="async"
+              class:list={['h-auto shrink-0 rounded-lg border-2 border-tertiary bg-app-bg', detail.size]}
+            />
+          </div>
+          <div class="flex min-w-0 flex-col gap-gutter-sm md:gap-gutter-md lg:col-span-5">
+            <h3 class="font-headline text-headline-sm text-balance text-on-surface md:text-headline-md">{title}</h3>
+            <p class="font-body text-body-md text-pretty text-on-surface md:text-body-lg">{text}</p>
+          </div>
+        </div>
+      ))
+    }
+  </section>
+
+  <section class="mx-auto max-w-6xl px-gutter-md pb-gutter-xl md:px-page-margin md:pb-section">
+    <div
+      class="flex flex-col items-start justify-between gap-gutter-md rounded-lg border-2 border-deep-teal bg-surface-container p-gutter-lg md:flex-row md:items-center md:gap-gutter-lg md:p-gutter-xl"
+    >
+      <p class="font-body text-body-md text-on-surface md:text-body-lg">
+        Photos are read on your iPhone and never uploaded. No account, no analytics, no tracking.
+      </p>
+      <a href="/privacy/" class="shrink-0 font-label text-label-lg text-on-surface underline">Read the privacy policy</a>
+    </div>
+  </section>
+
+  <section
+    class="mx-auto flex max-w-6xl flex-col items-center gap-gutter-md px-gutter-md pb-gutter-xl text-center md:gap-gutter-lg md:px-page-margin md:pb-section"
+  >
+    <h2 class="font-headline text-headline-lg-mobile text-balance text-on-surface md:text-headline-lg">
+      Ready for your next crate dig?
+    </h2>
+    <p class="max-w-prose font-body text-body-md text-pretty text-on-surface md:text-body-lg">
+      Scan a sleeve. Check the price. {APP_STORE_URL ? 'Download Sleeve Price for iPhone.' : 'Sleeve Price is coming soon to iPhone.'}
+    </p>
+    <AppStoreButton class="px-gutter-lg py-gutter-md text-label-lg" badgeClass="h-12" />
   </section>
 </BaseLayout>
