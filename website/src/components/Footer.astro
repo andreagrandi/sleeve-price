@@ -1,11 +1,12 @@
 ---
-import { APP_STORE_URL } from '../config';
+import { APP_STORE_URL, SOURCE_CODE_URL } from '../config';
 import WaveDivider from './WaveDivider.astro';
 
 const year = new Date().getFullYear();
 const links = [
   { href: '/about/', label: 'About' },
   { href: '/privacy/', label: 'Privacy' },
+  { href: SOURCE_CODE_URL, label: 'Source code' },
   ...(APP_STORE_URL ? [{ href: APP_STORE_URL, label: 'App Store' }] : []),
 ];
 ---
@@ -13,22 +14,27 @@ const links = [
 <WaveDivider />
 <footer class="w-full bg-surface-dark text-on-surface-dark">
   <div
-    class="mx-auto flex max-w-6xl flex-col gap-gutter-md px-gutter-md py-gutter-lg md:flex-row md:items-center md:justify-between md:gap-gutter-lg md:px-page-margin md:py-gutter-xl"
+    class="mx-auto flex max-w-6xl flex-col gap-gutter-md px-gutter-md py-gutter-lg md:gap-gutter-lg md:px-page-margin md:py-gutter-xl"
   >
-    <div class="flex flex-col gap-gutter-xs">
-      <span class="font-headline text-headline-sm text-on-surface-dark">Sleeve Price</span>
-      <span class="font-body text-label-sm text-on-surface-dark">
-        Data provided by <a href="https://www.discogs.com" class="underline">Discogs</a> · © {year} Sleeve Price
-      </span>
+    <div class="flex flex-col gap-gutter-md md:flex-row md:items-center md:justify-between md:gap-gutter-lg">
+      <div class="flex flex-col gap-gutter-xs">
+        <span class="font-headline text-headline-sm text-on-surface-dark">Sleeve Price</span>
+        <span class="font-body text-label-sm text-on-surface-dark">
+          Data provided by <a href="https://www.discogs.com" class="underline">Discogs</a> · © {year} Sleeve Price
+        </span>
+      </div>
+      <nav aria-label="Footer" class="flex flex-wrap items-center gap-x-gutter-lg gap-y-gutter-sm">
+        {
+          links.map(({ href, label }) => (
+            <a href={href} class="font-label text-label-lg text-on-surface-dark hover:underline">
+              {label}
+            </a>
+          ))
+        }
+      </nav>
     </div>
-    <nav aria-label="Footer" class="flex items-center gap-gutter-lg">
-      {
-        links.map(({ href, label }) => (
-          <a href={href} class="font-label text-label-lg text-on-surface-dark hover:underline">
-            {label}
-          </a>
-        ))
-      }
-    </nav>
+    <p class="font-body text-label-sm text-on-surface-dark opacity-80">
+      Sleeve Price uses the Discogs API but is not affiliated with, sponsored or endorsed by Discogs.
+    </p>
   </div>
 </footer>

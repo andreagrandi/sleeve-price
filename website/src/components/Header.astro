@@ -13,10 +13,13 @@ const links = [
     class="mx-auto flex max-w-6xl items-center justify-between gap-gutter-sm px-gutter-md py-gutter-md md:gap-gutter-lg md:px-page-margin"
   >
     <a href="/" class="flex shrink-0 items-center gap-gutter-sm">
+      <!-- The artwork fills about three quarters of the icon, so the image is drawn larger than its slot and pulled in with negative margins. -->
       <img
         src="/images/app-icon.png"
         alt="Sleeve Price app icon"
-        class="h-8 w-8 rounded-md border-2 border-deep-teal object-cover md:h-10 md:w-10"
+        width="512"
+        height="512"
+        class="-m-1.5 h-11 w-11 md:-m-2 md:h-14 md:w-14"
       />
       <span class="font-headline text-label-lg font-extrabold text-on-surface md:text-headline-sm">Sleeve Price</span>
     </a>
