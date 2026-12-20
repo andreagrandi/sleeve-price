@@ -1,10 +1,89 @@
 ---
+// The maker details come from andreagrandi.it and the user. Do not add biography facts they have not given.
 import BaseLayout from '../layouts/BaseLayout.astro';
+import { SOURCE_CODE_URL } from '../config';
+
+const makerLinks = [
+  { href: 'https://www.andreagrandi.it', label: 'Website' },
+  { href: 'https://mastodon.social/@andreagrandi', label: 'Mastodon' },
+  { href: SOURCE_CODE_URL, label: 'Source code' },
+  { href: 'mailto:info@sleeveprice.app', label: 'Email' },
+];
 ---
 
-<BaseLayout title="About Sleeve Price" description="Who makes Sleeve Price, the iPhone app that prices vinyl records from a photo of the sleeve.">
-  <section class="mx-auto max-w-6xl px-gutter-md py-section md:px-page-margin">
-    <h1 class="font-display text-display-lg-mobile md:text-display-lg">About</h1>
-    <p class="mt-gutter-md font-body text-body-lg">Sleeve Price is an iOS app for record collectors.</p>
-  </section>
+<BaseLayout
+  title="About Sleeve Price"
+  description="Why Sleeve Price exists and who makes it: an iPhone app that finds a vinyl record's Discogs price from a photo of the sleeve or barcode."
+  canonicalPath="/about/"
+>
+  <div class="mx-auto flex w-full max-w-4xl flex-col gap-gutter-xl px-gutter-md py-gutter-xl md:gap-section md:px-page-margin md:py-section">
+    <section class="flex flex-col gap-gutter-md md:gap-gutter-lg">
+      <span
+        class="inline-flex items-center self-start rounded-full border-2 border-deep-teal bg-tertiary px-gutter-md py-gutter-xs font-label text-label-sm text-on-tertiary"
+      >
+        About the app
+      </span>
+      <h1 class="text-balance font-display text-display-lg-mobile text-on-surface md:text-display-lg">
+        Built for digging through crates, not typing into tiny search bars.
+      </h1>
+      <div
+        class="flex flex-col gap-gutter-md rounded-lg border-2 border-deep-teal bg-surface-container p-gutter-md md:p-gutter-xl"
+      >
+        <p class="text-pretty font-body text-body-md text-on-surface md:text-body-lg">
+          Checking prices while digging through record crates at shops and flea markets is slow. You pull a record out
+          of a tight wooden bin, balance it on one arm, and try to type an artist name, album title and catalogue number
+          into a browser tab with one thumb.
+        </p>
+        <p class="text-pretty font-body text-body-md text-on-surface md:text-body-lg">
+          Sleeve Price shortens that moment to a single glance. Point your iPhone camera at the sleeve or the barcode,
+          confirm the search, and see the lowest listed vinyl price on Discogs alongside every pressing.
+        </p>
+      </div>
+    </section>
+
+    <section class="flex flex-col gap-gutter-md md:gap-gutter-lg" aria-labelledby="maker-heading">
+      <h2 id="maker-heading" class="font-headline text-headline-lg-mobile text-on-surface md:text-headline-lg">
+        The maker
+      </h2>
+      <div
+        class="flex flex-col gap-gutter-md rounded-lg border-2 border-deep-teal bg-surface-container p-gutter-md md:grid md:grid-cols-12 md:items-center md:gap-gutter-xl md:p-gutter-xl"
+      >
+        <div class="md:col-span-4">
+          <img
+            src="/images/andrea-grandi.webp"
+            alt="Andrea Grandi playing bass on stage"
+            width="640"
+            height="640"
+            loading="lazy"
+            class="aspect-square h-32 w-32 rounded-lg border-2 border-deep-teal object-cover md:h-auto md:w-full md:max-w-xs"
+          />
+        </div>
+        <div class="flex min-w-0 flex-col gap-gutter-md md:col-span-8">
+          <div>
+            <h3 class="font-headline text-headline-sm text-on-surface md:text-headline-md">Andrea Grandi</h3>
+            <p class="mt-gutter-xs font-mono text-mono-sm text-on-surface">Software developer · Italy</p>
+          </div>
+          <p class="text-pretty font-body text-body-md text-on-surface">
+            I'm a software developer and I live in Italy. In my spare time I work on open source projects, and Sleeve
+            Price is one of them: its <a href={SOURCE_CODE_URL} class="underline">source code is on GitHub</a>.
+          </p>
+          <div class="flex flex-wrap items-center gap-x-gutter-lg gap-y-gutter-sm">
+            {
+              makerLinks.map(({ href, label }) => (
+                <a href={href} class="font-label text-label-lg text-on-surface underline">
+                  {label}
+                </a>
+              ))
+            }
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="rounded-lg border-2 border-deep-teal bg-surface-dark p-gutter-md text-on-surface-dark md:p-gutter-lg">
+      <p class="font-body text-body-md text-on-surface-dark">
+        Sleeve Price uses the Discogs API but is not affiliated with, sponsored or endorsed by Discogs.
+      </p>
+    </section>
+  </div>
 </BaseLayout>
