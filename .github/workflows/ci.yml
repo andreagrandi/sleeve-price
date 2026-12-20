@@ -55,8 +55,7 @@ jobs:
         run: .github/scripts/select-xcode.sh
 
       # The runner has the same device name on several iOS runtimes, so pick
-      # the newest one by UDID. The boot runs while the code compiles, and
-      # xcodebuild waits for it before it runs the tests.
+      # the newest one by UDID. The boot runs while the code compiles.
       - name: Start the Simulator
         run: |
           udid=$(xcrun simctl list devices available -j | jq -r --arg name "$SIMULATOR_NAME" '
@@ -73,40 +72,29 @@ jobs:
           xcrun simctl boot "$udid"
           echo "SIMULATOR_UDID=$udid" >> "$GITHUB_ENV"
 
-      # Precompiled SDK modules take about two minutes to build on a cold
-      # runner. Xcode's compilation cache is keyed on file contents, so it
-      # still hits after a fresh checkout resets every file's timestamp.
-      # Pull requests only restore; pushes to master save a new entry.
-      - name: Restore build caches
-        uses: actions/cache/restore@v6
-        with:
-          path: |
-            ${{ env.DERIVED_DATA }}/ModuleCache.noindex
-            ${{ env.DERIVED_DATA }}/CompilationCache.noindex
-          key: xcode-${{ runner.arch }}-${{ env.XCODE_VERSION }}-${{ github.sha }}
-          restore-keys: xcode-${{ runner.arch }}-${{ env.XCODE_VERSION }}-
+      # A generic destination lets the build start without waiting for the
+      # booting Simulator. ARCHS keeps it to arm64, the runner's Simulator
+      # architecture; a generic build would otherwise compile x86_64 too.
+      - name: Build for testing
+        run: |
+          xcodebuild build-for-testing \
+            -project SleevePrice.xcodeproj \
+            -scheme SleevePrice \
+            -destination "generic/platform=iOS Simulator" \
+            -derivedDataPath "$DERIVED_DATA" \
+            ARCHS=arm64 \
+            COMPILER_INDEX_STORE_ENABLE=NO
 
       - name: App tests
         run: |
-          xcodebuild test \
+          xcodebuild test-without-building \
             -project SleevePrice.xcodeproj \
             -scheme SleevePrice \
             -destination "platform=iOS Simulator,id=${SIMULATOR_UDID}" \
             -derivedDataPath "$DERIVED_DATA" \
             -parallel-testing-enabled NO \
             -test-timeouts-enabled YES \
-            -resultBundlePath build/SleevePrice.xcresult \
-            COMPILER_INDEX_STORE_ENABLE=NO \
-            COMPILATION_CACHE_ENABLE_CACHING=YES
-
-      - name: Save build caches
-        if: github.event_name == 'push' && github.ref == 'refs/heads/master'
-        uses: actions/cache/save@v6
-        with:
-          path: |
-            ${{ env.DERIVED_DATA }}/ModuleCache.noindex
-            ${{ env.DERIVED_DATA }}/CompilationCache.noindex
-          key: xcode-${{ runner.arch }}-${{ env.XCODE_VERSION }}-${{ github.sha }}
+            -resultBundlePath build/SleevePrice.xcresult
 
       - name: Upload test results
         if: failure()
