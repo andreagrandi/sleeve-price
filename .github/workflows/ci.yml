@@ -54,22 +54,8 @@ jobs:
       - name: Select Xcode from README.md
         run: .github/scripts/select-xcode.sh
 
-      # The build runs before the Simulator boots. With the boot running at the
-      # same time, xcodebuild spent over two minutes starting up. A generic
-      # destination needs no Simulator. ARCHS keeps the build to arm64, the
-      # runner's Simulator architecture; a generic build would compile x86_64 too.
-      - name: Build for testing
-        run: |
-          xcodebuild build-for-testing \
-            -project SleevePrice.xcodeproj \
-            -scheme SleevePrice \
-            -destination "generic/platform=iOS Simulator" \
-            -derivedDataPath "$DERIVED_DATA" \
-            ARCHS=arm64 \
-            COMPILER_INDEX_STORE_ENABLE=NO
-
       # The runner has the same device name on several iOS runtimes, so pick
-      # the newest one by UDID, then wait until it has finished booting.
+      # the newest one by UDID. The boot runs while the code compiles.
       - name: Start the Simulator
         run: |
           udid=$(xcrun simctl list devices available -j | jq -r --arg name "$SIMULATOR_NAME" '
@@ -83,8 +69,21 @@ jobs:
             exit 1
           fi
           xcrun simctl list devices available | grep "$udid"
-          xcrun simctl bootstatus "$udid" -b
+          xcrun simctl boot "$udid"
           echo "SIMULATOR_UDID=$udid" >> "$GITHUB_ENV"
+
+      # A generic destination lets the build start without waiting for the
+      # booting Simulator. ARCHS keeps it to arm64, the runner's Simulator
+      # architecture; a generic build would otherwise compile x86_64 too.
+      - name: Build for testing
+        run: |
+          xcodebuild build-for-testing \
+            -project SleevePrice.xcodeproj \
+            -scheme SleevePrice \
+            -destination "generic/platform=iOS Simulator" \
+            -derivedDataPath "$DERIVED_DATA" \
+            ARCHS=arm64 \
+            COMPILER_INDEX_STORE_ENABLE=NO
 
       - name: App tests
         run: |
