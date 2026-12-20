@@ -2,6 +2,7 @@
 
 - [listing.md](listing.md): every App Store Connect field, with the App Privacy, age rating, content rights, export compliance, trader status and review notes answers.
 - [review-audit.md](review-audit.md): the App Review Guidelines audit.
+- [submission-guide.md](submission-guide.md): the steps from an empty App Store Connect to "Submit to App Review". Check it again against Apple's pages for each new version.
 
 ## Screenshots
 
@@ -22,7 +23,16 @@ All of them are 1320x2868 PNGs without an alpha channel, with a 9:41 status bar.
 
 ### Display sizes
 
-Apple's [screenshot specifications](https://developer.apple.com/help/app-store-connect/reference/app-information/screenshot-specifications) accept 1320x2868 for the 6.9-inch iPhone. App Store Connect scales the 6.9-inch set down for the 6.5-inch and 6.3-inch iPhones when those sizes have no screenshots of their own, so one set covers every iPhone. Each size takes between 1 and 10 screenshots, as PNG or JPEG, with no transparency.
+On 2026-12-20 App Store Connect required only the "iPhone with Dynamic Island (medium display)" size, the 6.1-inch and 6.3-inch iPhone, and used that set for every other iPhone size. It accepts 1206x2622 or 1179x2556 in portrait. The 6.9-inch size at 1320x2868 is optional. Each size takes between 1 and 10 screenshots, as PNG or JPEG, with no transparency.
+
+The 6.9-inch set has nearly the same proportions as 1206x2622, so scale it down for the upload:
+
+```sh
+mkdir -p /tmp/screenshots-6.3
+for f in docs/app-store/screenshots/6.9-inch/*.png; do
+  ffmpeg -loglevel error -y -i "$f" -vf "scale=1206:2622:flags=lanczos,format=rgb24" "/tmp/screenshots-6.3/$(basename "$f")"
+done
+```
 
 The app runs on iPhone only, so no iPad set is needed.
 
@@ -52,4 +62,4 @@ The app runs on iPhone only, so no iPad set is needed.
    sips -g pixelWidth -g pixelHeight -g hasAlpha docs/app-store/screenshots/6.9-inch/*.png
    ```
 
-5. Upload the files in name order to the iPhone 6.9-inch slot in App Store Connect.
+5. Scale them to 1206x2622 as shown under Display sizes, and upload the files in name order to the "iPhone with Dynamic Island (medium display)" slot in App Store Connect.
