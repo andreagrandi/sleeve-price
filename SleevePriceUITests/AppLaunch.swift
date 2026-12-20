@@ -24,6 +24,20 @@ extension XCUIElement {
     func disappears(timeout: TimeInterval) -> Bool {
         !exists || waitForNonExistence(timeout: timeout)
     }
+
+    /// Waits until the element stops moving, such as while a scroll view makes room for the keyboard.
+    /// On a slow runner a tap computed during that scroll lands where the element was, so nothing happens.
+    func settles(timeout: TimeInterval = 5) -> Bool {
+        let deadline = Date().addingTimeInterval(timeout)
+        var last = frame
+        while Date() < deadline {
+            Thread.sleep(forTimeInterval: 0.3)
+            let current = frame
+            if current == last { return true }
+            last = current
+        }
+        return false
+    }
 }
 
 extension XCUIApplication {

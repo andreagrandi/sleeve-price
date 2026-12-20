@@ -33,7 +33,11 @@ final class BarcodeAndPastedTextUITests: XCTestCase {
         XCTAssertTrue(pasted.appears(timeout: 5))
         pasted.tap()
         pasted.typeText("LET ITBE")
-        app.tapButton("searchByText.confirmPasted")
+        // Typing brings up the keyboard and the sheet scrolls to make room. Tapping before it stops
+        // missed the button on a slow CI runner and left the sheet open.
+        let confirm = app.buttons["searchByText.confirmPasted"]
+        XCTAssertTrue(confirm.settles(), "The confirm button kept moving")
+        confirm.tap()
 
         app.expectText("confirmSearch.title")
         XCTAssertEqual(app.buttons["confirmSearch.chip.0"].label, "LET ITBE")
