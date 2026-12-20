@@ -4,7 +4,15 @@ import SwiftUI
 /// The content is created only after the splash, so the camera prompt never covers the artwork.
 struct SplashGate<Content: View>: View {
     @ViewBuilder let content: () -> Content
-    @State private var isShowingSplash = true
+    @State private var isShowingSplash = !Self.skipsSplash
+
+    private static var skipsSplash: Bool {
+        #if DEBUG
+        ProcessInfo.processInfo.hasFlag("-UITesting")
+        #else
+        false
+        #endif
+    }
 
     var body: some View {
         ZStack {
@@ -17,6 +25,7 @@ struct SplashGate<Content: View>: View {
             }
         }
         .task {
+            guard isShowingSplash else { return }
             try? await Task.sleep(for: .seconds(1.2))
             withAnimation(.easeOut(duration: 0.35)) {
                 isShowingSplash = false

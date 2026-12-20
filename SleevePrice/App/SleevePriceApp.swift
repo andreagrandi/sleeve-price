@@ -9,6 +9,10 @@ struct SleevePriceApp: App {
 
     init() {
         #if DEBUG
+        // UI tests turn animations off, so each step waits for the screen and not for the transition.
+        if ProcessInfo.processInfo.hasFlag("-UITesting") {
+            UIView.setAnimationsEnabled(false)
+        }
         // Runs once at launch. Resetting in a view initialiser would also run on every view update.
         if ProcessInfo.processInfo.arguments.contains("-ResetRecentSearches") {
             UserDefaults.standard.removeObject(forKey: RecentSearchesStore.defaultsKey)

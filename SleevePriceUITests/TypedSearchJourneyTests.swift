@@ -76,7 +76,7 @@ final class TypedSearchJourneyTests: XCTestCase {
     }
 
     @MainActor
-    func testTypedSearchShowsRecordedPricesAndOpensTheListingsLink() throws {
+    func testTypedSearchShowsRecordedPricesOpensTheListingsLinkAndFiltersByCountry() throws {
         // Expected values come from the recorded responses, so a changed fixture changes them here too.
         let page = try Self.firstPage()
         // The app loads stats in batches of ten from the top of the list. With no scrolling, the rows on screen
@@ -89,40 +89,82 @@ final class TypedSearchJourneyTests: XCTestCase {
         let expectedHeadline = Self.fromPrice(lowest)
         let expectedCountLine = "\(copies) vinyl copies for sale across \(forSale.count) pressings"
 
-        let app = XCUIApplication()
-        app.launchArguments = [
-            "-UseDiscogsFixtures", "-ResetSettings", "-ResetRecentSearches", "-RecordOpenedURLs",
-            "-AppleLanguages", "(en)", "-AppleLocale", "en_US",
-            "-minimumCondition", "Very Good Plus (VG+)", "-shipsFrom", "United Kingdom"
-        ]
-        app.launch()
+        let app = AppLaunch.launch(arguments: [
+            "-RecordOpenedURLs", "-minimumCondition", "Very Good Plus (VG+)", "-shipsFrom", "United Kingdom"
+        ])
 
-        let typeInstead = app.buttons["camera.typeInstead"]
-        XCTAssertTrue(typeInstead.waitForExistence(timeout: 5))
-        typeInstead.tap()
+        app.openSearchSheet()
         let artist = app.textFields["searchByText.artist"]
-        XCTAssertTrue(artist.waitForExistence(timeout: 5))
+        let title = app.textFields["searchByText.titleField"]
+        let code = app.textFields["searchByText.code"]
+        XCTAssertTrue(artist.appears(timeout: 5))
+        XCTAssertTrue(title.exists)
+        XCTAssertTrue(code.exists)
+        XCTAssertEqual(artist.placeholderValue, "The Beatles")
+        XCTAssertEqual(title.placeholderValue, "Let It Be")
+        XCTAssertEqual(code.placeholderValue, "PCS 7096 or 509996...")
+        let searchButton = app.buttons["searchByText.search"]
+        XCTAssertTrue(searchButton.exists)
+        XCTAssertFalse(searchButton.isEnabled)
         artist.tap()
-        artist.typeText("The Beatles\n")
-        app.textFields["searchByText.titleField"].typeText("Let It Be\n")
-        app.textFields["searchByText.code"].typeText("\n")
+        artist.typeText("a")
+        XCTAssertTrue(searchButton.isEnabled)
+        artist.typeText(XCUIKeyboardKey.delete.rawValue)
+        XCTAssertFalse(searchButton.isEnabled)
+
+        app.searchByTyping(artist: "The Beatles", title: "Let It Be")
+        app.expectText("pickAlbum.title", timeout: 10)
+        app.expectNoText("searchByText.title")
+        XCTAssertEqual(
+            app.staticTexts["pickAlbum.count"].label,
+            "10 matches found on Discogs. Tap a release to check prices."
+        )
+        let albumRow = app.buttons["pickAlbum.row.0"]
+        XCTAssertTrue(albumRow.exists)
+        XCTAssertTrue(albumRow.staticTexts["Let It Be"].exists)
+        XCTAssertTrue(albumRow.staticTexts["The Beatles · 1970"].exists)
+        XCTAssertTrue(albumRow.staticTexts["LP, Album, Stereo"].exists)
+
+        app.tapButton("pickAlbum.editSearch")
+        XCTAssertTrue(artist.appears(timeout: 5))
+        XCTAssertEqual(artist.value as? String, "The Beatles")
+        XCTAssertEqual(title.value as? String, "Let It Be")
+        code.tap()
+        code.typeText("\n")
         let album = app.buttons["pickAlbum.row.0"]
-        XCTAssertTrue(album.waitForExistence(timeout: 10))
+        XCTAssertTrue(album.appears(timeout: 10))
         album.tap()
+
+        let resultTitle = app.staticTexts["result.title"]
+        XCTAssertTrue(resultTitle.appears(timeout: 10))
+        if resultTitle.label != "Let It Be" {
+            let titled = expectation(for: NSPredicate(format: "label == %@", "Let It Be"), evaluatedWith: resultTitle)
+            wait(for: [titled], timeout: 10)
+        }
 
         // The count line reaches this value only after every recorded stats response has loaded.
         let countLine = app.staticTexts["result.countLine"]
-        XCTAssertTrue(countLine.waitForExistence(timeout: 15))
-        let loaded = expectation(for: NSPredicate(format: "label == %@", expectedCountLine), evaluatedWith: countLine)
-        wait(for: [loaded], timeout: 15)
+        XCTAssertTrue(countLine.appears(timeout: 15))
+        if countLine.label != expectedCountLine {
+            let loaded = expectation(for: NSPredicate(format: "label == %@", expectedCountLine), evaluatedWith: countLine)
+            wait(for: [loaded], timeout: 15)
+        }
         XCTAssertEqual(countLine.label, expectedCountLine)
         XCTAssertEqual(app.staticTexts["result.headline"].label, expectedHeadline)
+        XCTAssertEqual(app.staticTexts["result.artist"].label, "The Beatles")
+        XCTAssertTrue(app.staticTexts["result.details"].label.hasPrefix("1970"))
+        XCTAssertEqual(
+            app.staticTexts["result.note"].label,
+            "Lowest listed price. Shipping not included. Condition not guaranteed."
+        )
+        XCTAssertTrue(app.buttons["result.attribution"].exists)
+        XCTAssertTrue(app.buttons["result.seeListings"].exists)
 
         let rows = Array(page.prefix(3))
         for row in rows {
             let prefix = "result.pressing.\(row.id)"
             let price = app.staticTexts["\(prefix).price"]
-            XCTAssertTrue(price.waitForExistence(timeout: 10), "No price for \(row.id)")
+            XCTAssertTrue(price.appears(timeout: 10), "No price for \(row.id)")
             XCTAssertEqual(price.label, Self.priceLine(for: try XCTUnwrap(Self.stats(for: row.id))), "Price of \(row.id)")
             XCTAssertTrue(
                 app.staticTexts["\(prefix).heading"].label.hasSuffix("\(row.country) · \(row.year)"),
@@ -138,7 +180,7 @@ final class TypedSearchJourneyTests: XCTestCase {
         let first = try XCTUnwrap(rows.first)
         app.buttons["result.pressing.\(first.id)"].tap()
         let opened = app.staticTexts["debug.openedURL"]
-        XCTAssertTrue(opened.waitForExistence(timeout: 5))
+        XCTAssertTrue(opened.appears(timeout: 5))
         let components = try XCTUnwrap(URLComponents(string: opened.label))
         XCTAssertEqual(components.host, "www.discogs.com")
         XCTAssertEqual(components.path, "/shop/list")
@@ -151,5 +193,29 @@ final class TypedSearchJourneyTests: XCTestCase {
             URLQueryItem(name: "shipsFrom", value: "United Kingdom")
         ]
         XCTAssertEqual(components.queryItems, expectedItems)
+
+        // The filter comes last, because loading another list changes which stats the count line adds up.
+        // A tap on a menu item sometimes misses and leaves the menu open, so the choice is tried up to three times.
+        let usHeading = app.staticTexts["result.pressing.377554.heading"]
+        for _ in 0..<3 {
+            let uk = app.buttons["UK"]
+            if !uk.exists {
+                app.tapButton("result.filter.country", timeout: 15)
+            }
+            XCTAssertTrue(uk.appears(timeout: 5))
+            uk.tap()
+            // 377554 is a US pressing, so it disappears once the UK list loads.
+            if usHeading.disappears(timeout: 8) { break }
+        }
+        XCTAssertFalse(usHeading.exists, "The UK filter did not remove the US pressing")
+        let headings = app.staticTexts.matching(NSPredicate(format: "identifier ENDSWITH '.heading' AND identifier BEGINSWITH 'result.pressing.'"))
+        XCTAssertTrue(headings.firstMatch.appears(timeout: 10))
+        XCTAssertGreaterThan(headings.count, 0)
+        for index in 0..<headings.count {
+            XCTAssertTrue(headings.element(boundBy: index).label.hasPrefix("🇬🇧 UK"), headings.element(boundBy: index).label)
+        }
+
+        app.tapButton("result.scanAnother")
+        app.expectText("camera.title")
     }
 }
