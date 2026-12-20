@@ -12,7 +12,7 @@ ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 OUTPUT="$1"
 DEVICE_NAME="iPhone 17 Pro Max"
 DEVICE_TYPE="com.apple.CoreSimulator.SimDeviceType.iPhone-17-Pro-Max"
-BUNDLE_ID="it.andreagrandi.SleevePrice"
+BUNDLE_ID="it.andreagrandi.sleeveprice"
 SETTLE_SECONDS=5
 DERIVED_DATA="$(mktemp -d)"
 trap 'rm -rf "$DERIVED_DATA"' EXIT
