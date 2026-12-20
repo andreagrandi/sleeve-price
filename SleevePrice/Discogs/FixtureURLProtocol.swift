@@ -9,7 +9,7 @@ import SleevePriceKit
 /// A launch mode changes the answers:
 /// - `.offline` fails each distinct URL with `notConnectedToInternet` the first time and answers from the fixtures after that, so "Try again" repeats the request.
 /// - `.rateLimited` answers every request with an empty HTTP 429.
-final class FixtureURLProtocol: URLProtocol, @unchecked Sendable {
+class FixtureURLProtocol: URLProtocol, @unchecked Sendable {
     private static let logger = Logger(subsystem: "com.andreagrandi.SleevePrice", category: "DiscogsFixtures")
 
     enum Mode {
@@ -32,7 +32,10 @@ final class FixtureURLProtocol: URLProtocol, @unchecked Sendable {
     nonisolated(unsafe) static var mode = Mode.normal
     private static let seenURLs = OSAllocatedUnfairLock(initialState: Set<URL>())
 
-    private static var directory: URL? {
+    /// The fixtures point every cover at this host, which never resolves, so a cover cannot come from the network.
+    static let coverHost = "covers.fixtures.invalid"
+
+    static var directory: URL? {
         Bundle.main.resourceURL?.appendingPathComponent("DiscogsFixtures.bundle")
     }
 
@@ -48,6 +51,10 @@ final class FixtureURLProtocol: URLProtocol, @unchecked Sendable {
     override func startLoading() {
         guard let url = request.url else {
             client?.urlProtocol(self, didFailWithError: URLError(.badURL))
+            return
+        }
+        if url.host == Self.coverHost {
+            loadCover(for: url)
             return
         }
         switch Self.mode {
@@ -86,6 +93,29 @@ final class FixtureURLProtocol: URLProtocol, @unchecked Sendable {
         }
     }
 
+    /// Serves a bundled cover for the fictional records. Covers ignore the launch mode, because they are not Discogs calls.
+    private func loadCover(for url: URL) {
+        let file = Self.directory?.appendingPathComponent(url.lastPathComponent)
+        guard let file, let data = try? Data(contentsOf: file) else {
+            Self.logger.error("No bundled cover for \(url.absoluteString, privacy: .public)")
+            client?.urlProtocol(self, didFailWithError: URLError(.fileDoesNotExist))
+            return
+        }
+        let response = HTTPURLResponse(
+            url: url, statusCode: 200, httpVersion: "HTTP/1.1", headerFields: ["content-type": "image/jpeg"]
+        )!
+        client?.urlProtocol(self, didReceive: response, cacheStoragePolicy: .notAllowed)
+        client?.urlProtocol(self, didLoad: data)
+        client?.urlProtocolDidFinishLoading(self)
+    }
+
     override func stopLoading() {}
+}
+
+/// Claims only requests to the fictional cover host, so recorded fixtures with real image URLs still load normally.
+final class FixtureCoverURLProtocol: FixtureURLProtocol, @unchecked Sendable {
+    override class func canInit(with request: URLRequest) -> Bool {
+        request.url?.host == coverHost
+    }
 }
 #endif

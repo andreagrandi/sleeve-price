@@ -16,6 +16,9 @@ struct SleevePriceApp: App {
         if ProcessInfo.processInfo.arguments.contains("-ResetSettings") {
             SettingsStore.reset()
         }
+        if ProcessInfo.processInfo.arguments.contains("-SeedRecentSearches") {
+            Self.seedRecentSearches()
+        }
         #endif
         // Created after the reset, so a fresh install reads the defaults.
         _settings = State(initialValue: SettingsStore())
@@ -42,6 +45,21 @@ struct SleevePriceApp: App {
             #endif
         }
     }
+
+    #if DEBUG
+    /// Stores three fictional recent searches, newest first, for the search by text screenshot.
+    private static func seedRecentSearches() {
+        let now = Date()
+        let searches = [
+            RecentSearch(artist: "The Velvet Hours", title: "Low Tide Radio", code: nil, date: now),
+            RecentSearch(artist: "The Marlow Quintet", title: "Blue Hour Sessions", code: nil, date: now.addingTimeInterval(-60)),
+            RecentSearch(artist: "Kessler Ensemble", title: "Signal / Noise", code: nil, date: now.addingTimeInterval(-120))
+        ]
+        if let data = try? JSONEncoder().encode(searches) {
+            UserDefaults.standard.set(data, forKey: RecentSearchesStore.defaultsKey)
+        }
+    }
+    #endif
 
     private static func makeDiscogsClient() -> DiscogsClient {
         #if DEBUG

@@ -1,0 +1,119 @@
+{
+  "request": {
+    "path": "/database/search",
+    "query": {
+      "q": "THE VELVET HOURS LOW TIDE RADIO",
+      "type": "master",
+      "format": "Vinyl",
+      "per_page": "25"
+    }
+  },
+  "status": 200,
+  "headers": {
+    "content-type": "application/json",
+    "x-discogs-ratelimit": "60"
+  },
+  "body": {
+    "pagination": {
+      "page": 1,
+      "pages": 1,
+      "per_page": 25,
+      "items": 4,
+      "urls": {}
+    },
+    "results": [
+      {
+        "country": "UK",
+        "year": "1974",
+        "format": ["Vinyl", "LP", "Album", "Stereo"],
+        "label": ["Harbour Lane Records", "Coastline Records"],
+        "type": "master",
+        "genre": ["Rock"],
+        "style": ["Soft Rock"],
+        "id": 900000001,
+        "barcode": [],
+        "master_id": 900000001,
+        "master_url": "https://api.discogs.com/masters/900000001",
+        "uri": "/master/900000001-The-Velvet-Hours-Low-Tide-Radio",
+        "catno": "HLP 1042",
+        "title": "The Velvet Hours - Low Tide Radio",
+        "thumb": "https://covers.fixtures.invalid/low-tide-radio.jpg",
+        "cover_image": "https://covers.fixtures.invalid/low-tide-radio.jpg",
+        "resource_url": "https://api.discogs.com/masters/900000001",
+        "community": {
+          "want": 4120,
+          "have": 5873
+        }
+      },
+      {
+        "country": "US",
+        "year": "1962",
+        "format": ["Vinyl", "LP", "Album", "Mono"],
+        "label": ["Northside Jazz"],
+        "type": "master",
+        "genre": ["Jazz"],
+        "style": ["Cool Jazz"],
+        "id": 900000002,
+        "barcode": [],
+        "master_id": 900000002,
+        "master_url": "https://api.discogs.com/masters/900000002",
+        "uri": "/master/900000002-The-Marlow-Quintet-Blue-Hour-Sessions",
+        "catno": "NJ 4018",
+        "title": "The Marlow Quintet - Blue Hour Sessions",
+        "thumb": "https://covers.fixtures.invalid/blue-hour-sessions.jpg",
+        "cover_image": "https://covers.fixtures.invalid/blue-hour-sessions.jpg",
+        "resource_url": "https://api.discogs.com/masters/900000002",
+        "community": {
+          "want": 2290,
+          "have": 3410
+        }
+      },
+      {
+        "country": "Germany",
+        "year": "1983",
+        "format": ["Vinyl", "LP", "Album"],
+        "label": ["Nachtfrequenz"],
+        "type": "master",
+        "genre": ["Electronic"],
+        "style": ["Synth-pop"],
+        "id": 900000003,
+        "barcode": [],
+        "master_id": 900000003,
+        "master_url": "https://api.discogs.com/masters/900000003",
+        "uri": "/master/900000003-Kessler-Ensemble-Signal-Noise",
+        "catno": "NF 83-017",
+        "title": "Kessler Ensemble - Signal / Noise",
+        "thumb": "https://covers.fixtures.invalid/signal-noise.jpg",
+        "cover_image": "https://covers.fixtures.invalid/signal-noise.jpg",
+        "resource_url": "https://api.discogs.com/masters/900000003",
+        "community": {
+          "want": 1860,
+          "have": 2150
+        }
+      },
+      {
+        "country": "UK",
+        "year": "1968",
+        "format": ["Vinyl", "LP", "Album", "Stereo"],
+        "label": ["Paper Moon Records"],
+        "type": "master",
+        "genre": ["Rock"],
+        "style": ["Psychedelic Rock"],
+        "id": 900000004,
+        "barcode": [],
+        "master_id": 900000004,
+        "master_url": "https://api.discogs.com/masters/900000004",
+        "uri": "/master/900000004-Moth-Parade-Kaleidoscope-Garden",
+        "catno": "PMS 2207",
+        "title": "Moth Parade - Kaleidoscope Garden",
+        "thumb": "https://covers.fixtures.invalid/kaleidoscope-garden.jpg",
+        "cover_image": "https://covers.fixtures.invalid/kaleidoscope-garden.jpg",
+        "resource_url": "https://api.discogs.com/masters/900000004",
+        "community": {
+          "want": 3340,
+          "have": 4025
+        }
+      }
+    ]
+  }
+}

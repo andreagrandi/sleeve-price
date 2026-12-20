@@ -25,9 +25,17 @@ actor ImageCache {
         // The disk files are the only cache, so bytes are not stored twice.
         configuration.urlCache = nil
         configuration.requestCachePolicy = .reloadIgnoringLocalCacheData
+        var session = URLSession(configuration: configuration)
+        #if DEBUG
+        // Fixture mode serves the bundled covers of the fictional records. Other URLs load as usual.
+        if ProcessInfo.processInfo.arguments.contains("-UseDiscogsFixtures") {
+            configuration.protocolClasses = [FixtureCoverURLProtocol.self] + (configuration.protocolClasses ?? [])
+            session = URLSession(configuration: configuration)
+        }
+        #endif
         let caches = FileManager.default.urls(for: .cachesDirectory, in: .userDomainMask)[0]
         return ImageCache(
-            session: URLSession(configuration: configuration),
+            session: session,
             directory: caches.appendingPathComponent("Covers")
         )
     }()

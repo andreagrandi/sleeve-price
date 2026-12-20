@@ -12,13 +12,17 @@ struct ReadingCoverView: View {
 
     var body: some View {
         ZStack {
-            Color.black.ignoresSafeArea()
-            Image(model.photo.image, scale: 1, label: Text("Captured cover"))
-                .resizable()
-                .scaledToFill()
+            // The photo sits in an overlay, so a photo wider than the screen cannot widen the layout.
+            Color.black
+                .overlay {
+                    Image(model.photo.image, scale: 1, label: Text("Captured cover"))
+                        .resizable()
+                        .scaledToFill()
+                        .accessibilityIdentifier("reading.photo")
+                }
+                .clipped()
+                .overlay(Color.black.opacity(0.65))
                 .ignoresSafeArea()
-                .overlay(Color.black.opacity(0.65).ignoresSafeArea())
-                .accessibilityIdentifier("reading.photo")
             VStack(spacing: Spacing.xl) {
                 topBar
                 Spacer(minLength: 0)

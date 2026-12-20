@@ -54,6 +54,24 @@ Debug builds replay recorded Discogs responses, so you need no credentials or ne
 
 See the README in the fixture folder for how to record them again.
 
+## Screenshots
+
+The App Store and website screenshots come from the Simulator, in fixture mode, with a fictional record journey: "The Velvet Hours - Low Tide Radio" and three other invented albums. Marketing images must never show real records, because real artists, albums and covers are protected material.
+
+```sh
+scripts/capture-screenshots.sh screenshots
+```
+
+The current set is committed in `screenshots/`. Run the script again after UI changes and commit the new files. The website and App Store Connect use them.
+
+The Simulator has no camera, so `01-camera` and `02-reading-cover` are edited by hand to show a real scan, and the edits live in `screenshots/edited/`. The script never writes there, so a new run does not overwrite them. Where an edited version exists, use it in place of the raw capture. App Store Connect needs the exact size, 1320x2868, so scale any edited image to that before committing it.
+
+The script builds the Debug app once, uses one iPhone 17 Pro Max simulator (the 6.9-inch App Store size, created when missing), sets the 9:41 status bar and saves one PNG per screen: confirm search, pick the album, result, result filtered by country, settings and search by text. The camera screen needs a real device, so it is not captured. The run takes about two minutes and needs `jq`.
+
+The covers are AI-generated, fictional artwork. They live in `SleevePriceKit/Tests/SleevePriceKitTests/Fixtures/Covers/`. The fixtures point every cover at `https://covers.fixtures.invalid/<file>.jpg`, and Debug builds answer those requests from the bundled files, so no request leaves the device. Release builds contain neither the fixtures nor the covers.
+
+The script opens each screen with Debug-only launch arguments: `-openConfirmSearch`, `-openPickAlbum`, `-openResult <masterID>`, `-resultCountry <country>`, `-openSettings`, `-openSearchByText` and `-SeedRecentSearches`. `-FakeRecognizer screenshots` makes the fake reader return the fictional cover text.
+
 ## Website
 
 The site at https://sleeveprice.app lives in `website/`. Run it locally:

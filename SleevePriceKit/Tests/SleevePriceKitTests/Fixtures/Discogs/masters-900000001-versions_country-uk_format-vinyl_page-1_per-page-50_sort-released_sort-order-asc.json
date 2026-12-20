@@ -1,0 +1,50 @@
+{
+  "request": {
+    "path": "/masters/900000001/versions",
+    "query": {
+      "format": "Vinyl",
+      "sort": "released",
+      "sort_order": "asc",
+      "per_page": "50",
+      "page": "1",
+      "country": "UK"
+    }
+  },
+  "status": 200,
+  "headers": {
+    "content-type": "application/json",
+    "x-discogs-ratelimit": "60"
+  },
+  "body": {
+    "pagination": {
+      "page": 1,
+      "pages": 1,
+      "per_page": 50,
+      "items": 4,
+      "urls": {}
+    },
+    "filters": {
+      "applied": {
+        "format": ["Vinyl"],
+        "country": ["UK"]
+      },
+      "available": {
+        "label": {
+          "Harbour Lane Records": 4
+        },
+        "released": {
+          "1974": 1,
+          "1978": 1,
+          "1984": 1,
+          "2015": 1
+        }
+      }
+    },
+    "versions": [
+      {"id": 900100001, "label": "Harbour Lane Records", "country": "UK", "title": "Low Tide Radio", "major_formats": ["Vinyl"], "format": "LP, Album, Stereo", "catno": "HLP 1042", "released": "1974", "status": "Accepted", "resource_url": "https://api.discogs.com/releases/900100001", "thumb": "https://covers.fixtures.invalid/low-tide-radio.jpg", "stats": {"community": {"in_wantlist": 1210, "in_collection": 2380}}},
+      {"id": 900100007, "label": "Harbour Lane Records", "country": "UK", "title": "Low Tide Radio", "major_formats": ["Vinyl"], "format": "LP, Album, Repress, Stereo", "catno": "HLP 1042", "released": "1978", "status": "Accepted", "resource_url": "https://api.discogs.com/releases/900100007", "thumb": "https://covers.fixtures.invalid/low-tide-radio.jpg", "stats": {"community": {"in_wantlist": 310, "in_collection": 890}}},
+      {"id": 900100010, "label": "Harbour Lane Records", "country": "UK", "title": "Low Tide Radio", "major_formats": ["Vinyl"], "format": "LP, Album, Reissue", "catno": "HLP 1042", "released": "1984", "status": "Accepted", "resource_url": "https://api.discogs.com/releases/900100010", "thumb": "https://covers.fixtures.invalid/low-tide-radio.jpg", "stats": {"community": {"in_wantlist": 240, "in_collection": 710}}},
+      {"id": 900100013, "label": "Harbour Lane Records", "country": "UK", "title": "Low Tide Radio", "major_formats": ["Vinyl"], "format": "LP, Album, Reissue, Remastered, Stereo", "catno": "HLP 1042 RE", "released": "2015", "status": "Accepted", "resource_url": "https://api.discogs.com/releases/900100013", "thumb": "https://covers.fixtures.invalid/low-tide-radio.jpg", "stats": {"community": {"in_wantlist": 330, "in_collection": 870}}}
+    ]
+  }
+}

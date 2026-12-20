@@ -16,6 +16,21 @@ Recorded Discogs API responses for one journey: The Beatles, Let It Be. Unit tes
 | `marketplace/stats/{id}` for 377554, 461415, 4126379, 3708038, 6485686, 7973434, 20801179 and the first ten pressings on page 1 of the versions (also 4541526, 6547102, 1088126, 4786344, 4477040, 1125105, 1398043) | Stats in EUR. 6485686 is blocked from sale and has nulls. 7973434 has `num_for_sale` 0 and no lowest price. |
 | `marketplace/stats/4790817` | An HTTP 429 with `{"message": "You are making requests too quickly."}`. |
 
+## Fictional fixtures
+
+A second, invented journey feeds the App Store and website screenshots, so no real artist, album, cover or code appears. These files are written by hand, not recorded, and `scripts/record-discogs-fixtures.sh` does not touch them. Every `thumb`, `cover_image` and `thumbnail_url` is `https://covers.fixtures.invalid/<file>.jpg`, which the app answers with the JPEG in `../Covers/`.
+
+| Request | What it covers |
+| --- | --- |
+| `database-search` with `q=THE VELVET HOURS LOW TIDE RADIO`, `type=master` | Four masters: 900000001 "The Velvet Hours - Low Tide Radio", 900000002 "The Marlow Quintet - Blue Hour Sessions", 900000003 "Kessler Ensemble - Signal / Noise" and 900000004 "Moth Parade - Kaleidoscope Garden". |
+| `database-search` with `artist=The Velvet Hours`, `release_title=Low Tide Radio` | One result, master 900000001. |
+| `database-search` with `barcode=2000000123455` | One release, 900100015. The barcode has a valid EAN-13 check digit and an in-store prefix, so no product uses it. |
+| `masters/900000001` | Master details. |
+| `masters/900000001/versions`, page 1, and with `country=UK` | 15 pressings, 900100001 to 900100015, from 1974 to 2021 in the UK, US, Germany, Japan, the Netherlands, Australia, France and Europe. The UK list has four of them. |
+| `marketplace/stats/900100001` to `900100015` | Stats in EUR. 900100006 has nothing for sale. |
+
+The other three masters have no details or versions fixtures, so the screenshots do not open them.
+
 ## File format
 
 Each file holds one request and its response:

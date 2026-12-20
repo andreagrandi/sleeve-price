@@ -1,0 +1,57 @@
+{
+  "request": {
+    "path": "/masters/900000001",
+    "query": {}
+  },
+  "status": 200,
+  "headers": {
+    "content-type": "application/json",
+    "x-discogs-ratelimit": "60"
+  },
+  "body": {
+    "id": 900000001,
+    "main_release": 900100001,
+    "most_recent_release": 900100015,
+    "resource_url": "https://api.discogs.com/masters/900000001",
+    "uri": "https://www.discogs.com/master/900000001-The-Velvet-Hours-Low-Tide-Radio",
+    "versions_url": "https://api.discogs.com/masters/900000001/versions",
+    "main_release_url": "https://api.discogs.com/releases/900100001",
+    "most_recent_release_url": "https://api.discogs.com/releases/900100015",
+    "num_for_sale": 195,
+    "lowest_price": 12.5,
+    "images": [
+      {
+        "type": "primary",
+        "uri": "https://covers.fixtures.invalid/low-tide-radio.jpg",
+        "resource_url": "https://covers.fixtures.invalid/low-tide-radio.jpg",
+        "uri150": "https://covers.fixtures.invalid/low-tide-radio.jpg",
+        "width": 600,
+        "height": 600
+      }
+    ],
+    "genres": ["Rock"],
+    "styles": ["Soft Rock"],
+    "year": 1974,
+    "tracklist": [
+      {"position": "A1", "type_": "track", "title": "Low Tide Radio", "duration": "4:12"},
+      {"position": "A2", "type_": "track", "title": "Harbour Lights", "duration": "3:38"},
+      {"position": "B1", "type_": "track", "title": "Sunday Static", "duration": "3:55"},
+      {"position": "B2", "type_": "track", "title": "Slow Water", "duration": "5:01"}
+    ],
+    "artists": [
+      {
+        "name": "The Velvet Hours",
+        "anv": "",
+        "join": "",
+        "role": "",
+        "tracks": "",
+        "id": 900200001,
+        "resource_url": "https://api.discogs.com/artists/900200001",
+        "thumbnail_url": "https://covers.fixtures.invalid/low-tide-radio.jpg"
+      }
+    ],
+    "title": "Low Tide Radio",
+    "notes": "A fictional record used for screenshots.",
+    "data_quality": "Correct"
+  }
+}

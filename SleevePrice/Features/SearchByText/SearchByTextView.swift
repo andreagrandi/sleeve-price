@@ -36,7 +36,14 @@ struct SearchByTextView: View {
         .background(Color.sp.background)
         .textInputAutocapitalization(.words)
         .autocorrectionDisabled()
-        .onAppear { focus = .artist }
+        .onAppear {
+            #if DEBUG
+            // The screenshot for this screen shows the recent searches, which the keyboard would cover.
+            // The same flag hides the debug paste field.
+            if ProcessInfo.processInfo.hasFlag("-openSearchByText") { return }
+            #endif
+            focus = .artist
+        }
     }
 
     private var content: some View {
@@ -73,7 +80,9 @@ struct SearchByTextView: View {
                 recentSearches
             }
             #if DEBUG
-            pastedTextField
+            if !ProcessInfo.processInfo.hasFlag("-openSearchByText") {
+                pastedTextField
+            }
             #endif
         }
         .padding(.bottom, Spacing.lg)
