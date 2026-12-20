@@ -23,7 +23,7 @@ The app reads prices from the Discogs API. It needs a consumer key and secret.
 2. Copy `Config/Secrets.example.xcconfig` to `Config/Secrets.xcconfig`.
 3. Paste the consumer key and secret into `Config/Secrets.xcconfig`.
 
-`Config/Secrets.xcconfig` is git-ignored, so your keys stay on your machine. The app builds without it, but every Discogs request then fails with the missing credentials error.
+`Config/Secrets.xcconfig` is git-ignored, so your keys stay on your machine. Debug builds work without it, but every Discogs request then fails with the missing credentials error. Release builds stop with an error naming the missing key, so an archive never ships without credentials.
 
 ## Build
 
