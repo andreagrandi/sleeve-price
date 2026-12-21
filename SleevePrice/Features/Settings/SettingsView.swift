@@ -47,6 +47,7 @@ struct SettingsView: View {
                             id: "settings.preferredCountry"
                         )
                     }
+                    DiscogsAccountSection()
                     VStack(alignment: .leading, spacing: Spacing.sm) {
                         TwoLineList {
                             row("About Sleeve Price", value: "v\(AppVersion.version)", route: .about, id: "settings.about")
@@ -205,10 +206,12 @@ struct SettingsChoiceView: View {
     }
 }
 
+#if DEBUG
 #Preview("Light") {
     SettingsView()
         .environment(AppRouter())
         .environment(SettingsStore(defaults: UserDefaults(suiteName: "preview")!))
+        .environment(AccountStore.preview())
         .preferredColorScheme(.light)
 }
 
@@ -216,5 +219,7 @@ struct SettingsChoiceView: View {
     SettingsView()
         .environment(AppRouter())
         .environment(SettingsStore(defaults: UserDefaults(suiteName: "preview")!))
+        .environment(AccountStore.preview(username: "example"))
         .preferredColorScheme(.dark)
 }
+#endif

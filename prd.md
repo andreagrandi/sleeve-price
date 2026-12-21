@@ -67,6 +67,7 @@ The camera stays the default, but the user can always skip it and type.
 - Minimum media condition (default: any) → Discogs link only
 - Ships from (default: any; e.g. Italy) → Discogs link only
 - Preferred country of pressing (optional) → pressing filter via API
+- Discogs account (optional): sign in with OAuth on discogs.com, see the username, sign out. The token stays in the Keychain. Every feature works without it.
 
 Important: condition and seller country **cannot be filtered through the API**. They only apply on the Discogs page opened from the link.
 
@@ -83,7 +84,7 @@ Important: condition and seller country **cannot be filtered through the API**. 
 ## 7. Technical notes
 
 - Discogs credentials (consumer key/secret) are shipped in the app and called directly. No backend.
-- Rate limit (60 requests/minute authenticated, shared by all users): the result header comes from the search result, and the master is requested only for a scanned release or when the search result lacks the artist or cover. Call `stats` for the first 4 pressings (sorted by year), then for rows as they come on screen. Cache in memory per session. Retry once on HTTP 429.
+- Rate limit (60 requests/minute, shared by all guests; a signed-in user has their own 60): the result header comes from the search result, and the master is requested only for a scanned release or when the search result lacks the artist or cover. Call `stats` for the first 4 pressings (sorted by year), then for rows as they come on screen. Cache in memory per session. Retry once on HTTP 429.
 - OCR is on-device only: photos never leave the phone.
 - Error states: no text recognised, no results, no copies for sale, offline, rate limited.
 - Discogs attribution visible and compliant with the API Terms of Use (check the exact requirement).
@@ -98,7 +99,7 @@ Important: condition and seller country **cannot be filtered through the API**. 
 
 - Image recognition of the cover artwork (not just text).
 - Scan history.
-- Discogs login (OAuth) for wantlist and price alerts.
+- Wantlist and price alerts, built on the Discogs sign-in.
 - Median of recent sales, if available in a permitted way.
 
 ## 10. Success metrics

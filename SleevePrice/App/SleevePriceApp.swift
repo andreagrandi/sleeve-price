@@ -4,10 +4,14 @@ import SwiftUI
 @main
 struct SleevePriceApp: App {
     /// One client for the whole app. Credentials are read once at launch.
-    let discogsClient = Self.makeDiscogsClient()
+    let discogsClient: DiscogsClient
     @State private var settings: SettingsStore
+    @State private var account: AccountStore
 
     init() {
+        let (client, account) = Self.makeDiscogs()
+        discogsClient = client
+        _account = State(initialValue: account)
         #if DEBUG
         // UI tests turn animations off, so each step waits for the screen and not for the transition.
         if ProcessInfo.processInfo.hasFlag("-UITesting") {
@@ -39,12 +43,14 @@ struct SleevePriceApp: App {
                 SplashGate {
                     RootView(discogsClient: discogsClient)
                         .environment(settings)
+                        .environment(account)
                 }
             }
             #else
             SplashGate {
                 RootView(discogsClient: discogsClient)
                     .environment(settings)
+                    .environment(account)
             }
             #endif
         }
@@ -65,17 +71,42 @@ struct SleevePriceApp: App {
     }
     #endif
 
-    private static func makeDiscogsClient() -> DiscogsClient {
+    /// Builds the client with the saved user token, so the first request is already signed as the user.
+    private static func makeDiscogs() -> (DiscogsClient, AccountStore) {
+        var credentials = DiscogsCredentials(bundle: .main)
+        var session = URLSession.shared
+        var storage: any AccountStorage = KeychainAccountStorage()
         #if DEBUG
-        if ProcessInfo.processInfo.arguments.contains("-UseDiscogsFixtures") {
-            FixtureURLProtocol.mode = FixtureURLProtocol.Mode(arguments: ProcessInfo.processInfo.arguments)
+        let process = ProcessInfo.processInfo
+        if process.hasFlag("-UseDiscogsFixtures") {
+            FixtureURLProtocol.mode = FixtureURLProtocol.Mode(arguments: process.arguments)
             // The fixture protocol ignores credentials, but the client refuses to send without them.
-            return DiscogsClient(
-                credentials: DiscogsCredentials(key: "fixtures", secret: "fixtures"),
-                session: FixtureURLProtocol.session()
-            )
+            credentials = DiscogsCredentials(key: "fixtures", secret: "fixtures")
+            session = FixtureURLProtocol.session()
+            // Never the real Keychain item: -SignedInAs example starts signed in.
+            storage = FixtureAccountStorage(username: process.value(afterFlag: "-SignedInAs"))
         }
         #endif
-        return DiscogsClient(credentials: DiscogsCredentials(bundle: .main))
+        let account = AccountStore.savedAccount(in: storage)
+        let client = DiscogsClient(credentials: credentials, userToken: account?.accessToken, session: session)
+        let signIn = DiscogsSignIn(credentials: credentials, session: session)
+        let store = AccountStore(account: account, storage: storage, client: client) { authorize throws(DiscogsError) in
+            try await signIn.run(authorize: authorize)
+        }
+        return (client, store)
     }
 }
+
+#if DEBUG
+/// Stands in for the Keychain in UI tests and screenshots, and forgets everything at the next launch.
+private struct FixtureAccountStorage: AccountStorage {
+    let username: String?
+
+    func load() -> DiscogsAccount? {
+        username.map { DiscogsAccount(username: $0, accessToken: OAuthToken(token: "fixtures", secret: "fixtures")) }
+    }
+
+    func save(_ account: DiscogsAccount) {}
+    func delete() {}
+}
+#endif
