@@ -1,0 +1,13 @@
+# Changelog
+
+What changed in Sleeve Price for the people who use it. Each entry is written so it can go into "What's New in This Version" in App Store Connect.
+
+## Unreleased
+
+- Sign in to your Discogs account from Settings. It is optional, and it means other people's searches no longer slow yours down.
+- Searches ask Discogs for less, so you are less likely to have to wait when many people use the app at once.
+- While prices are still loading, the app says that the price shown is the lowest found so far.
+
+## 1.0
+
+- First release of Sleeve Price for iPhone.
