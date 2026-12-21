@@ -24,6 +24,8 @@ final class SettingsUITests: XCTestCase {
         XCTAssertTrue(app.buttons["settings.shipsFrom"].label.hasSuffix("Any"))
         XCTAssertTrue(app.buttons["settings.preferredCountry"].label.hasSuffix("None"))
 
+        XCTAssertTrue(app.buttons["settings.account.signIn"].label.contains("Sign in to Discogs"))
+
         let note = app.staticTexts["settings.privacyNote"]
         scrollTo(note, in: app)
         XCTAssertTrue(note.exists)
@@ -70,5 +72,23 @@ final class SettingsUITests: XCTestCase {
         app.expectText("attribution.title")
         XCTAssertTrue(app.staticTexts["attribution.notice"].label.contains("is a trademark of Zink Media, LLC"))
         XCTAssertTrue(app.buttons["attribution.link"].exists)
+    }
+
+    @MainActor
+    func testSignedInAccountShowsItsUsernameAndSignsOut() {
+        let app = AppLaunch.launch(arguments: ["-SignedInAs", "example", "-openSettings"])
+        app.expectText("settings.title", timeout: 10)
+
+        let signOut = app.buttons["settings.account.signOut"]
+        scrollTo(signOut, in: app)
+        let username = app.descendants(matching: .any)["settings.account.username"]
+        XCTAssertTrue(username.label.contains("example"))
+        XCTAssertFalse(app.buttons["settings.account.signIn"].exists)
+
+        signOut.tap()
+        let signIn = app.buttons["settings.account.signIn"]
+        XCTAssertTrue(signIn.appears(timeout: 5))
+        XCTAssertTrue(signIn.label.contains("Sign in to Discogs"))
+        XCTAssertFalse(signOut.exists)
     }
 }

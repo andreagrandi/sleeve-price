@@ -45,7 +45,7 @@ No High finding is open.
 ### 2. A reviewer with no record and no account
 
 - Guideline: 2.1(a). Submissions must be complete, and the review notes must explain anything the reviewer cannot reach alone. 2.3.1(a) asks for specific review notes.
-- Evidence: the app has no login. Typed search on the camera screen ("Type instead") takes artist, title, and "Barcode or catalogue no." in `SleevePrice/Features/SearchByText/SearchByTextView.swift`. The reviewer has no record to photograph, so without notes they may judge the app by the camera screen alone.
+- Evidence: the app has no login in 1.0. The optional Discogs sign-in from #57 is covered in `listing.md`, under App Review information. Typed search on the camera screen ("Type instead") takes artist, title, and "Barcode or catalogue no." in `SleevePrice/Features/SearchByText/SearchByTextView.swift`. The reviewer has no record to photograph, so without notes they may judge the app by the camera screen alone.
 - Risk: Medium.
 - Fix: #130 writes the review notes. They must explain typed search and give a sample barcode. A live lookup on 2026-12-20 found that `888837168618`, Daft Punk "Random Access Memories" on vinyl, returns 5 Discogs releases. #130 asks for a barcode that returns exactly one release, so it still has to pick one.
 

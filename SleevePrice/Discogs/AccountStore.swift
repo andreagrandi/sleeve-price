@@ -1,0 +1,94 @@
+import Foundation
+import Observation
+import SleevePriceKit
+
+/// The signed-in Discogs account. It tells the client which token signs the requests.
+@Observable
+@MainActor
+final class AccountStore {
+    typealias SignIn = @MainActor (DiscogsSignIn.Authorize) async throws(DiscogsError) -> DiscogsAccount?
+
+    static let installedKey = "accountStoreInstalled"
+
+    private(set) var username: String?
+    private(set) var isSigningIn = false
+    private(set) var errorMessage: String?
+
+    private var accessToken: OAuthToken?
+    private let storage: any AccountStorage
+    private let client: DiscogsClient
+    private let runSignIn: SignIn
+
+    init(account: DiscogsAccount?, storage: any AccountStorage, client: DiscogsClient, signIn: @escaping SignIn) {
+        username = account?.username
+        accessToken = account?.accessToken
+        self.storage = storage
+        self.client = client
+        runSignIn = signIn
+    }
+
+    /// Reads the saved account. The Keychain outlives the app, so a new install first deletes what an old one left.
+    static func savedAccount(in storage: any AccountStorage, defaults: UserDefaults = .standard) -> DiscogsAccount? {
+        if !defaults.bool(forKey: installedKey) {
+            guard (try? storage.delete()) != nil else { return nil }
+            defaults.set(true, forKey: installedKey)
+        }
+        return storage.load()
+    }
+
+    func signIn(authorize: DiscogsSignIn.Authorize) async {
+        guard !isSigningIn else { return }
+        isSigningIn = true
+        errorMessage = nil
+        defer { isSigningIn = false }
+        do {
+            guard let account = try await runSignIn(authorize) else { return }
+            try storage.save(account)
+            username = account.username
+            accessToken = account.accessToken
+            await client.setUserToken(account.accessToken)
+        } catch DiscogsError.cancelled {
+            return
+        } catch DiscogsError.offline {
+            errorMessage = "You're offline. Connect to the internet and try again."
+        } catch {
+            errorMessage = "Could not sign in to Discogs. Try again."
+        }
+    }
+
+    func signOut() async {
+        errorMessage = nil
+        do {
+            try storage.delete()
+        } catch {
+            errorMessage = "Could not sign out. Try again."
+            return
+        }
+        username = nil
+        accessToken = nil
+        await client.setUserToken(nil)
+    }
+
+    /// Signs out when Discogs refuses the token, such as after the user revoked the app on discogs.com.
+    func watchForRejectedTokens() async {
+        for await token in client.rejectedTokens where token == accessToken {
+            await signOut()
+            errorMessage = "Discogs ended your session. Sign in again."
+        }
+    }
+}
+
+#if DEBUG
+extension AccountStore {
+    /// A store for previews. Its buttons do nothing.
+    static func preview(username: String? = nil) -> AccountStore {
+        AccountStore(
+            account: username.map { DiscogsAccount(username: $0, accessToken: OAuthToken(token: "", secret: "")) },
+            storage: KeychainAccountStorage(service: "preview"),
+            client: DiscogsClient(credentials: DiscogsCredentials(key: "preview", secret: "preview")),
+            signIn: { _ in nil }
+        )
+    }
+}
+#endif
+

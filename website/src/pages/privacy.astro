@@ -1,8 +1,8 @@
 ---
-// If Discogs sign-in (#57) or scan history (#53) ships, update this page in the same pull request.
+// If scan history (#53) ships, update this page in the same pull request.
 import BaseLayout from '../layouts/BaseLayout.astro';
 
-const lastUpdated = 'December 20, 2026';
+const lastUpdated = 'December 21, 2026';
 
 const sections = [
   {
@@ -20,15 +20,23 @@ const sections = [
     ],
   },
   {
+    title: 'Signing in to Discogs',
+    paragraphs: [
+      'Signing in is optional. You sign in on discogs.com, so the app never sees your password. Discogs gives the app an access token, and the app reads your Discogs username to show it in Settings.',
+      'The app keeps the token and the username in the Keychain on your iPhone and sends the token only to Discogs. While you are signed in, Discogs can link your searches to your Discogs account. Signing out deletes both from your iPhone. You can also revoke the app on discogs.com.',
+    ],
+  },
+  {
     title: 'Data stored on your device',
     paragraphs: [
       'Your settings, your last 10 searches and the cover images the app has loaded stay on your iPhone. Cover images are dropped after 6 hours. You can clear recent searches in the app, and deleting the app deletes all of it.',
+      'iOS can keep a Discogs sign-in in the Keychain after you delete the app. Sign out first to remove it. If you install the app again, it deletes the old sign-in when it first opens.',
     ],
   },
   {
     title: 'No tracking',
     paragraphs: [
-      'Sleeve Price has no account, no analytics, no ads and no tracking. The developer receives no data from the app.',
+      'Sleeve Price has no account of its own, no analytics, no ads and no tracking. The developer receives no data from the app.',
     ],
   },
   {

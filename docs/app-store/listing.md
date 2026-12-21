@@ -4,7 +4,9 @@ Every App Store Connect field for Sleeve Price 1.0, ready to paste. Written on 2
 
 Limits come from Apple's [App information](https://developer.apple.com/help/app-store-connect/reference/app-information/app-information) and [Platform version information](https://developer.apple.com/help/app-store-connect/reference/app-information/platform-version-information) pages, read on 2026-12-20. Counts are Unicode characters, and bytes where Apple counts bytes. Every text below is plain ASCII, so characters and bytes are equal. Check the limits again before each submission.
 
-The listing claims only what version 1.0 does. It names no feature from `prd.md` section 9: no artwork matching, no scan history, no Discogs sign-in, no wantlist and no sales history.
+The optional Discogs sign-in (#57 and #58) comes after 1.0. The description, App Privacy and App Review texts below already cover it, so use them for the first version that has it.
+
+The listing claims only what the app does. It names no feature from `prd.md` section 9: no artwork matching, no scan history, no wantlist and no sales history.
 
 ## Maintainer decisions
 
@@ -58,7 +60,7 @@ Why these:
 
 ### Description
 
-Limit 4000 characters. Count: 1694. Plain text, no HTML.
+Limit 4000 characters. Count: 1703. Plain text, no HTML.
 
 ```text
 Sleeve Price tells you what a record costs on Discogs before you reach the till.
@@ -84,7 +86,7 @@ SETTINGS
 - Choose a preferred country of pressing to filter the pressings straight away.
 
 PRIVATE
-Photos are read on your iPhone and never uploaded. Sleeve Price has no account, no ads, no analytics and no tracking. Searches go straight from your iPhone to Discogs.
+Photos are read on your iPhone and never uploaded. Sleeve Price needs no account and has no ads, no analytics and no tracking. Searches go straight from your iPhone to Discogs.
 
 The price shown is the lowest listed price. Shipping is not included and condition is not guaranteed.
 
@@ -163,7 +165,9 @@ From [App privacy details](https://developer.apple.com/app-store/app-privacy-det
 
 ### Search text sent to Discogs
 
-When the user confirms a search, the app sends the artist and title, the cleaned words read from the cover, a barcode or a catalogue number to `https://api.discogs.com`. `DiscogsClient` in `SleevePriceKit/Sources/SleevePriceKit/Discogs/DiscogsClient.swift` sends the request straight from the iPhone. The request carries the app's Discogs consumer key and a `User-Agent` of `SleevePrice/<version> +https://github.com/andreagrandi/sleeve-price`. It carries no user ID, device ID or account.
+When the user confirms a search, the app sends the artist and title, the cleaned words read from the cover, a barcode or a catalogue number to `https://api.discogs.com`. `DiscogsClient` in `SleevePriceKit/Sources/SleevePriceKit/Discogs/DiscogsClient.swift` sends the request straight from the iPhone. The request carries the app's Discogs consumer key and a `User-Agent` of `SleevePrice/<version> +https://github.com/andreagrandi/sleeve-price`. A guest's request carries no user ID, device ID or account.
+
+A user who chooses to sign in to Discogs does so on discogs.com, in the system sign-in sheet. The app then holds an access token and the username in the Keychain, on this device only. It signs that user's requests with the token, so Discogs knows which account sent them. The token goes to `api.discogs.com` only, and the developer never receives the token or the username.
 
 This is not collection under Apple's definition, for these reasons:
 
@@ -180,8 +184,8 @@ The privacy page says the same and points users to the Discogs privacy policy fo
 | Photos or Videos | Not collected | Vision reads covers and barcodes on the device. Photos are never uploaded or saved. `CameraView.swift`, `SleevePriceKit/Sources/SleevePriceKit/Recognition/`. The picker uses `PhotosPicker`, which gives the app only the chosen photo. |
 | Search History | Not collected | Search text goes to Discogs only, as explained above. The last 10 searches stay in `UserDefaults` on the device, in `RecentSearchesStore.swift`. Data stored only on the device is not collected. |
 | Other User Content | Not collected | No free text leaves the device except search text. |
-| Contact Info, Contacts, Location, Health and Fitness, Financial Info, Sensitive Info | Not collected | The app has no account and asks for no permission except the camera. |
-| Identifiers | Not collected | The app creates no user or device ID and uses no advertising identifier. |
+| Contact Info, Contacts, Location, Health and Fitness, Financial Info, Sensitive Info | Not collected | The app has no account of its own and asks for no permission except the camera. |
+| Identifiers | Not collected | The app creates no user or device ID and uses no advertising identifier. The Discogs username and token of a signed-in user stay in the Keychain, in `AccountStorage.swift`, and the token goes only to Discogs. |
 | Purchases | Not collected | No in-app purchases. |
 | Usage Data | Not collected | No analytics code. |
 | Diagnostics | Not collected | No crash reporting SDK. Crash reports and App Store metrics that users share with developers come from Apple, and Apple says developers need not disclose data Apple collects. |
@@ -194,9 +198,9 @@ Tracking: no. The app links no data with third-party data and has no tracking do
 ### Agreement with the app and the site
 
 - `SleevePrice/PrivacyInfo.xcprivacy` declares `NSPrivacyTracking` false, no tracking domains and no collected data types.
-- `website/src/pages/privacy.astro`, last updated December 20, 2026, says photos stay on the iPhone, searches go straight to Discogs, settings and recent searches stay on the device, and the app has no account, analytics, ads or tracking.
+- `website/src/pages/privacy.astro`, last updated December 21, 2026, says photos stay on the iPhone, searches go straight to Discogs, settings and recent searches stay on the device, the Discogs sign-in is optional and stays in the Keychain, and the app has no account of its own, analytics, ads or tracking.
 
-If a later version adds Discogs sign-in, scan history sync, analytics or crash reporting, change all three in the same pull request: this answer, the privacy manifest and the privacy page.
+If a later version adds scan history sync, analytics or crash reporting, change all three in the same pull request: this answer, the privacy manifest and the privacy page.
 
 ## Age rating
 
@@ -314,15 +318,18 @@ Revisit this choice before charging for the app, adding ads or in-app purchases,
 
 ## App Review information
 
-- Sign-in required: no. Leave the demo account empty.
+- Sign-in required: no. Guideline 2.1(a) asks for demo account details when an app includes a login, so create a Discogs account only for App Review and enter it in App Store Connect. Never put its password in this repository.
+- Guideline 4.8 asks apps that use a third-party login for the user's primary account to offer another login too. The app has no account of its own, and the Discogs login only connects the user to Discogs, as a client of that service.
 - Contact: Andrea Grandi, info@sleeveprice.app. Enter the phone number in App Store Connect only, in international format with a leading "+". It does not go in this repository.
 
 ### Review notes
 
-Limit 4000 bytes. Count: 1636.
+Limit 4000 bytes. Count: 1924.
 
 ```text
 No account or sign-in is needed. Every feature is available from the first launch.
+
+Optional sign-in: Settings > Sign in to Discogs opens discogs.com in the system sign-in sheet and connects the user's existing Discogs account. It only gives them their own Discogs request limit. The app has no accounts of its own. Settings > Sign out deletes the token from the device.
 
 What the app does: it reads a record cover or barcode on the device with the Vision framework, turns the text into a Discogs search, and shows the lowest listed price across the vinyl pressings of the album, with a link to the listings on discogs.com.
 

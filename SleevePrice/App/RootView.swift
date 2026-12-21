@@ -7,6 +7,7 @@ struct RootView: View {
     private let coverReader: any CoverReader
     private let search: ConfirmSearchModel.Search
     @Environment(SettingsStore.self) private var settings
+    @Environment(AccountStore.self) private var account
     @State private var router: AppRouter
     /// One model for the app's lifetime, so the sheet reopens with the last typed values.
     @State private var searchModel: SearchByTextModel
@@ -81,6 +82,7 @@ struct RootView: View {
         }
         .environment(router)
         .dynamicTypeSize(Self.textSizes)
+        .task { await account.watchForRejectedTokens() }
         #if DEBUG
         .task { await openPickAlbumIfRequested() }
         #endif
@@ -185,12 +187,14 @@ private let previewClient = DiscogsClient(credentials: DiscogsCredentials(key: "
 #Preview("Light") {
     RootView(discogsClient: previewClient)
         .environment(SettingsStore(defaults: UserDefaults(suiteName: "preview")!))
+        .environment(AccountStore.preview())
         .preferredColorScheme(.light)
 }
 
 #Preview("Dark") {
     RootView(discogsClient: previewClient)
         .environment(SettingsStore(defaults: UserDefaults(suiteName: "preview")!))
+        .environment(AccountStore.preview())
         .preferredColorScheme(.dark)
 }
 #endif

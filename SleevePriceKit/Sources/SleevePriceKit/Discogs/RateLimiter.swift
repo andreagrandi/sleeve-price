@@ -72,6 +72,12 @@ actor RateLimiter {
         if let remaining { self.remaining = remaining }
     }
 
+    /// Forgets the reported allowance, for when requests move to another credential.
+    func resetAllowance() {
+        limit = 60
+        remaining = nil
+    }
+
     private func waitForSlot() async throws {
         let id = UUID()
         try await withTaskCancellationHandler {

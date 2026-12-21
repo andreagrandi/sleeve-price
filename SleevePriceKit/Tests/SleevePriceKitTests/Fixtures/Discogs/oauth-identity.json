@@ -1,0 +1,16 @@
+{
+  "request": {
+    "path": "/oauth/identity",
+    "query": {}
+  },
+  "status": 200,
+  "headers": {
+    "content-type": "application/json"
+  },
+  "body": {
+    "id": 1,
+    "username": "example",
+    "resource_url": "https://api.discogs.com/users/example",
+    "consumer_name": "Sleeve Price"
+  }
+}
