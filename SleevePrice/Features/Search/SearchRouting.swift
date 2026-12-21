@@ -8,7 +8,8 @@ enum ScannedCode: Hashable {
 
 /// What a result screen shows.
 enum ResultSource: Hashable {
-    case master(id: Int)
+    /// The search result fills the header. It is nil when only the ID is known.
+    case master(id: Int, album: SearchResult?)
     /// A pressing found by code. It is listed first, and its master supplies the other pressings.
     case scannedRelease(release: SearchResult, code: ScannedCode?)
 }
@@ -33,7 +34,7 @@ enum SearchRouting {
             return .pickAlbum(distinctMasters(results), code: code)
         case .words, .artistTitle:
             if results.count == 1 {
-                return .result(.master(id: first.id))
+                return .result(.master(id: first.id, album: first))
             }
             return .pickAlbum(results, code: nil)
         }

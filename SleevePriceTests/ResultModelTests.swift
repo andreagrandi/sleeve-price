@@ -8,7 +8,10 @@ private actor Recorder {
     private(set) var statsIDs: [Int] = []
     private(set) var pages: [Int] = []
     private(set) var cancelledStats = 0
+    private(set) var masterCalls = 0
+    var total: Int { masterCalls + pages.count + statsIDs.count }
 
+    func recordMaster() { masterCalls += 1 }
     func recordStats(_ id: Int) { statsIDs.append(id) }
     func recordPage(_ page: Int) { pages.append(page) }
     func recordCancelled() { cancelledStats += 1 }
@@ -77,28 +80,28 @@ struct ResultModelTests {
         return ResultModel(masterID: 1, loader: loader)
     }
 
-    @Test func openingAMasterRequestsStatsForNoMoreThanTheFirstTen() async {
+    @Test func openingAMasterRequestsStatsForNoMoreThanTheFirstFour() async {
         let recorder = Recorder()
         let model = model(recorder: recorder)
         await model.load()
         await model.settle()
         let ids = await recorder.statsIDs
         #expect(model.pressings.count == 50)
-        #expect(ids.count == 10)
-        #expect(Set(ids) == Set(1...10))
+        #expect(ids.count == 4)
+        #expect(Set(ids) == Set(1...4))
         #expect(await recorder.pages == [1])
     }
 
-    @Test func aRowBeyondTheFirstBatchRequestsTheNextTenUnrequested() async {
+    @Test func aRowBeyondTheFirstBatchRequestsOnlyItsOwnStats() async {
         let recorder = Recorder()
         let model = model(recorder: recorder)
         await model.load()
         await model.settle()
-        model.rowAppeared(releaseID: 11)
+        model.rowVisibilityChanged(releaseID: 11, isVisible: true)
         await model.settle()
         let ids = await recorder.statsIDs
-        #expect(Set(ids) == Set(1...20))
-        #expect(ids.count == 20)
+        #expect(Set(ids) == Set(1...4).union([11]))
+        #expect(ids.count == 5)
     }
 
     @Test func reachingTheEndRequestsTheNextPageOnceAndItsRowsLoadStatsWhenTheyAppear() async {
@@ -106,13 +109,13 @@ struct ResultModelTests {
         let model = model(recorder: recorder)
         await model.load()
         await model.settle()
-        model.rowAppeared(releaseID: 46)
-        model.rowAppeared(releaseID: 47)
+        model.rowVisibilityChanged(releaseID: 46, isVisible: true)
+        model.rowVisibilityChanged(releaseID: 47, isVisible: true)
         await model.settle()
         #expect(await recorder.pages == [1, 2])
         #expect(model.pressings.count == 60)
         #expect(model.nextPage == nil)
-        model.rowAppeared(releaseID: 51)
+        for id in 51...60 { model.rowVisibilityChanged(releaseID: id, isVisible: true) }
         await model.settle()
         let ids = await recorder.statsIDs
         #expect(Set(ids).isSuperset(of: Set(51...60)))
@@ -122,10 +125,10 @@ struct ResultModelTests {
         let recorder = Recorder()
         let model = model(recorder: recorder, hangStats: true)
         await model.load()
-        for _ in 0..<50 where await recorder.statsIDs.count < 10 { await Task.yield() }
+        for _ in 0..<50 where await recorder.statsIDs.count < 4 { await Task.yield() }
         model.cancel()
-        for _ in 0..<200 where await recorder.cancelledStats < 10 { await Task.yield() }
-        #expect(await recorder.cancelledStats == 10)
+        for _ in 0..<200 where await recorder.cancelledStats < 4 { await Task.yield() }
+        #expect(await recorder.cancelledStats == 4)
         #expect(model.stats.isEmpty)
     }
 
@@ -136,7 +139,7 @@ struct ResultModelTests {
         model.cancel()
         await model.load()
         await model.settle()
-        #expect(model.stats.count == 10)
+        #expect(model.stats.count == 4)
         #expect(model.stats.values.allSatisfy { if case .loaded = $0 { true } else { false } })
     }
 
@@ -198,20 +201,20 @@ struct ResultModelTests {
         let cheaper = PressingStats(
             lowestPrice: Price(amount: 5, currencyCode: "EUR"), forSaleCount: 2, blockedFromSale: false
         )
-        let model = model(recorder: Recorder()) { id in id >= 11 ? .success(cheaper) : nil }
+        let model = model(recorder: Recorder()) { id in id >= 5 ? .success(cheaper) : nil }
         await model.load()
         await model.settle()
         guard case .summary(let first) = model.headline else { Issue.record("Expected a summary"); return }
         #expect(first.lowestPrice.amount == Decimal(string: "24.10"))
-        #expect(first.copiesForSale == 30)
-        #expect(first.pressingsForSale == 10)
+        #expect(first.copiesForSale == 12)
+        #expect(first.pressingsForSale == 4)
 
-        model.rowAppeared(releaseID: 11)
+        for id in 5...8 { model.rowVisibilityChanged(releaseID: id, isVisible: true) }
         await model.settle()
         guard case .summary(let second) = model.headline else { Issue.record("Expected a summary"); return }
         #expect(second.lowestPrice.amount == 5)
-        #expect(second.copiesForSale == 50)
-        #expect(second.pressingsForSale == 20)
+        #expect(second.copiesForSale == 20)
+        #expect(second.pressingsForSale == 8)
     }
 
     @Test func headlineSaysNothingForSaleWhenEveryLoadedPressingHasNone() async {
@@ -249,7 +252,7 @@ struct ResultModelTests {
         model.retryStats()
         await model.settle()
         guard case .summary = model.headline else { Issue.record("Expected a summary"); return }
-        #expect(await recorder.statsIDs.count == 20)
+        #expect(await recorder.statsIDs.count == 8)
     }
 
     @Test func retryReloadsAfterAFailedLoad() async {
@@ -283,7 +286,7 @@ struct ResultModelTests {
             },
             stats: { _, _ throws(DiscogsError) in throw .rateLimited }
         )
-        let model = ResultModel(source: .master(id: 1), loader: loader, now: { clock.date })
+        let model = ResultModel(source: .master(id: 1, album: nil), loader: loader, now: { clock.date })
         await model.load()
         #expect(model.loadState == .failed(.rateLimited))
         #expect(!model.canRetry)
@@ -370,7 +373,9 @@ struct ResultModelTests {
         await model.load()
         await model.settle()
         model.setForSaleOnly(true)
-        // Pressings 1 and 2 have loaded stats with nothing for sale. The rest are loaded with copies.
+        // Pressings 1 and 2 have loaded stats with nothing for sale. Some of the rest have no stats yet.
+        #expect(model.visiblePressings.map(\.releaseID) == Array(3...10))
+        await model.settle()
         #expect(model.visiblePressings.map(\.releaseID) == Array(3...10))
     }
 
@@ -405,6 +410,7 @@ struct ResultModelTests {
     @Test func headlineAndCountLineFollowTheFilters() async {
         let model = filterModel(recorder: FilterRecorder())
         await model.load()
+        for id in 1...10 { model.rowVisibilityChanged(releaseID: id, isVisible: true) }
         await model.settle()
         guard case .summary(let all) = model.headline else { Issue.record("Expected a summary"); return }
         #expect(all.lowestPrice.amount == 4)
@@ -446,12 +452,14 @@ struct ResultModelTests {
         let model = ResultModel(masterID: 1, loader: loader)
         await model.load()
         await model.settle()
-        #expect(await recorder.statsIDs.count == 10)
+        #expect(await recorder.statsIDs.count == 4)
 
         model.setForSaleOnly(true)
+        // Rows 5 to 10 are on screen. Their stats hide them, which leaves the list short.
+        for id in 5...10 { model.rowVisibilityChanged(releaseID: id, isVisible: true) }
         await model.settle()
 
-        // No row appeared, yet the second batch and the next page were requested.
+        // No row past 10 was on screen, yet the rest of the page and the next page were requested.
         let ids = await recorder.statsIDs
         #expect(Set(ids).isSuperset(of: Set(11...15)))
         #expect(await recorder.pages == [1, 2])
@@ -467,6 +475,297 @@ struct ResultModelTests {
         await model.settle()
         #expect(model.visiblePressings.isEmpty)
         #expect(!model.isFilling)
+    }
+
+    @Test func forSaleOnlyLoadsTheNextPageUntilTheFillTarget() async {
+        let recorder = Recorder()
+        let forSale = stats
+        let loader = ResultModel.Loader(
+            master: { [master] _ in master },
+            versions: { [self] _, _, number throws(DiscogsError) in
+                await recorder.recordPage(number)
+                return await number == 1 ? page(1..<13, next: 2) : page(13..<21, next: nil)
+            },
+            stats: { id, _ throws(DiscogsError) in
+                id <= 4 ? PressingStats(lowestPrice: nil, forSaleCount: 0, blockedFromSale: false) : forSale
+            }
+        )
+        let model = ResultModel(masterID: 1, loader: loader)
+        await model.load()
+        await model.settle()
+
+        model.setForSaleOnly(true)
+        #expect(model.isFilling)
+        await model.settle()
+
+        #expect(await recorder.pages == [1, 2])
+        #expect(model.visiblePressings.count >= ResultModel.forSaleFillTarget)
+        #expect(!model.isFilling)
+    }
+
+    @Test func forSaleOnlyCarriesOnFillingAfterTheScreenComesBack() async {
+        let recorder = Recorder()
+        let forSale = stats
+        let loader = ResultModel.Loader(
+            master: { [master] _ in master },
+            versions: { [self] _, _, number throws(DiscogsError) in
+                await recorder.recordPage(number)
+                return await number == 1 ? page(1..<5, next: 2) : page(5..<9, next: nil)
+            },
+            stats: { _, _ throws(DiscogsError) in forSale }
+        )
+        let model = ResultModel(masterID: 1, loader: loader)
+        await model.load()
+        await model.settle()
+        model.setForSaleOnly(true)
+        // Cancels the page 2 request before it can finish.
+        model.cancel()
+
+        await model.load()
+        await model.settle()
+
+        #expect(model.pressings.count == 8)
+        #expect(!model.isFilling)
+    }
+
+    // MARK: Request count
+
+    /// A master with 50 pressings, counting every master, versions and stats request.
+    private func countingModel(
+        recorder: Recorder,
+        source: ResultSource,
+        preferredCountry: String? = nil
+    ) -> ResultModel {
+        let master = master
+        let forSale = stats
+        let loader = ResultModel.Loader(
+            master: { _ in
+                await recorder.recordMaster()
+                return master
+            },
+            versions: { [self] _, _, number throws(DiscogsError) in
+                await recorder.recordPage(number)
+                let pressings = await page(1..<51, next: nil).pressings
+                return PressingPage(pressings: pressings, nextPage: nil, availableCountries: ["UK"], availableYears: [])
+            },
+            stats: { id, _ throws(DiscogsError) in
+                await recorder.recordStats(id)
+                return forSale
+            }
+        )
+        return ResultModel(source: source, preferredCountry: preferredCountry, loader: loader)
+    }
+
+    private func album(artist: String? = "The Beatles", coverURL: URL? = URL(string: "https://example.com/cover.jpg")) -> SearchResult {
+        SearchResult(
+            id: 1, type: "master", masterID: 1, artist: artist, title: "Let It Be", year: 1970,
+            thumbURL: URL(string: "https://example.com/thumb.jpg"), coverURL: coverURL,
+            formats: ["Vinyl"], labels: [], catalogueNumber: nil, country: nil
+        )
+    }
+
+    @Test func aSearchedAlbumCostsOneVersionsAndFourStatsRequests() async {
+        let recorder = Recorder()
+        let model = countingModel(recorder: recorder, source: .master(id: 1, album: album()))
+        await model.load()
+        for id in 1...3 { model.rowVisibilityChanged(releaseID: id, isVisible: true) }
+        await model.settle()
+        #expect(await recorder.masterCalls == 0)
+        #expect(await recorder.pages.count == 1)
+        #expect(await recorder.statsIDs.count == 4)
+        #expect(await recorder.total <= 6)
+    }
+
+    @Test func aPreferredCountryAddsOneVersionsRequest() async {
+        let recorder = Recorder()
+        let model = countingModel(recorder: recorder, source: .master(id: 1, album: album()), preferredCountry: "UK")
+        await model.load()
+        await model.settle()
+        #expect(await recorder.masterCalls == 0)
+        #expect(await recorder.pages.count == 2)
+        #expect(await recorder.total == 6)
+    }
+
+    @Test func aScannedReleaseStillRequestsTheMaster() async {
+        let recorder = Recorder()
+        let source = ResultSource.scannedRelease(release: release(id: 7, masterID: 1), code: nil)
+        let model = countingModel(recorder: recorder, source: source)
+        await model.load()
+        await model.settle()
+        #expect(await recorder.masterCalls == 1)
+        #expect(await recorder.total == 6)
+    }
+
+    @Test func theSearchResultFillsTheHeaderBeforeLoading() {
+        let model = countingModel(recorder: Recorder(), source: .master(id: 1, album: album()))
+        #expect(model.master == Master(
+            id: 1, artist: "The Beatles", title: "Let It Be", year: 1970,
+            coverURL: URL(string: "https://example.com/cover.jpg"), mainReleaseID: nil
+        ))
+    }
+
+    @Test(arguments: [false, true])
+    func anAlbumMissingTheArtistOrCoverRequestsTheMaster(isCoverMissing: Bool) async {
+        let recorder = Recorder()
+        let incomplete = isCoverMissing ? album(coverURL: nil) : album(artist: nil)
+        let model = countingModel(recorder: recorder, source: .master(id: 1, album: incomplete))
+        #expect(model.master == nil)
+        await model.load()
+        await model.settle()
+        #expect(await recorder.masterCalls == 1)
+        #expect(model.master == master)
+    }
+
+    @Test func aFailedLoadWithAKnownMasterRetriesWithoutRequestingIt() async {
+        let failing = FailureSwitch()
+        let calls = CallCounter()
+        let master = master
+        let loader = ResultModel.Loader(
+            master: { _ in
+                calls.count += 1
+                return master
+            },
+            versions: { _, _, _ throws(DiscogsError) in
+                if failing.isOn { throw .offline }
+                return PressingPage(pressings: [], nextPage: nil, availableCountries: [], availableYears: [])
+            },
+            stats: { _, _ throws(DiscogsError) in throw .offline }
+        )
+        let model = ResultModel(source: .master(id: 1, album: album()), loader: loader)
+        await model.load()
+        #expect(model.loadState == .failed(.offline))
+        failing.isOn = false
+        await model.retry()
+        #expect(model.loadState == .loaded)
+        #expect(calls.count == 0)
+    }
+
+    // MARK: Rows on screen
+
+    @Test func rowsOnScreenLoadOnlyTheirOwnStatsOnce() async {
+        let recorder = Recorder()
+        let model = model(recorder: recorder)
+        await model.load()
+        for id in [1, 2, 20, 21, 20] { model.rowVisibilityChanged(releaseID: id, isVisible: true) }
+        await model.settle()
+        model.rowVisibilityChanged(releaseID: 20, isVisible: false)
+        model.rowVisibilityChanged(releaseID: 20, isVisible: true)
+        await model.settle()
+        let ids = await recorder.statsIDs
+        #expect(ids.sorted() == [1, 2, 3, 4, 20, 21])
+    }
+
+    @Test func comingBackRequestsNothingWhenTheFirstBatchIsLoaded() async {
+        let recorder = Recorder()
+        let model = model(recorder: recorder)
+        await model.load()
+        for id in 1...3 { model.rowVisibilityChanged(releaseID: id, isVisible: true) }
+        await model.settle()
+        model.cancel()
+        await model.load()
+        await model.settle()
+        #expect(await recorder.statsIDs.count == 4)
+    }
+
+    @Test func aChangedCurrencyRequestsTheRowsOnScreenFurtherDownAgain() async {
+        let recorder = Recorder()
+        let box = CurrencyBox()
+        let forSale = stats
+        let loader = ResultModel.Loader(
+            master: { [master] _ in master },
+            versions: { [self] _, _, _ throws(DiscogsError) in await page(1..<51, next: nil) },
+            stats: { id, _ throws(DiscogsError) in
+                await recorder.recordStats(id)
+                return forSale
+            }
+        )
+        let model = ResultModel(source: .master(id: 1, album: nil), currency: { box.value }, loader: loader)
+        await model.load()
+        model.rowVisibilityChanged(releaseID: 20, isVisible: true)
+        model.rowVisibilityChanged(releaseID: 30, isVisible: true)
+        model.rowVisibilityChanged(releaseID: 30, isVisible: false)
+        await model.settle()
+        #expect(await recorder.statsIDs.count == 6)
+
+        box.value = .gbp
+        model.cancel()
+        await model.load()
+        await model.settle()
+
+        let second = await recorder.statsIDs.dropFirst(6)
+        #expect(second.sorted() == [1, 2, 3, 4, 20])
+    }
+
+    // MARK: Partial headline
+
+    private func shortModel(
+        next: Int? = nil,
+        failing: Int? = nil
+    ) -> ResultModel {
+        let forSale = stats
+        let loader = ResultModel.Loader(
+            master: { [master] _ in master },
+            versions: { [self] _, _, _ throws(DiscogsError) in await page(1..<7, next: next) },
+            stats: { id, _ throws(DiscogsError) in
+                if id == failing { throw .offline }
+                return forSale
+            }
+        )
+        return ResultModel(masterID: 1, loader: loader)
+    }
+
+    @Test func theHeadlineIsPartialWhileRowsHaveNoStats() async {
+        let model = shortModel()
+        await model.load()
+        await model.settle()
+        #expect(model.isHeadlinePartial)
+        model.rowVisibilityChanged(releaseID: 5, isVisible: true)
+        model.rowVisibilityChanged(releaseID: 6, isVisible: true)
+        await model.settle()
+        #expect(!model.isHeadlinePartial)
+    }
+
+    @Test func theHeadlineIsPartialWhileThereIsANextPage() async {
+        let recorder = Recorder()
+        let model = model(recorder: recorder)
+        await model.load()
+        await model.settle()
+        #expect(model.nextPage != nil)
+        #expect(model.isHeadlinePartial)
+
+        let forSale = stats
+        let loader = ResultModel.Loader(
+            master: { [master] _ in master },
+            versions: { [self] _, _, _ throws(DiscogsError) in await page(1..<3, next: 2) },
+            stats: { _, _ throws(DiscogsError) in forSale }
+        )
+        let allLoaded = ResultModel(masterID: 1, loader: loader)
+        await allLoaded.load()
+        await allLoaded.settle()
+        #expect(allLoaded.stats.count == 2)
+        #expect(allLoaded.isHeadlinePartial)
+    }
+
+    @Test func theHeadlineIsPartialWhenARowFailed() async {
+        let model = shortModel(failing: 3)
+        await model.load()
+        model.rowVisibilityChanged(releaseID: 5, isVisible: true)
+        model.rowVisibilityChanged(releaseID: 6, isVisible: true)
+        await model.settle()
+        #expect(model.isHeadlinePartial)
+    }
+
+    @Test func theCountLineAndNoteSayWhenTheHeadlineIsPartial() {
+        let summary = PriceSummary(
+            lowestPrice: Price(amount: 25, currencyCode: "EUR"), copiesForSale: 30, pressingsForSale: 4
+        )
+        #expect(ResultHeaderView.countLine(for: summary, isPartial: false) == "30 vinyl copies for sale across 4 pressings")
+        #expect(ResultHeaderView.countLine(for: summary, isPartial: true)
+            == "30 vinyl copies for sale across 4 pressings so far")
+        #expect(ResultHeaderView.noteText(isPartial: false)
+            == "Lowest listed price. Shipping not included. Condition not guaranteed.")
+        #expect(ResultHeaderView.noteText(isPartial: true)
+            == "Lowest price found so far. Shipping not included. Condition not guaranteed.")
     }
 
     // MARK: Scanned pressing
@@ -521,7 +820,7 @@ struct ResultModelTests {
         #expect(model.scannedCode == .barcode("602438310364"))
     }
 
-    @Test func scannedPressingOutsideTheFirstTenStillLoadsItsStats() async {
+    @Test func scannedPressingOutsideTheFirstBatchStillLoadsItsStats() async {
         let recorder = Recorder()
         let model = ResultModel(
             source: .scannedRelease(release: release(id: 999, masterID: 1), code: nil),
@@ -531,7 +830,7 @@ struct ResultModelTests {
         await model.settle()
         let ids = await recorder.statsIDs
         #expect(ids.contains(999))
-        #expect(ids.count == 10)
+        #expect(ids.count == 4)
         #expect(model.pressings.first?.releaseID == 999)
         #expect(model.priceLine(for: model.pressings[0]) != nil)
     }
@@ -602,10 +901,10 @@ struct ResultModelTests {
                 )
             }
         )
-        let model = ResultModel(source: .master(id: 1), currency: { box.value }, loader: loader)
+        let model = ResultModel(source: .master(id: 1, album: nil), currency: { box.value }, loader: loader)
         await model.load()
         await model.settle()
-        #expect(await recorder.currencies == Array(repeating: .eur, count: 10))
+        #expect(await recorder.currencies == Array(repeating: .eur, count: 4))
 
         // Settings opens on top of the result, so the result cancels and loads again when it returns.
         box.value = .gbp
@@ -614,8 +913,8 @@ struct ResultModelTests {
         await model.settle()
 
         let all = await recorder.currencies
-        #expect(all.count == 20)
-        #expect(all.suffix(10).allSatisfy { $0 == .gbp })
+        #expect(all.count == 8)
+        #expect(all.suffix(4).allSatisfy { $0 == .gbp })
         guard case .loaded(let stats) = model.stats[1] else { Issue.record("Expected loaded stats"); return }
         #expect(stats.lowestPrice?.currencyCode == "GBP")
     }
@@ -641,7 +940,7 @@ struct ResultModelTests {
 
     @Test func tappingAPressingOpensTheLinkBuilderURLForItsReleaseID() {
         let box = SettingsBox()
-        let model = listingModel(source: .master(id: 24212), box: box)
+        let model = listingModel(source: .master(id: 24212, album: nil), box: box)
         let pressing = pressing(377554)
         #expect(model.listingURL(for: pressing).absoluteString
             == "https://www.discogs.com/shop/list?release=377554")
@@ -652,7 +951,7 @@ struct ResultModelTests {
 
     @Test func seeListingsOpensTheMastersVinylListings() {
         let box = SettingsBox()
-        let model = listingModel(source: .master(id: 24212), box: box)
+        let model = listingModel(source: .master(id: 24212, album: nil), box: box)
         #expect(model.allListingsURL?.absoluteString
             == "https://www.discogs.com/shop/list?master=24212&formatName=Vinyl")
         #expect(model.seeListingsURL == model.allListingsURL)
@@ -661,7 +960,7 @@ struct ResultModelTests {
     }
 
     @Test func attributionLinksToTheMastersPage() {
-        let model = listingModel(source: .master(id: 24212), box: SettingsBox())
+        let model = listingModel(source: .master(id: 24212, album: nil), box: SettingsBox())
         #expect(model.attributionURL?.absoluteString == "https://www.discogs.com/master/24212")
     }
 

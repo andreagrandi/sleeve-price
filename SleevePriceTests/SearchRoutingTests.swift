@@ -18,8 +18,9 @@ struct SearchRoutingTests {
     }
 
     @Test func exactlyOneMasterRoutesStraightToTheResult() {
-        let outcome = SearchRouting.route(results: [result(id: 24212)], for: textQuery)
-        #expect(outcome == .result(.master(id: 24212)))
+        let album = result(id: 24212)
+        let outcome = SearchRouting.route(results: [album], for: textQuery)
+        #expect(outcome == .result(.master(id: 24212, album: album)))
     }
 
     @Test func severalMastersRouteToPickAlbum() {

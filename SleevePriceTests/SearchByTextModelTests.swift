@@ -62,10 +62,11 @@ struct SearchByTextModelTests {
     }
 
     @Test func textSearchWithOneMasterRoutesStraightToTheResult() async {
-        let model = model(returning: [result(id: 24212)])
+        let album = result(id: 24212)
+        let model = model(returning: [album])
         model.artist = "The Beatles"
         let outcome = await model.submit()
-        #expect(outcome == .result(.master(id: 24212)))
+        #expect(outcome == .result(.master(id: 24212, album: album)))
     }
 
     @Test func textSearchWithSeveralMastersRoutesToPickAlbum() async {
@@ -123,7 +124,7 @@ struct SearchByTextModelTests {
         #expect(model.status == .content(for: .offline))
         failing.isOn = false
         let outcome = await model.retry()
-        #expect(outcome == .result(.master(id: 24212)))
+        #expect(outcome == .result(.master(id: 24212, album: found)))
         #expect(model.status == nil)
         #expect(store.searches.count == 1)
     }

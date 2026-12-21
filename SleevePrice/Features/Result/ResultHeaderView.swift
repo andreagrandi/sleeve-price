@@ -7,6 +7,8 @@ struct ResultHeaderView: View {
     /// Shown after the year, for example "LP, Album".
     let formatLine: String?
     let headline: ResultModel.HeadlineState
+    /// True while some pressings have no price yet, which the texts then say.
+    var isPartial = false
     /// The "See listings on Discogs" button is hidden until this is set.
     var onSeeListings: (() -> Void)?
     /// Requests the failed stats again. The button shows only when the headline failed.
@@ -79,7 +81,7 @@ struct ResultHeaderView: View {
                 ShimmerView(width: 160, height: 40)
                     .accessibilityIdentifier("result.headline.loading")
             case .nothingForSale:
-                compactStatus(.nothingForSale)
+                compactStatus(isPartial ? .nothingForSaleSoFar : .nothingForSale)
             case .failed(let error):
                 compactStatus(.content(for: error))
                 if let onRetryStats {
@@ -92,13 +94,13 @@ struct ResultHeaderView: View {
             case .summary(let summary):
                 VStack(alignment: .leading, spacing: Spacing.xs) {
                     headlineText(for: summary)
-                    Text(countLine(for: summary))
+                    Text(Self.countLine(for: summary, isPartial: isPartial))
                         .spTextStyle(.bodyLg)
                         .foregroundStyle(Color.sp.onSurface)
                         .accessibilityIdentifier("result.countLine")
                 }
             }
-            Text("Lowest listed price. Shipping not included. Condition not guaranteed.")
+            Text(Self.noteText(isPartial: isPartial))
                 .spTextStyle(.labelSm)
                 .foregroundStyle(Color.sp.onSurfaceVariant)
                 .accessibilityIdentifier("result.note")
@@ -141,10 +143,15 @@ struct ResultHeaderView: View {
             .accessibilityIdentifier("result.headline")
     }
 
-    private func countLine(for summary: PriceSummary) -> String {
+    static func countLine(for summary: PriceSummary, isPartial: Bool) -> String {
         let copies = summary.copiesForSale == 1 ? "1 vinyl copy" : "\(summary.copiesForSale) vinyl copies"
         let pressings = summary.pressingsForSale == 1 ? "1 pressing" : "\(summary.pressingsForSale) pressings"
-        return "\(copies) for sale across \(pressings)"
+        return "\(copies) for sale across \(pressings)" + (isPartial ? " so far" : "")
+    }
+
+    static func noteText(isPartial: Bool) -> String {
+        let price = isPartial ? "Lowest price found so far." : "Lowest listed price."
+        return "\(price) Shipping not included. Condition not guaranteed."
     }
 }
 

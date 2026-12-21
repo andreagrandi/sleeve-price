@@ -28,7 +28,7 @@ struct PickAlbumModel {
             .compactMap { $0 }
             .joined(separator: " · ")
         let source: ResultSource = result.type == "master"
-            ? .master(id: result.id)
+            ? .master(id: result.id, album: result)
             : .scannedRelease(release: result, code: code)
         // Every search filters on vinyl, so the word adds nothing to the caption.
         let formats = result.formats.filter { $0 != "Vinyl" }

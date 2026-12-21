@@ -106,7 +106,7 @@ Where each claim comes from:
 | Condition and ships-from apply on Discogs | `SleevePrice/Features/Settings/SettingsView.swift`, group "When opening Discogs" |
 | Preferred country presets the country filter | `ResultModel.swift`, when the master has pressings from that country |
 | Last 10 searches | `SleevePrice/Features/SearchByText/RecentSearchesStore.swift` |
-| Price note | `ResultHeaderView.swift`: "Lowest listed price. Shipping not included. Condition not guaranteed." |
+| Price note | `ResultHeaderView.swift`: "Lowest listed price. Shipping not included. Condition not guaranteed." While some pressings have no price yet: "Lowest price found so far. Shipping not included. Condition not guaranteed." |
 | Non-affiliation notice | Required by the Discogs API terms, see `docs/discogs-terms.md` |
 
 ## Categories

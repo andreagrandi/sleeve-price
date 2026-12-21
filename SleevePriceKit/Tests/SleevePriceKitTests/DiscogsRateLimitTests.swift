@@ -66,11 +66,11 @@ extension DiscogsClientTests {
 
         #expect(stats.forSaleCount == 1)
         // The recorded 429 reports remaining 0 of 25, so the retry also waits 60s / 25 before sending.
-        #expect(await recorder.durations == [.seconds(1), .seconds(60) / 25])
+        #expect(await recorder.durations == [.seconds(2), .seconds(60) / 25])
         #expect(StubURLProtocol.seenRequests.count == 2)
     }
 
-    @Test func repeated429ThrowsRateLimitedAfterFourRequests() async {
+    @Test func repeated429ThrowsRateLimitedAfterTwoRequests() async {
         StubURLProtocol.install { request in
             (response(for: request, status: 429), Data())
         }
@@ -82,8 +82,8 @@ extension DiscogsClientTests {
             #expect(error == .rateLimited)
         }
 
-        #expect(await recorder.durations == [.seconds(1), .seconds(2), .seconds(4)])
-        #expect(StubURLProtocol.seenRequests.count == 4)
+        #expect(await recorder.durations == [.seconds(2)])
+        #expect(StubURLProtocol.seenRequests.count == 2)
     }
 
     @Test func secondIdenticalRequestComesFromCache() async throws {

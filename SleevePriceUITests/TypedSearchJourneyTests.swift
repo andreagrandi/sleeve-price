@@ -75,19 +75,24 @@ final class TypedSearchJourneyTests: XCTestCase {
         return "\(fromPrice(price)) · \(stats.forSale) for sale"
     }
 
+    /// The header texts when exactly these pressings have loaded and others have not.
+    private static func partialTotals(of rows: some Sequence<VersionRow>) throws -> (headline: String, countLine: String) {
+        // Pressings without a recorded 200 answer show no price and add nothing.
+        let loaded = try rows.compactMap { try stats(for: $0.id) }
+        let forSale = loaded.filter { $0.price != nil && $0.forSale > 0 && !$0.blocked }
+        let lowest = try XCTUnwrap(forSale.compactMap(\.price).min())
+        let copies = forSale.reduce(0) { $0 + $1.forSale }
+        return (fromPrice(lowest), "\(copies) vinyl copies for sale across \(forSale.count) pressings so far")
+    }
+
     @MainActor
     func testTypedSearchShowsRecordedPricesOpensTheListingsLinkAndFiltersByCountry() throws {
         // Expected values come from the recorded responses, so a changed fixture changes them here too.
         let page = try Self.firstPage()
-        // The app loads stats in batches of ten from the top of the list. With no scrolling, the rows on screen
-        // and the ones the lazy list prepares are enough to start a second batch and never a third, so the totals
-        // cover the first twenty pressings. Pressings without a recorded 200 answer show no price and add nothing.
-        let loadedStats = try page.prefix(2 * 10).compactMap { try Self.stats(for: $0.id) }
-        let forSale = loadedStats.filter { $0.price != nil && $0.forSale > 0 && !$0.blocked }
-        let lowest = try XCTUnwrap(forSale.compactMap(\.price).min())
-        let copies = forSale.reduce(0) { $0 + $1.forSale }
-        let expectedHeadline = Self.fromPrice(lowest)
-        let expectedCountLine = "\(copies) vinyl copies for sale across \(forSale.count) pressings"
+        // With no scrolling the app loads the first four pressings and any further row on screen. How many rows fit
+        // depends on the device, so the totals cover the first N pressings for one N. The upper bound proves that
+        // the rows the lazy list prepares off screen are not requested.
+        let candidates = try (4..<10).map { try Self.partialTotals(of: page.prefix($0)) }
 
         let app = AppLaunch.launch(arguments: [
             "-RecordOpenedURLs", "-minimumCondition", "Very Good Plus (VG+)", "-shipsFrom", "United Kingdom"
@@ -142,34 +147,26 @@ final class TypedSearchJourneyTests: XCTestCase {
             wait(for: [titled], timeout: 10)
         }
 
-        // The count line reaches this value only after every recorded stats response has loaded.
         let countLine = app.staticTexts["result.countLine"]
         XCTAssertTrue(countLine.appears(timeout: 15))
-        if countLine.label != expectedCountLine {
-            let loaded = expectation(for: NSPredicate(format: "label == %@", expectedCountLine), evaluatedWith: countLine)
-            wait(for: [loaded], timeout: 15)
-        }
-        XCTAssertEqual(countLine.label, expectedCountLine)
-        XCTAssertEqual(app.staticTexts["result.headline"].label, expectedHeadline)
         XCTAssertEqual(app.staticTexts["result.artist"].label, "The Beatles")
         XCTAssertTrue(app.staticTexts["result.details"].label.hasPrefix("1970"))
-        XCTAssertEqual(
-            app.staticTexts["result.note"].label,
-            "Lowest listed price. Shipping not included. Condition not guaranteed."
-        )
-        XCTAssertTrue(app.buttons["result.attribution"].exists)
-        XCTAssertTrue(app.buttons["result.seeListings"].exists)
 
-        let rows = Array(page.prefix(3))
-        for row in rows {
+        // Every row on screen above the floating pill has its recorded price.
+        let windowBottom = app.windows.firstMatch.frame.maxY
+        let pillTop = app.buttons["result.scanAnother"].frame.minY
+        XCTAssertLessThan(pillTop, windowBottom)
+        var rows: [VersionRow] = []
+        for row in page.prefix(10) {
             let prefix = "result.pressing.\(row.id)"
+            let heading = app.staticTexts["\(prefix).heading"]
+            guard heading.appears(timeout: 10), heading.frame.maxY <= pillTop else { continue }
+            rows.append(row)
             let price = app.staticTexts["\(prefix).price"]
             XCTAssertTrue(price.appears(timeout: 10), "No price for \(row.id)")
-            XCTAssertEqual(price.label, Self.priceLine(for: try XCTUnwrap(Self.stats(for: row.id))), "Price of \(row.id)")
-            XCTAssertTrue(
-                app.staticTexts["\(prefix).heading"].label.hasSuffix("\(row.country) · \(row.year)"),
-                "Heading of \(row.id)"
-            )
+            let expectedPrice = try Self.stats(for: row.id).map(Self.priceLine(for:)) ?? "Price unavailable"
+            XCTAssertEqual(price.label, expectedPrice, "Price of \(row.id)")
+            XCTAssertTrue(heading.label.hasSuffix("\(row.country) · \(row.year)"), "Heading of \(row.id)")
             XCTAssertEqual(
                 app.staticTexts["\(prefix).detail"].label,
                 "\(row.label) · \(row.catalogueNumber) · \(row.format)",
@@ -177,7 +174,26 @@ final class TypedSearchJourneyTests: XCTestCase {
             )
         }
 
+        // The count line reaches one of these only after the recorded stats responses have loaded.
+        let countLines = candidates.map(\.countLine)
+        if !countLines.contains(countLine.label) {
+            let loaded = expectation(for: NSPredicate(format: "label IN %@", countLines), evaluatedWith: countLine)
+            wait(for: [loaded], timeout: 15)
+        }
+        let headline = app.staticTexts["result.headline"].label
+        XCTAssertTrue(
+            candidates.contains { $0.countLine == countLine.label && $0.headline == headline },
+            "Unexpected totals: \(headline), \(countLine.label)"
+        )
+        XCTAssertEqual(
+            app.staticTexts["result.note"].label,
+            "Lowest price found so far. Shipping not included. Condition not guaranteed."
+        )
+        XCTAssertTrue(app.buttons["result.attribution"].exists)
+        XCTAssertTrue(app.buttons["result.seeListings"].exists)
+
         let first = try XCTUnwrap(rows.first)
+        XCTAssertEqual(first.id, page.first?.id, "The first pressing is not on screen")
         app.buttons["result.pressing.\(first.id)"].tap()
         let opened = app.staticTexts["debug.openedURL"]
         XCTAssertTrue(opened.appears(timeout: 5))

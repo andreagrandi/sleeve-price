@@ -28,6 +28,15 @@ struct StatusContent: Equatable {
         identifier: "status.nothingForSale"
     )
 
+    /// Nothing for sale among the pressings checked so far.
+    static let nothingForSaleSoFar = StatusContent(
+        systemImage: nothingForSale.systemImage,
+        title: "No copies for sale so far",
+        message: "Scroll down to check more pressings.",
+        tint: nothingForSale.tint,
+        identifier: nothingForSale.identifier
+    )
+
     static func content(for error: DiscogsError) -> StatusContent {
         switch error {
         case .offline:

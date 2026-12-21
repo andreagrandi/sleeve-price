@@ -23,7 +23,7 @@ struct RootView: View {
         if let flag = arguments.firstIndex(of: "-openResult"),
            arguments.indices.contains(flag + 1),
            let masterID = Int(arguments[flag + 1]) {
-            router.push(.result(.master(id: masterID)))
+            router.push(.result(.master(id: masterID, album: nil)))
         }
         // The other screens the screenshot script opens: -openSettings and -openConfirmSearch.
         let process = ProcessInfo.processInfo

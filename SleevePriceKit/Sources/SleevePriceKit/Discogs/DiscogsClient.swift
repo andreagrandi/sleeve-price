@@ -11,7 +11,8 @@ public actor DiscogsClient {
     private let cache = ResponseCache()
 
     /// Waits before each retry of a 429. After the last one the call throws rateLimited.
-    private static let retryDelays: [Duration] = [.seconds(1), .seconds(2), .seconds(4)]
+    // One retry only: the limit is a moving 60 second window shared by all users, so more retries mostly add load.
+    private static let retryDelays: [Duration] = [.seconds(2)]
 
     public init(
         credentials: DiscogsCredentials,

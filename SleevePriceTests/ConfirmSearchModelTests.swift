@@ -71,8 +71,9 @@ struct ConfirmSearchModelTests {
     }
 
     @Test func oneResultGoesStraightToTheResult() async {
-        let model = makeModel(results: [Self.result(id: 7)])
-        #expect(await model.submit() == .result(.master(id: 7)))
+        let album = Self.result(id: 7)
+        let model = makeModel(results: [album])
+        #expect(await model.submit() == .result(.master(id: 7, album: album)))
     }
 
     @Test func severalResultsGoToPickAlbum() async {
@@ -110,7 +111,7 @@ struct ConfirmSearchModelTests {
         })
         _ = await model.submit()
         failing.isOn = false
-        #expect(await model.retry() == .result(.master(id: 7)))
+        #expect(await model.retry() == .result(.master(id: 7, album: found)))
         #expect(model.status == nil)
     }
 
