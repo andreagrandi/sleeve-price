@@ -1,4 +1,4 @@
-// The App Store link for Sleeve Price. Leave it empty until the app has an App Store ID.
-export const APP_STORE_URL = '';
+// The App Store link for Sleeve Price. While it is empty, the site shows "Coming soon" instead of the badge.
+export const APP_STORE_URL = 'https://apps.apple.com/app/id6848826272';
 
 export const SOURCE_CODE_URL = 'https://github.com/andreagrandi/sleeve-price';
