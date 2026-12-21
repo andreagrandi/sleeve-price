@@ -116,7 +116,10 @@ struct PressingListView: View {
                 }
                 .buttonStyle(PressedBackgroundStyle(pressedBackground: Color.sp.surfaceContainerHigh))
                 .accessibilityIdentifier("result.pressing.\(pressing.releaseID)")
-                .onAppear { model.rowAppeared(releaseID: pressing.releaseID) }
+                // Not onAppear: the lazy stack also prepares rows off screen, and each would cost a request.
+                .onScrollVisibilityChange(threshold: 0.1) { isVisible in
+                    model.rowVisibilityChanged(releaseID: pressing.releaseID, isVisible: isVisible)
+                }
             }
         }
         .background(Color.sp.surfaceContainer)

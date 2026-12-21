@@ -76,6 +76,7 @@ struct ResultView: View {
                     master: model.master,
                     formatLine: model.pressings.first?.formatDescription,
                     headline: model.headline,
+                    isPartial: model.isHeadlinePartial,
                     onSeeListings: { open(model.seeListingsURL) },
                     onRetryStats: model.retryStats,
                     canRetryStats: { model.canRetry },
@@ -134,13 +135,13 @@ private extension ResultModel.Loader {
 }
 
 #Preview("Light") {
-    ResultView(source: .master(id: 24212), loader: .preview, settings: SettingsStore(defaults: UserDefaults(suiteName: "preview")!))
+    ResultView(source: .master(id: 24212, album: nil), loader: .preview, settings: SettingsStore(defaults: UserDefaults(suiteName: "preview")!))
         .environment(AppRouter())
         .preferredColorScheme(.light)
 }
 
 #Preview("Dark") {
-    ResultView(source: .master(id: 24212), loader: .preview, settings: SettingsStore(defaults: UserDefaults(suiteName: "preview")!))
+    ResultView(source: .master(id: 24212, album: nil), loader: .preview, settings: SettingsStore(defaults: UserDefaults(suiteName: "preview")!))
         .environment(AppRouter())
         .preferredColorScheme(.dark)
 }

@@ -85,4 +85,4 @@ scripts/record-discogs-fixtures.sh --add-missing
 - Debug builds of the app copy them into `DiscogsFixtures.bundle`. Release builds do not.
 - Launch the app with `-UseDiscogsFixtures` to send every Discogs request to `FixtureURLProtocol`. Add `-discogsCheck` to open a debug screen that runs the master search and lists the titles.
 - Add `-DiscogsOffline` to fail each distinct URL once with a "not connected to the internet" error. The same request succeeds from the fixtures when the app repeats it, so "Try again" can be checked.
-- Add `-DiscogsRateLimited` to answer every request with an HTTP 429 and an empty JSON body. The client retries after 1, 2 and 4 seconds, then reports a rate limit.
+- Add `-DiscogsRateLimited` to answer every request with an HTTP 429 and an empty JSON body. The client retries once after 2 seconds, then reports a rate limit.

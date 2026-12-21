@@ -23,6 +23,15 @@ struct StatusContentTests {
         #expect(content.identifier == "status.nothingForSale")
     }
 
+    @Test func nothingForSaleSoFarAsksToScroll() {
+        let content = StatusContent.nothingForSaleSoFar
+        #expect(content.systemImage == StatusContent.nothingForSale.systemImage)
+        #expect(content.tint == StatusContent.nothingForSale.tint)
+        #expect(content.title == "No copies for sale so far")
+        #expect(content.message == "Scroll down to check more pressings.")
+        #expect(content.identifier == "status.nothingForSale")
+    }
+
     @Test func offlineUsesTheErrorColourAndNoDelay() {
         let content = StatusContent.content(for: .offline)
         #expect(content.systemImage == "wifi.slash")

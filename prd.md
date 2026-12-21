@@ -42,10 +42,10 @@ Scenario: they spot *The Beatles – Let It Be*. They open the app, frame the co
    - If several masters match, the user picks from a short list (cover, title, artist, year).
 7. **Result (master).**
    - Cover, artist, title, year.
-   - **"N copies for sale, from €X"**: the minimum across the vinyl pressings.
+   - **"N copies for sale, from €X"**: the minimum across the vinyl pressings loaded so far. While some are not loaded, the count line ends in "so far".
    - List of vinyl pressings (`GET /masters/{id}/versions?format=Vinyl`), each with country of pressing, year, label, catalogue number and its own "from €X" (`GET /marketplace/stats/{release_id}?curr_abbr=EUR`).
    - Pressing filters (via API): country of pressing, year, "for sale only".
-   - Persistent note: "Lowest listed price. Shipping not included. Condition not guaranteed."
+   - Persistent note: "Lowest listed price. Shipping not included. Condition not guaranteed." While some pressings are not loaded it starts "Lowest price found so far."
 8. **Open on Discogs.** Tapping a pressing or "See all listings" opens the Discogs marketplace page in `SFSafariViewController`, with seller-side filters already in the URL (minimum condition, ships from, currency) taken from Settings. There the user sees listings and shipping costs.
 9. **Scan again.** A button returns to the camera.
 
@@ -83,7 +83,7 @@ Important: condition and seller country **cannot be filtered through the API**. 
 ## 7. Technical notes
 
 - Discogs credentials (consumer key/secret) are shipped in the app and called directly. No backend.
-- Rate limit (60 requests/minute authenticated, to be confirmed): call `stats` only for the first ~10 pressings (sorted by year), load the rest on demand, in-memory cache per session, handle HTTP 429 with backoff.
+- Rate limit (60 requests/minute authenticated, shared by all users): the result header comes from the search result, and the master is requested only for a scanned release or when the search result lacks the artist or cover. Call `stats` for the first 4 pressings (sorted by year), then for rows as they come on screen. Cache in memory per session. Retry once on HTTP 429.
 - OCR is on-device only: photos never leave the phone.
 - Error states: no text recognised, no results, no copies for sale, offline, rate limited.
 - Discogs attribution visible and compliant with the API Terms of Use (check the exact requirement).

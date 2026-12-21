@@ -3,7 +3,7 @@ import Testing
 
 @MainActor
 struct AppRouterTests {
-    private let selection = ResultSource.master(id: 1)
+    private let selection = ResultSource.master(id: 1, album: nil)
     private let input = ConfirmSearchInput(words: ["Abbey Road"], barcode: nil, photo: nil)
 
     @Test func scanAnotherEmptiesPathAfterDeepNavigation() {

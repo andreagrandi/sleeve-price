@@ -38,8 +38,10 @@ final class ResultModel {
         case failed(DiscogsError)
     }
 
-    /// Stats are requested for this many pressings at a time.
-    static let statsBatchSize = 10
+    /// Stats requested when a list opens, and by one "For sale only" top-up.
+    static let statsBatchSize = 4
+    /// "For sale only" keeps loading until this many rows are listed.
+    static let forSaleFillTarget = 10
     /// The next page is requested when one of this many last rows appears.
     static let pageLookahead = 5
 
@@ -68,6 +70,8 @@ final class ResultModel {
     private let loader: Loader
     private let preferredCountry: String?
     private var hasLoadedFacets = false
+    /// The rows on screen now. No view reads it, so a change must not redraw anything.
+    @ObservationIgnored private var visibleIDs: Set<Int> = []
     private var reloadTask: Task<Void, Never>?
     private var statsTasks: [Task<Void, Never>] = []
     private var pageTask: Task<Void, Never>?
@@ -89,11 +93,16 @@ final class ResultModel {
         self.preferredCountry = preferredCountry
         self.loader = loader
         switch source {
-        case .master(let id):
+        case .master(let id, let album):
             masterID = id
             scannedPressing = nil
             scannedCode = nil
+            // A master search hit has the same header fields as the master, so no request is needed for them.
+            if let album, album.artist != nil, let coverURL = album.coverURL {
+                master = Self.master(from: album, coverURL: coverURL)
+            }
         case .scannedRelease(let release, let code):
+            // The master is still requested: the year and cover of the scanned pressing are not the album's.
             masterID = release.masterID
             scannedPressing = Self.pressing(from: release)
             scannedCode = code
@@ -102,7 +111,7 @@ final class ResultModel {
     }
 
     convenience init(masterID: Int, preferredCountry: String? = nil, loader: Loader) {
-        self.init(source: .master(id: masterID), preferredCountry: preferredCountry, loader: loader)
+        self.init(source: .master(id: masterID, album: nil), preferredCountry: preferredCountry, loader: loader)
     }
 
     /// The Discogs listings of one pressing.
@@ -142,6 +151,13 @@ final class ResultModel {
         )
     }
 
+    private static func master(from result: SearchResult, coverURL: URL?) -> Master {
+        Master(
+            id: result.id, artist: result.artist, title: result.title, year: result.year,
+            coverURL: coverURL, mainReleaseID: nil
+        )
+    }
+
     /// The pressings to show. "For sale only" hides those whose loaded stats show nothing to buy.
     var visiblePressings: [Pressing] {
         guard filters.forSaleOnly else { return pressings }
@@ -172,7 +188,7 @@ final class ResultModel {
 
     /// True while "For sale only" has too few rows to show and more can still load.
     var isFilling: Bool {
-        guard filters.forSaleOnly, loadState == .loaded, visiblePressings.count < Self.statsBatchSize else {
+        guard filters.forSaleOnly, loadState == .loaded, visiblePressings.count < Self.forSaleFillTarget else {
             return false
         }
         return hasUnrequestedPressings || nextPage != nil || isRequestInFlight
@@ -188,10 +204,11 @@ final class ResultModel {
 
     /// With "For sale only" on and a short list, loads the next batch or page. One request group at a time.
     private func topUpIfNeeded() {
-        guard filters.forSaleOnly, loadState == .loaded, visiblePressings.count < Self.statsBatchSize,
+        guard filters.forSaleOnly, loadState == .loaded, visiblePressings.count < Self.forSaleFillTarget,
               !isRequestInFlight else { return }
         if hasUnrequestedPressings {
-            requestStats(startingAt: 0)
+            let unrequested = pressings.map(\.releaseID).filter { stats[$0] == nil }
+            requestStats(for: Array(unrequested.prefix(Self.statsBatchSize)))
         } else {
             loadNextPage()
         }
@@ -203,8 +220,7 @@ final class ResultModel {
         if loadState == .loaded {
             // Back on screen after cancel(): the rows that were still loading are requested again.
             // If the currency changed meanwhile, the saved stats are stale and requested again too.
-            refreshStatsForCurrencyChange()
-            requestStats(startingAt: 0)
+            requestFirstStats()
             return
         }
         guard let masterID else {
@@ -241,7 +257,7 @@ final class ResultModel {
             recordLoadFailure(error)
             return
         }
-        requestStats(startingAt: 0)
+        requestFirstStats()
     }
 
     private func recordLoadFailure(_ error: DiscogsError) {
@@ -256,21 +272,21 @@ final class ResultModel {
     /// A release with no master shows only itself, with the header taken from the search result.
     private func loadWithoutMaster() {
         if case .scannedRelease(let release, _) = source {
-            master = Master(
-                id: release.id, artist: release.artist, title: release.title, year: release.year,
-                coverURL: release.coverURL ?? release.thumbURL, mainReleaseID: nil
-            )
+            master = Self.master(from: release, coverURL: release.coverURL ?? release.thumbURL)
         }
         loadState = .loaded
-        requestStats(startingAt: 0)
+        requestFirstStats()
     }
 
-    /// Called when a row becomes visible. Loads its stats if needed and the next page when near the end.
-    func rowAppeared(releaseID: Int) {
-        guard let index = pressings.firstIndex(where: { $0.releaseID == releaseID }) else { return }
-        if stats[releaseID] == nil {
-            requestStats(startingAt: index)
+    /// Called when a row scrolls on or off screen. Loads its stats if needed and the next page when near the end.
+    func rowVisibilityChanged(releaseID: Int, isVisible: Bool) {
+        guard isVisible else {
+            visibleIDs.remove(releaseID)
+            return
         }
+        guard let index = pressings.firstIndex(where: { $0.releaseID == releaseID }) else { return }
+        visibleIDs.insert(releaseID)
+        requestStats(for: [releaseID])
         if index >= pressings.count - Self.pageLookahead {
             loadNextPage()
         }
@@ -319,7 +335,7 @@ final class ResultModel {
         guard canRetry else { return }
         retryGate.reset()
         stats = stats.filter { if case .failed = $0.value { false } else { true } }
-        requestStats(startingAt: 0)
+        requestFirstStats()
     }
 
     /// What the header headline shows, based on the stats loaded so far.
@@ -344,6 +360,13 @@ final class ResultModel {
         return .nothingForSale
     }
 
+    /// True while some pressings have no price yet, so the headline may still change.
+    var isHeadlinePartial: Bool {
+        nextPage != nil || pressings.contains { pressing in
+            if case .loaded = stats[pressing.releaseID] { false } else { true }
+        }
+    }
+
     /// The text for a row's price line, or nil while its stats are still loading.
     func priceLine(for pressing: Pressing, formatter: PriceFormatter = PriceFormatter()) -> String? {
         switch stats[pressing.releaseID] {
@@ -366,6 +389,8 @@ final class ResultModel {
     /// Drops the current list and loads page 1 again with the current filters.
     private func restart() {
         cancel()
+        // The list view is rebuilt, so its rows report their visibility again.
+        visibleIDs = []
         pressings = scannedPressing.map { [$0] } ?? []
         nextPage = nil
         loadState = .loading
@@ -387,7 +412,7 @@ final class ResultModel {
             pressings = scannedPressing.map { [$0] } ?? []
             append(page)
             loadState = .loaded
-            requestStats(startingAt: 0)
+            requestFirstStats()
         case .failure(let error):
             recordLoadFailure(error)
         }
@@ -427,17 +452,22 @@ final class ResultModel {
         stats = [:]
     }
 
-    /// Requests stats for the next unrequested pressings from `index`, at most one batch.
-    private func requestStats(startingAt index: Int) {
-        refreshStatsForCurrencyChange()
-        let ids = pressings.dropFirst(index)
-            .map(\.releaseID)
-            .filter { stats[$0] == nil }
-            .prefix(Self.statsBatchSize)
-        guard !ids.isEmpty else { return }
-        for id in ids { stats[id] = .loading }
+    /// Requests the first batch and the rows on screen. A fixed window, so calling it again loads nothing further down.
+    private func requestFirstStats() {
+        requestStats(for: pressings.enumerated()
+            .filter { $0.offset < Self.statsBatchSize || visibleIDs.contains($0.element.releaseID) }
+            .map(\.element.releaseID))
+        // With nothing left to request, no task finishes to carry on a "For sale only" fill.
+        topUpIfNeeded()
+    }
 
-        let batch = Array(ids)
+    /// Requests the stats of the given pressings, skipping those already requested.
+    private func requestStats(for ids: [Int]) {
+        refreshStatsForCurrencyChange()
+        let batch = ids.filter { stats[$0] == nil }
+        guard !batch.isEmpty else { return }
+        for id in batch { stats[id] = .loading }
+
         let currency = statsCurrency
         let task = Task { [weak self, loader, currency] in
             await withTaskGroup(of: (Int, Result<PressingStats, DiscogsError>).self) { group in
@@ -478,6 +508,8 @@ final class ResultModel {
     }
 
     private func fetchMaster(_ masterID: Int) async -> Result<Master, DiscogsError> {
+        // Already known from the search result.
+        if let master { return .success(master) }
         do throws(DiscogsError) {
             return .success(try await loader.master(masterID))
         } catch {

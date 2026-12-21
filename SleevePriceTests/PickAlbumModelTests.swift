@@ -48,8 +48,9 @@ struct PickAlbumModelTests {
     }
 
     @Test func masterRowSelectsItsMaster() {
-        let row = PickAlbumModel(results: [result(id: 24212)]).rows[0]
-        #expect(row.source == .master(id: 24212))
+        let album = result(id: 24212)
+        let row = PickAlbumModel(results: [album]).rows[0]
+        #expect(row.source == .master(id: 24212, album: album))
     }
 
     @Test func releaseRowOpensAsTheScannedPressingWithTheSearchCode() {

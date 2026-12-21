@@ -34,6 +34,28 @@ extension DiscogsClientTests {
         }
     }
 
+    /// The app fills the result header from the search hit instead of requesting the master.
+    @Test(arguments: [(24212, "The Beatles", "Let It Be"), (900_000_001, "The Velvet Hours", "Low Tide Radio")])
+    func masterSearchHitHasTheMastersHeaderDetails(id: Int, artist: String, title: String) async throws {
+        try await withFixtureClient { client in
+            let master = try await client.master(id: id)
+            let queries: [SearchQuery] = [
+                .artistTitle(artist: artist, title: title),
+                .words(artist.lowercased().split(separator: " ").map(String.init)
+                    + title.lowercased().split(separator: " ").map(String.init))
+            ]
+            for query in queries {
+                let results = try await client.search(query)
+                let hit = try #require(results.first { $0.id == id })
+                #expect(hit.artist == master.artist)
+                #expect(hit.title == master.title)
+                #expect(hit.year == master.year)
+                #expect(hit.coverURL != nil)
+                #expect(hit.coverURL == master.coverURL)
+            }
+        }
+    }
+
     @Test func masterStripsDisambiguationAndIgnoresZeroYear() async throws {
         let body = #"""
         {"id": 1, "title": "T", "year": 0, "main_release": 0,
