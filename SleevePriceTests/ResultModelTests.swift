@@ -611,6 +611,127 @@ struct ResultModelTests {
         #expect(!model.isFilling)
     }
 
+    /// Page 1 has two pressings with no copies for sale, so "For sale only" empties the list and asks for page 2.
+    /// Page 2 stops failing after five requests, so a test ends even when the model repeats the request.
+    private func failingPageModel(
+        error: DiscogsError, failing: FailureSwitch, recorder: Recorder, clock: TestClock = TestClock()
+    ) async -> ResultModel {
+        let master = master
+        let forSale = stats
+        let first = page(1..<3, next: 2)
+        let second = page(3..<5, next: nil)
+        let loader = ResultModel.Loader(
+            master: { _ in master },
+            versions: { _, _, number throws(DiscogsError) in
+                await recorder.recordPage(number)
+                if number == 1 { return first }
+                let calls = await recorder.pages.filter { $0 == 2 }.count
+                if failing.isOn, calls <= 5 { throw error }
+                return second
+            },
+            stats: { id, _ in
+                id < 3 ? PressingStats(lowestPrice: nil, forSaleCount: 0, blockedFromSale: false) : forSale
+            }
+        )
+        let model = ResultModel(source: .master(id: 1, album: nil), loader: loader, now: { clock.date })
+        await model.load()
+        await model.settle()
+        model.setForSaleOnly(true)
+        await model.settle()
+        return model
+    }
+
+    @Test func aFailedPageIsRequestedOnceAndStopsTheFill() async {
+        let recorder = Recorder()
+        let model = await failingPageModel(error: .offline, failing: FailureSwitch(), recorder: recorder)
+
+        #expect(await recorder.pages == [1, 2])
+        #expect(model.pageError == .offline)
+        #expect(!model.isFilling)
+        #expect(model.visiblePressings.isEmpty)
+        #expect(model.headline == .failed(.offline))
+        #expect(model.isHeadlinePartial)
+    }
+
+    private enum UserAction: CaseIterable {
+        case tryAgain, comeBack, toggleForSaleOnly
+    }
+
+    @Test(arguments: UserAction.allCases)
+    private func aUserActionRequestsTheFailedPageAgainAndTheFillCarriesOn(action: UserAction) async {
+        let failing = FailureSwitch()
+        let recorder = Recorder()
+        let model = await failingPageModel(error: .offline, failing: failing, recorder: recorder)
+        failing.isOn = false
+
+        switch action {
+        case .tryAgain:
+            model.retryStats()
+        case .comeBack:
+            model.cancel()
+            await model.load()
+        case .toggleForSaleOnly:
+            model.setForSaleOnly(false)
+            model.setForSaleOnly(true)
+        }
+        await model.settle()
+
+        #expect(await recorder.pages == [1, 2, 2])
+        #expect(model.pageError == nil)
+        #expect(model.visiblePressings.map(\.releaseID) == [3, 4])
+        #expect(model.stats[4] == .loaded(stats))
+    }
+
+    @Test func scrollingToTheEndRequestsAFailedPageAgain() async {
+        let failing = FailureSwitch()
+        let recorder = Recorder()
+        let model = await failingPageModel(error: .offline, failing: failing, recorder: recorder)
+        failing.isOn = false
+
+        model.rowVisibilityChanged(releaseID: 2, isVisible: true)
+        await model.settle()
+
+        #expect(await recorder.pages == [1, 2, 2])
+    }
+
+    @Test func aRateLimitedPageWaitsAMinuteWhateverTheUserDoes() async {
+        let clock = TestClock()
+        let recorder = Recorder()
+        let model = await failingPageModel(
+            error: .rateLimited, failing: FailureSwitch(), recorder: recorder, clock: clock
+        )
+        #expect(!model.canRetry)
+        clock.advance(by: 59)
+
+        model.retryStats()
+        model.rowVisibilityChanged(releaseID: 2, isVisible: true)
+        model.setForSaleOnly(false)
+        model.setForSaleOnly(true)
+        model.cancel()
+        await model.load()
+        await model.settle()
+        #expect(await recorder.pages == [1, 2])
+        #expect(model.headline == .failed(.rateLimited))
+
+        clock.advance(by: 1)
+        model.retryStats()
+        await model.settle()
+        #expect(await recorder.pages == [1, 2, 2])
+    }
+
+    @Test func signingInRequestsARateLimitedPageAtOnce() async {
+        let failing = FailureSwitch()
+        let recorder = Recorder()
+        let model = await failingPageModel(error: .rateLimited, failing: failing, recorder: recorder)
+        failing.isOn = false
+
+        await model.retryStats(afterSignIn: signInAttempt(returning: testAccount))
+        await model.settle()
+
+        #expect(await recorder.pages == [1, 2, 2])
+        #expect(model.visiblePressings.map(\.releaseID) == [3, 4])
+    }
+
     @Test func forSaleOnlyCarriesOnFillingAfterTheScreenComesBack() async {
         let recorder = Recorder()
         let forSale = stats
