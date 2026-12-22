@@ -61,6 +61,8 @@ final class ResultModel {
     private(set) var pressings: [Pressing] = []
     private(set) var stats: [Int: StatsState] = [:]
     private(set) var nextPage: Int?
+    /// Set when the next page failed. The page is requested again only after the user does something.
+    private(set) var pageError: DiscogsError?
     private(set) var loadState: LoadState = .idle
     private(set) var filters = PressingFilters()
     /// Facet values from the first unfiltered load, so choosing one does not shrink the menus.
@@ -183,6 +185,7 @@ final class ResultModel {
 
     func setForSaleOnly(_ isOn: Bool) {
         filters.forSaleOnly = isOn
+        allowPageRetry()
         topUpIfNeeded()
     }
 
@@ -191,7 +194,7 @@ final class ResultModel {
         guard filters.forSaleOnly, loadState == .loaded, visiblePressings.count < Self.forSaleFillTarget else {
             return false
         }
-        return hasUnrequestedPressings || nextPage != nil || isRequestInFlight
+        return hasUnrequestedPressings || isRequestInFlight || (nextPage != nil && pageError == nil)
     }
 
     private var hasUnrequestedPressings: Bool {
@@ -209,7 +212,8 @@ final class ResultModel {
         if hasUnrequestedPressings {
             let unrequested = pressings.map(\.releaseID).filter { stats[$0] == nil }
             requestStats(for: Array(unrequested.prefix(Self.statsBatchSize)))
-        } else {
+        } else if pageError == nil {
+            // A failed page would fail again at once and use up the limit every guest shares.
             loadNextPage()
         }
     }
@@ -220,6 +224,7 @@ final class ResultModel {
         if loadState == .loaded {
             // Back on screen after cancel(): the rows that were still loading are requested again.
             // If the currency changed meanwhile, the saved stats are stale and requested again too.
+            allowPageRetry()
             requestFirstStats()
             return
         }
@@ -287,9 +292,14 @@ final class ResultModel {
         guard let index = pressings.firstIndex(where: { $0.releaseID == releaseID }) else { return }
         visibleIDs.insert(releaseID)
         requestStats(for: [releaseID])
-        if index >= pressings.count - Self.pageLookahead {
+        if index >= pressings.count - Self.pageLookahead, canRetry {
             loadNextPage()
         }
+    }
+
+    /// Lets a user action request the failed page again, unless a rate limit still runs.
+    private func allowPageRetry() {
+        if canRetry { pageError = nil }
     }
 
     /// Cancels every pending request. Rows that were still loading are requested again when they next appear.
@@ -330,10 +340,11 @@ final class ResultModel {
         await load()
     }
 
-    /// Requests the stats that failed again. Does nothing while the backoff runs.
+    /// Requests the stats and the page that failed again. Does nothing while the backoff runs.
     func retryStats() {
         guard canRetry else { return }
         retryGate.reset()
+        pageError = nil
         stats = stats.filter { if case .failed = $0.value { false } else { true } }
         requestFirstStats()
     }
@@ -367,6 +378,8 @@ final class ResultModel {
 
     /// Describes the visible pressings only, so it follows the filters.
     var headline: HeadlineState {
+        // No row is left to describe, and the page that could add some failed.
+        if visiblePressings.isEmpty, let pageError { return .failed(pageError) }
         let states = visiblePressings.compactMap { stats[$0.releaseID] }
         let loaded = states.compactMap { state -> PressingStats? in
             if case .loaded(let value) = state { value } else { nil }
@@ -412,6 +425,7 @@ final class ResultModel {
         visibleIDs = []
         pressings = scannedPressing.map { [$0] } ?? []
         nextPage = nil
+        pageError = nil
         loadState = .loading
         reloadTask = Task { [weak self] in
             await self?.reload()
@@ -445,6 +459,7 @@ final class ResultModel {
 
     private func loadNextPage() {
         guard pageTask == nil, let page = nextPage, let masterID, loadState == .loaded else { return }
+        pageError = nil
         pageTask = Task { [weak self, loader, masterID, filters] in
             let result: Result<PressingPage, DiscogsError>
             do throws(DiscogsError) {
@@ -454,10 +469,16 @@ final class ResultModel {
             }
             // After cancel() a newer task may own pageTask, so a cancelled one leaves it alone.
             guard let self, !Task.isCancelled else { return }
-            if case .success(let loaded) = result {
-                append(loaded)
-            }
             pageTask = nil
+            switch result {
+            case .success(let loaded):
+                append(loaded)
+            case .failure(.cancelled):
+                return
+            case .failure(let error):
+                pageError = error
+                if error == .rateLimited { retryGate.block(for: .content(for: error)) }
+            }
             topUpIfNeeded()
         }
     }

@@ -29,6 +29,9 @@ struct PressingListView: View {
                         .frame(maxWidth: .infinity)
                         .padding(.vertical, Spacing.xl)
                         .accessibilityIdentifier("result.pressings.loading")
+                } else if model.visiblePressings.isEmpty, model.pageError != nil {
+                    // The header shows the error and "Try again".
+                    EmptyView()
                 } else if model.visiblePressings.isEmpty {
                     Text("No pressings match these filters.")
                         .spTextStyle(.bodyMd)
