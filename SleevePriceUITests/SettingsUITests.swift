@@ -43,8 +43,9 @@ final class SettingsUITests: XCTestCase {
         scrollTo(about, in: app)
         about.tap()
         app.expectText("about.title")
-        // MARKETING_VERSION in project.pbxproj.
-        XCTAssertTrue(app.staticTexts["about.version"].label.hasPrefix("Version 1.0 ("))
+        // Any version, so a bump in project.pbxproj does not break the test.
+        let version = app.staticTexts["about.version"].label
+        XCTAssertNotNil(version.range(of: #"^Version \d+(\.\d+)+ \(\d+\)"#, options: .regularExpression), version)
         XCTAssertTrue(app.buttons["about.website"].exists)
         XCTAssertTrue(app.buttons["about.sourceCode"].exists)
         let author = app.buttons["about.author"]

@@ -86,7 +86,7 @@ Important: condition and seller country **cannot be filtered through the API**. 
 - Discogs credentials (consumer key/secret) are shipped in the app and called directly. No backend.
 - Rate limit (60 requests/minute, shared by all guests; a signed-in user has their own 60): the result header comes from the search result, and the master is requested only for a scanned release or when the search result lacks the artist or cover. Call `stats` for the first 4 pressings (sorted by year), then for rows as they come on screen. Cache in memory per session. Retry once on HTTP 429.
 - OCR is on-device only: photos never leave the phone.
-- Error states: no text recognised, no results, no copies for sale, offline, rate limited.
+- Error states: no text recognised, no results, no copies for sale, offline, rate limited. A guest who reaches the rate limit can sign in to Discogs from the message, and the failed request then runs again.
 - Discogs attribution visible and compliant with the API Terms of Use (check the exact requirement).
 
 ## 8. Non-functional requirements

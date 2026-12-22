@@ -64,6 +64,13 @@ final class SearchByTextModel {
         return await run(query)
     }
 
+    /// Signs in and repeats the failed search without waiting for the backoff. A cancelled sign-in changes nothing.
+    func retry(afterSignIn signIn: AccountStore.SignInAttempt) async -> SearchOutcome? {
+        guard await signIn() else { return nil }
+        retryGate.reset()
+        return await retry()
+    }
+
     /// Goes back to the form, with the fields as they were.
     func editSearch() {
         status = nil

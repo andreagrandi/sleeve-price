@@ -12,6 +12,8 @@ struct SecondaryButton: View {
     var style: Style = .filled
     let action: () -> Void
 
+    @Environment(\.isEnabled) private var isEnabled
+
     var body: some View {
         switch style {
         case .filled:
@@ -24,11 +26,13 @@ struct SecondaryButton: View {
                     )
                 )
                 .clipShape(Radius.shape(Radius.md))
+                .opacity(isEnabled ? 1 : 0.5)
         case .text:
             Button(action: action) { label(minHeight: 44, horizontal: Spacing.lg, vertical: Spacing.sm) }
                 .buttonStyle(
                     TextPressStyle(foreground: Color.sp.onSurfaceVariant, pressedForeground: Color.sp.onSurface)
                 )
+                .opacity(isEnabled ? 1 : 0.5)
         }
     }
 

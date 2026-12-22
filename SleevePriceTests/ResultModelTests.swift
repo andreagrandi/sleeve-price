@@ -300,6 +300,114 @@ struct ResultModelTests {
         #expect(calls.count == 2)
     }
 
+    private func rateLimitedLoadModel(clock: TestClock, limited: FailureSwitch, calls: CallCounter) -> ResultModel {
+        let master = master
+        let forSale = stats
+        let pressings = page(1..<3, next: nil)
+        let loader = ResultModel.Loader(
+            master: { _ in master },
+            versions: { _, _, _ throws(DiscogsError) in
+                calls.count += 1
+                if limited.isOn { throw .rateLimited }
+                return pressings
+            },
+            stats: { _, _ in forSale }
+        )
+        return ResultModel(source: .master(id: 1, album: nil), loader: loader, now: { clock.date })
+    }
+
+    @Test func signingInAfterARateLimitedLoadLoadsAgain() async {
+        let limited = FailureSwitch()
+        let calls = CallCounter()
+        let model = rateLimitedLoadModel(clock: TestClock(), limited: limited, calls: calls)
+        await model.load()
+        #expect(!model.canRetry)
+        limited.isOn = false
+
+        await model.retry(afterSignIn: signInAttempt(returning: testAccount))
+        await model.settle()
+
+        #expect(calls.count == 2)
+        #expect(model.loadState == .loaded)
+    }
+
+    @Test func cancellingSignInKeepsTheFailedLoadAndTheWait() async {
+        let clock = TestClock()
+        let calls = CallCounter()
+        let model = rateLimitedLoadModel(clock: clock, limited: FailureSwitch(), calls: calls)
+        await model.load()
+
+        await model.retry(afterSignIn: signInAttempt(returning: nil))
+
+        #expect(model.loadState == .failed(.rateLimited))
+        #expect(!model.canRetry)
+        #expect(calls.count == 1)
+        clock.advance(by: 60)
+        #expect(model.canRetry)
+    }
+
+    /// Two pressings, so a load asks for two stats.
+    private func rateLimitedStatsModel(clock: TestClock, limited: FailureSwitch, calls: Recorder) -> ResultModel {
+        let master = master
+        let forSale = stats
+        let pressings = page(1..<3, next: nil)
+        let loader = ResultModel.Loader(
+            master: { _ in master },
+            versions: { _, _, _ in pressings },
+            stats: { id, _ throws(DiscogsError) in
+                await calls.recordStats(id)
+                if limited.isOn { throw .rateLimited }
+                return forSale
+            }
+        )
+        return ResultModel(source: .master(id: 1, album: nil), loader: loader, now: { clock.date })
+    }
+
+    @Test func signingInAfterRateLimitedStatsRequestsThemAgain() async {
+        let limited = FailureSwitch()
+        let calls = Recorder()
+        let model = rateLimitedStatsModel(clock: TestClock(), limited: limited, calls: calls)
+        await model.load()
+        await model.settle()
+        #expect(!model.canRetry)
+        limited.isOn = false
+
+        await model.retryStats(afterSignIn: signInAttempt(returning: testAccount))
+        await model.settle()
+
+        #expect(await calls.statsIDs.sorted() == [1, 1, 2, 2])
+        #expect(model.stats[1] == .loaded(stats))
+    }
+
+    @Test func cancellingSignInKeepsTheFailedStatsAndTheWait() async {
+        let clock = TestClock()
+        let calls = Recorder()
+        let model = rateLimitedStatsModel(clock: clock, limited: FailureSwitch(), calls: calls)
+        await model.load()
+        await model.settle()
+
+        await model.retryStats(afterSignIn: signInAttempt(returning: nil))
+        await model.settle()
+
+        #expect(model.headline == .failed(.rateLimited))
+        #expect(!model.canRetry)
+        #expect(await calls.statsIDs.count == 2)
+        clock.advance(by: 60)
+        #expect(model.canRetry)
+    }
+
+    @Test func openingTheGateDoesNotRequestAnything() async {
+        let calls = CallCounter()
+        let model = rateLimitedLoadModel(clock: TestClock(), limited: FailureSwitch(), calls: calls)
+        await model.load()
+
+        model.openRetryGate()
+
+        #expect(model.canRetry)
+        #expect(calls.count == 1)
+        #expect(model.loadState == .failed(.rateLimited))
+    }
+
     // MARK: Filters
 
     private actor FilterRecorder {

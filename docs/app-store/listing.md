@@ -1,10 +1,10 @@
 # App Store listing
 
-Every App Store Connect field for Sleeve Price 1.0, ready to paste. Written on 2026-12-20 for #130.
+Every App Store Connect field for Sleeve Price, ready to paste. Written on 2026-12-20 for 1.0 in #130, and updated for 1.1.
 
 Limits come from Apple's [App information](https://developer.apple.com/help/app-store-connect/reference/app-information/app-information) and [Platform version information](https://developer.apple.com/help/app-store-connect/reference/app-information/platform-version-information) pages, read on 2026-12-20. Counts are Unicode characters, and bytes where Apple counts bytes. Every text below is plain ASCII, so characters and bytes are equal. Check the limits again before each submission.
 
-The optional Discogs sign-in (#57 and #58) comes after 1.0. The description, App Privacy and App Review texts below already cover it, so use them for the first version that has it.
+The optional Discogs sign-in (#57 and #58) is new in 1.1. The description, App Privacy and App Review texts below cover it.
 
 The listing claims only what the app does. It names no feature from `prd.md` section 9: no artwork matching, no scan history, no wantlist and no sales history.
 
@@ -132,8 +132,8 @@ Apple asks that the support URL lead to contact information. The About page link
 
 | Field | Value |
 |---|---|
-| Version | 1.0 |
-| Build | 1 |
+| Version | 1.1 |
+| Build | 2 |
 | Copyright | `2026 Andrea Grandi` |
 
 App Store Connect adds the copyright symbol. The name matches `LICENSE`.
@@ -324,12 +324,12 @@ Revisit this choice before charging for the app, adding ads or in-app purchases,
 
 ### Review notes
 
-Limit 4000 bytes. Count: 1924.
+Limit 4000 bytes. Count: 1998.
 
 ```text
 No account or sign-in is needed. Every feature is available from the first launch.
 
-Optional sign-in: Settings > Sign in to Discogs opens discogs.com in the system sign-in sheet and connects the user's existing Discogs account. It only gives them their own Discogs request limit. The app has no accounts of its own. Settings > Sign out deletes the token from the device.
+Optional sign-in: Settings > Sign in to Discogs opens discogs.com in the system sign-in sheet and connects the user's existing Discogs account. It only gives them their own Discogs request limit. The app offers the same sign-in when the shared request limit is reached. The app has no accounts of its own. Settings > Sign out deletes the token from the device.
 
 What the app does: it reads a record cover or barcode on the device with the Vision framework, turns the text into a Discogs search, and shows the lowest listed price across the vinyl pressings of the album, with a link to the listings on discogs.com.
 

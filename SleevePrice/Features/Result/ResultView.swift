@@ -4,6 +4,7 @@ import SwiftUI
 /// The result screen: the header with the lowest price, then the pressings list.
 struct ResultView: View {
     @Environment(AppRouter.self) private var router
+    @Environment(AccountStore.self) private var account
     @State private var model: ResultModel
     @State private var listing: IdentifiableURL?
     #if DEBUG
@@ -35,7 +36,8 @@ struct ResultView: View {
                     RetryStatusView(
                         content: .content(for: error),
                         canRetry: { model.canRetry },
-                        onRetry: { Task { await model.retry() } }
+                        onRetry: { Task { await model.retry() } },
+                        onSignIn: { signIn in Task { await model.retry(afterSignIn: signIn) } }
                     )
                     .padding(.bottom, pillClearance)
                 } else {
@@ -64,6 +66,10 @@ struct ResultView: View {
         }
         .task { await model.load() }
         .onDisappear { model.cancel() }
+        // Signing in from Settings lifts the guest backoff too.
+        .onChange(of: account.username) { _, username in
+            if username != nil { model.openRetryGate() }
+        }
     }
 
     /// Keeps the floating pill clear of the last row.
@@ -80,6 +86,7 @@ struct ResultView: View {
                     onSeeListings: { open(model.seeListingsURL) },
                     onRetryStats: model.retryStats,
                     canRetryStats: { model.canRetry },
+                    onSignInForStats: { signIn in Task { await model.retryStats(afterSignIn: signIn) } },
                     onAttribution: { open(model.attributionURL) }
                 )
                 PressingListView(model: model, onOpen: { open(model.listingURL(for: $0)) })
@@ -137,12 +144,14 @@ private extension ResultModel.Loader {
 #Preview("Light") {
     ResultView(source: .master(id: 24212, album: nil), loader: .preview, settings: SettingsStore(defaults: UserDefaults(suiteName: "preview")!))
         .environment(AppRouter())
+        .environment(AccountStore.preview())
         .preferredColorScheme(.light)
 }
 
 #Preview("Dark") {
     ResultView(source: .master(id: 24212, album: nil), loader: .preview, settings: SettingsStore(defaults: UserDefaults(suiteName: "preview")!))
         .environment(AppRouter())
+        .environment(AccountStore.preview())
         .preferredColorScheme(.dark)
 }
 #endif

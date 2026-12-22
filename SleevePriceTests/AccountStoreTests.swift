@@ -19,7 +19,7 @@ struct AccountStoreTests {
     @Test func signingInSavesTheAccountAndSigningOutDeletesIt() async {
         let store = makeStore { _ in self.account }
 
-        await store.signIn { _ in nil }
+        #expect(await store.signIn { _ in nil })
         #expect(store.username == "example")
         #expect(store.errorMessage == nil)
         #expect(storage.load() == account)
@@ -32,8 +32,9 @@ struct AccountStoreTests {
     @Test func cancellingLeavesTheAppSignedOutWithNoError() async {
         let store = makeStore()
 
-        await store.signIn { _ in nil }
+        let signedIn = await store.signIn { _ in nil }
 
+        #expect(!signedIn)
         #expect(store.username == nil)
         #expect(store.errorMessage == nil)
         #expect(!store.isSigningIn)
@@ -43,8 +44,9 @@ struct AccountStoreTests {
     @Test func failedSignInShowsAnError() async {
         let store = makeStore { _ throws(DiscogsError) in throw .server(status: 500) }
 
-        await store.signIn { _ in nil }
+        let signedIn = await store.signIn { _ in nil }
 
+        #expect(!signedIn)
         #expect(store.username == nil)
         #expect(store.errorMessage == "Could not sign in to Discogs. Try again.")
     }

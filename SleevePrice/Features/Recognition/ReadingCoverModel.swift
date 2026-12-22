@@ -19,7 +19,7 @@ final class ReadingCoverModel {
 
     let photo: CapturedPhoto
     /// Set when the barcode search failed. The screen then offers Try again and Cancel.
-    private(set) var errorMessage: String?
+    private(set) var status: StatusContent?
 
     private let reader: any CoverReader
     private let search: Search
@@ -53,11 +53,17 @@ final class ReadingCoverModel {
 
     /// Repeats the failed barcode search without reading the photo again.
     func retry() {
-        guard let recognition, errorMessage != nil, !isStopped else { return }
-        errorMessage = nil
+        guard let recognition, status != nil, !isStopped else { return }
+        status = nil
         task = Task { [weak self] in
             await self?.resolve(recognition)
         }
+    }
+
+    /// Signs in and repeats the failed barcode search. A cancelled sign-in changes nothing.
+    func retry(afterSignIn signIn: AccountStore.SignInAttempt) async {
+        guard await signIn() else { return }
+        retry()
     }
 
     /// The Cancel button: stops reading and returns to the camera.
@@ -105,7 +111,7 @@ final class ReadingCoverModel {
             }
         } catch {
             guard !isStopped, !Task.isCancelled else { return }
-            errorMessage = StatusContent.content(for: error).message
+            status = .content(for: error)
         }
     }
 

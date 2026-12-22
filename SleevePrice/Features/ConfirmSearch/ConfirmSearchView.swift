@@ -170,7 +170,8 @@ struct ConfirmSearchView: View {
                 content: status,
                 canRetry: { model.canRetry },
                 onRetry: { run { await model.retry() } },
-                onEdit: model.editSearch
+                onEdit: model.editSearch,
+                onSignIn: { signIn in run { await model.retry(afterSignIn: signIn) } }
             )
         }
     }

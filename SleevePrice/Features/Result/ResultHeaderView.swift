@@ -1,3 +1,4 @@
+import AuthenticationServices
 import SleevePriceKit
 import SwiftUI
 
@@ -15,6 +16,8 @@ struct ResultHeaderView: View {
     var onRetryStats: (() -> Void)?
     /// Whether the retry button is enabled, read again every second.
     var canRetryStats: () -> Bool = { true }
+    /// Receives the sign-in to run before requesting the failed stats again.
+    var onSignInForStats: ((@escaping AccountStore.SignInAttempt) -> Void)?
     /// Opens the discogs.com page that holds the data.
     var onAttribution: (() -> Void)?
 
@@ -81,16 +84,14 @@ struct ResultHeaderView: View {
                 ShimmerView(width: 160, height: 40)
                     .accessibilityIdentifier("result.headline.loading")
             case .nothingForSale:
-                compactStatus(isPartial ? .nothingForSaleSoFar : .nothingForSale)
+                CompactStatus(content: isPartial ? .nothingForSaleSoFar : .nothingForSale)
             case .failed(let error):
-                compactStatus(.content(for: error))
-                if let onRetryStats {
-                    TimelineView(.periodic(from: .now, by: 1)) { _ in
-                        SecondaryButton(title: "Try again", action: onRetryStats)
-                            .disabled(!canRetryStats())
-                            .accessibilityIdentifier("result.retryStats")
-                    }
-                }
+                FailedStats(
+                    content: .content(for: error),
+                    onRetry: onRetryStats,
+                    canRetry: canRetryStats,
+                    onSignIn: onSignInForStats
+                )
             case .summary(let summary):
                 VStack(alignment: .leading, spacing: Spacing.xs) {
                     headlineText(for: summary)
@@ -115,24 +116,6 @@ struct ResultHeaderView: View {
         .overlay(Radius.shape(Radius.lg).stroke(Color.sp.outlineVariant, lineWidth: 1))
     }
 
-    private func compactStatus(_ content: StatusContent) -> some View {
-        HStack(alignment: .top, spacing: Spacing.md) {
-            Image(systemName: content.systemImage)
-                .font(.system(size: 20))
-                .foregroundStyle(content.tint)
-                .frame(width: 24, height: 24)
-            VStack(alignment: .leading, spacing: Spacing.xs) {
-                Text(content.title)
-                    .spTextStyle(.headlineMd)
-                    .foregroundStyle(Color.sp.onSurface)
-                    .accessibilityIdentifier(content.identifier)
-                Text(content.message)
-                    .spTextStyle(.bodyMd)
-                    .foregroundStyle(Color.sp.onSurfaceVariant)
-            }
-        }
-    }
-
     private func headlineText(for summary: PriceSummary) -> some View {
         let text = formatter.fromPrice(summary.lowestPrice)
         let prefix = "from "
@@ -152,6 +135,70 @@ struct ResultHeaderView: View {
     static func noteText(isPartial: Bool) -> String {
         let price = isPartial ? "Lowest price found so far." : "Lowest listed price."
         return "\(price) Shipping not included. Condition not guaranteed."
+    }
+}
+
+private struct CompactStatus: View {
+    let content: StatusContent
+    /// Replaces the content's own message when set.
+    var message: String?
+
+    var body: some View {
+        HStack(alignment: .top, spacing: Spacing.md) {
+            Image(systemName: content.systemImage)
+                .font(.system(size: 20))
+                .foregroundStyle(content.tint)
+                .frame(width: 24, height: 24)
+            VStack(alignment: .leading, spacing: Spacing.xs) {
+                Text(content.title)
+                    .spTextStyle(.headlineMd)
+                    .foregroundStyle(Color.sp.onSurface)
+                    .accessibilityIdentifier(content.identifier)
+                Text(message ?? content.message)
+                    .spTextStyle(.bodyMd)
+                    .foregroundStyle(Color.sp.onSurfaceVariant)
+            }
+        }
+    }
+}
+
+/// The failed headline. Its own view, so the header needs an AccountStore only when stats failed.
+private struct FailedStats: View {
+    let content: StatusContent
+    let onRetry: (() -> Void)?
+    let canRetry: () -> Bool
+    let onSignIn: ((@escaping AccountStore.SignInAttempt) -> Void)?
+
+    @Environment(AccountStore.self) private var account
+    @Environment(\.webAuthenticationSession) private var webAuthenticationSession
+
+    var body: some View {
+        let offersSignIn = content.offersSignIn(username: account.username)
+        VStack(alignment: .leading, spacing: Spacing.md) {
+            CompactStatus(content: content, message: offersSignIn ? content.guestMessage : nil)
+            if offersSignIn, let onSignIn {
+                SecondaryButton(title: "Sign in to Discogs") {
+                    onSignIn { [account, webAuthenticationSession] in
+                        await account.signIn(authorize: webAuthenticationSession.openSignInPage)
+                    }
+                }
+                .disabled(account.isSigningIn)
+                .accessibilityIdentifier("result.signIn")
+                if let message = account.errorMessage {
+                    Text(message)
+                        .spTextStyle(.labelSm)
+                        .foregroundStyle(Color.sp.error)
+                        .accessibilityIdentifier("status.signInError")
+                }
+            }
+            if let onRetry {
+                TimelineView(.periodic(from: .now, by: 1)) { _ in
+                    SecondaryButton(title: "Try again", action: onRetry)
+                        .disabled(!canRetry())
+                        .accessibilityIdentifier("result.retryStats")
+                }
+            }
+        }
     }
 }
 
