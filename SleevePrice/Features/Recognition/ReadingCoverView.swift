@@ -1,3 +1,4 @@
+import AuthenticationServices
 import SwiftUI
 
 /// Shows the captured photo with a scanning beam while the cover is read.
@@ -7,6 +8,8 @@ struct ReadingCoverView: View {
     @State private var backgroundFrame: CGRect?
     @State private var scanFrameRect: CGRect?
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(AccountStore.self) private var account
+    @Environment(\.webAuthenticationSession) private var webAuthenticationSession
 
     init(model: ReadingCoverModel) {
         _model = State(initialValue: model)
@@ -25,8 +28,8 @@ struct ReadingCoverView: View {
                 topBar
                 Spacer(minLength: 0)
                 scanFrame
-                if let message = model.errorMessage {
-                    errorPill(message)
+                if let status = model.status {
+                    errorPill(status)
                 } else {
                     progressPill
                 }
@@ -126,29 +129,56 @@ struct ReadingCoverView: View {
         .overlay(Radius.full.stroke(Color.sp.outlineVariant, lineWidth: 1))
     }
 
-    private func errorPill(_ message: String) -> some View {
-        Text(message)
-            .spTextStyle(.bodyMd)
-            .foregroundStyle(Color.sp.onSurface)
-            .multilineTextAlignment(.center)
-            .padding(.horizontal, Spacing.xl)
-            .padding(.vertical, Spacing.md)
-            .background(Color.sp.surfaceContainer.opacity(0.95), in: Radius.shape(Radius.lg))
-            .overlay(Radius.shape(Radius.lg).stroke(Color.sp.outlineVariant, lineWidth: 1))
-            .padding(.horizontal, Spacing.xl)
-            .accessibilityIdentifier("reading.error")
+    private var offersSignIn: Bool {
+        model.status?.offersSignIn(username: account.username) == true
+    }
+
+    private func errorPill(_ status: StatusContent) -> some View {
+        VStack(spacing: Spacing.sm) {
+            Text(offersSignIn ? status.guestMessage ?? status.message : status.message)
+                .spTextStyle(.bodyMd)
+                .foregroundStyle(Color.sp.onSurface)
+                .accessibilityIdentifier("reading.error")
+            if offersSignIn, let message = account.errorMessage {
+                Text(message)
+                    .spTextStyle(.labelSm)
+                    .foregroundStyle(Color.sp.error)
+                    .accessibilityIdentifier("status.signInError")
+            }
+        }
+        .multilineTextAlignment(.center)
+        .padding(.horizontal, Spacing.xl)
+        .padding(.vertical, Spacing.md)
+        .background(Color.sp.surfaceContainer.opacity(0.95), in: Radius.shape(Radius.lg))
+        .overlay(Radius.shape(Radius.lg).stroke(Color.sp.outlineVariant, lineWidth: 1))
+        .padding(.horizontal, Spacing.xl)
     }
 
     private var cancelButton: some View {
         VStack(spacing: Spacing.md) {
-            if model.errorMessage != nil {
+            if offersSignIn {
+                PrimaryButton(title: "Sign in to Discogs", action: signIn)
+                    .disabled(account.isSigningIn)
+                    .accessibilityIdentifier("reading.signIn")
+                SecondaryButton(title: "Try again", action: model.retry)
+                    .accessibilityIdentifier("reading.retry")
+            } else if model.status != nil {
                 PrimaryButton(title: "Try again", action: model.retry)
                     .accessibilityIdentifier("reading.retry")
             }
             SecondaryButton(title: "Cancel", action: model.cancel)
                 .accessibilityIdentifier("reading.cancel")
         }
-        .frame(maxWidth: 200)
+        // "Sign in to Discogs" needs a wider column to stay on one line at large text sizes.
+        .frame(maxWidth: offersSignIn ? 260 : 200)
         .padding(.bottom, Spacing.section)
+    }
+
+    private func signIn() {
+        Task {
+            await model.retry(afterSignIn: {
+                await account.signIn(authorize: webAuthenticationSession.openSignInPage)
+            })
+        }
     }
 }

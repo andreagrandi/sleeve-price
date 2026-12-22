@@ -8,6 +8,9 @@ import SleevePriceKit
 final class AccountStore {
     typealias SignIn = @MainActor (DiscogsSignIn.Authorize) async throws(DiscogsError) -> DiscogsAccount?
 
+    /// Runs sign-in from a screen that waits for it. True when it succeeded.
+    typealias SignInAttempt = @MainActor () async -> Bool
+
     static let installedKey = "accountStoreInstalled"
 
     private(set) var username: String?
@@ -36,24 +39,28 @@ final class AccountStore {
         return storage.load()
     }
 
-    func signIn(authorize: DiscogsSignIn.Authorize) async {
-        guard !isSigningIn else { return }
+    /// True when the account was saved and the client got its token.
+    @discardableResult
+    func signIn(authorize: DiscogsSignIn.Authorize) async -> Bool {
+        guard !isSigningIn else { return false }
         isSigningIn = true
         errorMessage = nil
         defer { isSigningIn = false }
         do {
-            guard let account = try await runSignIn(authorize) else { return }
+            guard let account = try await runSignIn(authorize) else { return false }
             try storage.save(account)
             username = account.username
             accessToken = account.accessToken
             await client.setUserToken(account.accessToken)
+            return true
         } catch DiscogsError.cancelled {
-            return
+            return false
         } catch DiscogsError.offline {
             errorMessage = "You're offline. Connect to the internet and try again."
         } catch {
             errorMessage = "Could not sign in to Discogs. Try again."
         }
+        return false
     }
 
     func signOut() async {

@@ -96,7 +96,7 @@ struct ReadingCoverModelTests {
         let log = OutcomeLog()
         let model = try makeModel(StubReader(result: .success(recognition)), search: search, log: log)
         model.start()
-        for _ in 0..<200 where log.outcomes.isEmpty && model.errorMessage == nil {
+        for _ in 0..<200 where log.outcomes.isEmpty && model.status == nil {
             try await Task.sleep(for: .milliseconds(10))
         }
         return log.outcomes
@@ -175,10 +175,10 @@ struct ReadingCoverModelTests {
             log: log
         )
         model.start()
-        for _ in 0..<200 where model.errorMessage == nil {
+        for _ in 0..<200 where model.status == nil {
             try await Task.sleep(for: .milliseconds(10))
         }
-        #expect(model.errorMessage == StatusContent.content(for: .offline).message)
+        #expect(model.status == StatusContent.content(for: .offline))
         #expect(log.outcomes.isEmpty)
     }
 
@@ -192,11 +192,11 @@ struct ReadingCoverModelTests {
             log: log
         )
         model.start()
-        for _ in 0..<200 where model.errorMessage == nil {
+        for _ in 0..<200 where model.status == nil {
             try await Task.sleep(for: .milliseconds(10))
         }
         model.retry()
-        #expect(model.errorMessage == nil)
+        #expect(model.status == nil)
         for _ in 0..<200 where log.outcomes.isEmpty {
             try await Task.sleep(for: .milliseconds(10))
         }
@@ -238,5 +238,43 @@ struct ReadingCoverModelTests {
         model.start()
         try await Task.sleep(for: .milliseconds(100))
         #expect(log.outcomes.isEmpty)
+    }
+
+    private func failedBarcodeModel(search: SearchSpy, log: OutcomeLog) async throws -> ReadingCoverModel {
+        let model = try makeModel(
+            StubReader(result: .success(RecognitionResult(lines: [], barcode: barcode))),
+            search: search,
+            log: log
+        )
+        model.start()
+        for _ in 0..<200 where model.status == nil {
+            try await Task.sleep(for: .milliseconds(10))
+        }
+        return model
+    }
+
+    @Test func signingInAfterARateLimitRepeatsTheBarcodeSearch() async throws {
+        let release = Self.release(id: 5, masterID: 50)
+        let search = SearchSpy(.failure(.rateLimited), .success([release]))
+        let log = OutcomeLog()
+        let model = try await failedBarcodeModel(search: search, log: log)
+
+        await model.retry(afterSignIn: signInAttempt(returning: testAccount))
+        for _ in 0..<200 where log.outcomes.isEmpty {
+            try await Task.sleep(for: .milliseconds(10))
+        }
+
+        #expect(log.outcomes == [.result(.scannedRelease(release: release, code: .barcode(barcode)))])
+        #expect(search.queries.count == 2)
+    }
+
+    @Test func cancellingSignInKeepsTheRateLimitStatus() async throws {
+        let search = SearchSpy(.failure(.rateLimited))
+        let model = try await failedBarcodeModel(search: search, log: OutcomeLog())
+
+        await model.retry(afterSignIn: signInAttempt(returning: nil))
+
+        #expect(model.status == .content(for: .rateLimited))
+        #expect(search.queries.count == 1)
     }
 }

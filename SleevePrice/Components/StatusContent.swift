@@ -11,6 +11,13 @@ struct StatusContent: Equatable {
     let identifier: String
     /// How long "Try again" stays disabled after this state appears.
     var retryDelay: Duration?
+    /// The message for someone without a Discogs account. When set, the state offers sign-in.
+    var guestMessage: String?
+
+    /// True when this state asks the person with this username, or nobody, to sign in.
+    func offersSignIn(username: String?) -> Bool {
+        guestMessage != nil && username == nil
+    }
 
     static let noResults = StatusContent(
         systemImage: "magnifyingglass",
@@ -54,7 +61,8 @@ struct StatusContent: Equatable {
                 message: "Discogs needs a short break. Try again in a minute.",
                 tint: Color.sp.warning,
                 identifier: "status.rateLimited",
-                retryDelay: .seconds(60)
+                retryDelay: .seconds(60),
+                guestMessage: "Discogs is busy. Sign in with your free Discogs account to keep searching, or try again in a minute."
             )
         default:
             StatusContent(

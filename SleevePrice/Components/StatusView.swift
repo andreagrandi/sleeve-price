@@ -17,6 +17,9 @@ struct StatusView: View {
     var titleIdentifier: String?
     let primaryAction: Action
     var secondaryAction: Action?
+    var tertiaryAction: Action?
+    /// An error shown under the message, such as a failed sign-in.
+    var note: String?
 
     var body: some View {
         VStack(spacing: 0) {
@@ -40,6 +43,16 @@ struct StatusView: View {
                     )
                     .disabled(!secondaryAction.isEnabled)
                     .accessibilityIdentifier(secondaryAction.accessibilityIdentifier ?? "")
+                }
+                if let tertiaryAction {
+                    SecondaryButton(
+                        title: tertiaryAction.title,
+                        systemImage: tertiaryAction.systemImage,
+                        style: .text,
+                        action: tertiaryAction.handler
+                    )
+                    .disabled(!tertiaryAction.isEnabled)
+                    .accessibilityIdentifier(tertiaryAction.accessibilityIdentifier ?? "")
                 }
             }
             .padding(.horizontal, Spacing.pageMargin)
@@ -69,6 +82,14 @@ struct StatusView: View {
                 .foregroundStyle(Color.sp.onSurfaceVariant)
                 .multilineTextAlignment(.center)
                 .frame(maxWidth: 320)
+            if let note {
+                Text(note)
+                    .spTextStyle(.labelSm)
+                    .foregroundStyle(Color.sp.error)
+                    .multilineTextAlignment(.center)
+                    .frame(maxWidth: 320)
+                    .accessibilityIdentifier("status.signInError")
+            }
         }
         .padding(Spacing.xl)
         .frame(maxWidth: .infinity)
@@ -78,15 +99,25 @@ struct StatusView: View {
 }
 
 extension StatusView {
-    init(content: StatusContent, primaryAction: Action, secondaryAction: Action? = nil) {
+    /// `message` replaces the content's own message when set.
+    init(
+        content: StatusContent,
+        message: String? = nil,
+        primaryAction: Action,
+        secondaryAction: Action? = nil,
+        tertiaryAction: Action? = nil,
+        note: String? = nil
+    ) {
         self.init(
             systemImage: content.systemImage,
             title: content.title,
-            message: content.message,
+            message: message ?? content.message,
             tint: content.tint,
             titleIdentifier: content.identifier,
             primaryAction: primaryAction,
-            secondaryAction: secondaryAction
+            secondaryAction: secondaryAction,
+            tertiaryAction: tertiaryAction,
+            note: note
         )
     }
 }

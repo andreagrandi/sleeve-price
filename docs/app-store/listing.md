@@ -324,12 +324,12 @@ Revisit this choice before charging for the app, adding ads or in-app purchases,
 
 ### Review notes
 
-Limit 4000 bytes. Count: 1924.
+Limit 4000 bytes. Count: 1998.
 
 ```text
 No account or sign-in is needed. Every feature is available from the first launch.
 
-Optional sign-in: Settings > Sign in to Discogs opens discogs.com in the system sign-in sheet and connects the user's existing Discogs account. It only gives them their own Discogs request limit. The app has no accounts of its own. Settings > Sign out deletes the token from the device.
+Optional sign-in: Settings > Sign in to Discogs opens discogs.com in the system sign-in sheet and connects the user's existing Discogs account. It only gives them their own Discogs request limit. The app offers the same sign-in when the shared request limit is reached. The app has no accounts of its own. Settings > Sign out deletes the token from the device.
 
 What the app does: it reads a record cover or barcode on the device with the Vision framework, turns the text into a Discogs search, and shows the lowest listed price across the vinyl pressings of the album, with a link to the listings on discogs.com.
 

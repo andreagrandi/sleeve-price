@@ -1,5 +1,4 @@
 import AuthenticationServices
-import SleevePriceKit
 import SwiftUI
 
 /// The settings group that signs in to Discogs, shows the username and signs out.
@@ -33,7 +32,7 @@ struct DiscogsAccountSection: View {
                     button("Sign out", id: "settings.account.signOut") { await account.signOut() }
                 } else {
                     button("Sign in to Discogs", id: "settings.account.signIn") {
-                        await account.signIn(authorize: openSignInPage)
+                        await account.signIn(authorize: webAuthenticationSession.openSignInPage)
                     }
                     .disabled(account.isSigningIn)
                 }
@@ -73,18 +72,6 @@ struct DiscogsAccountSection: View {
             .foregroundStyle(color)
             .padding(.horizontal, Spacing.sm)
             .accessibilityIdentifier(id)
-    }
-
-    /// Opens discogs.com in the system sign-in sheet. The app never sees the password.
-    private func openSignInPage(_ page: URL) async throws -> URL? {
-        do {
-            return try await webAuthenticationSession.authenticate(
-                using: page,
-                callbackURLScheme: DiscogsSignIn.callbackScheme
-            )
-        } catch let error as ASWebAuthenticationSessionError where error.code == .canceledLogin {
-            return nil
-        }
     }
 
     private struct RowLayout: ViewModifier {

@@ -338,6 +338,25 @@ final class ResultModel {
         requestFirstStats()
     }
 
+    /// Signed-in requests have their own limit, so the guest backoff no longer applies.
+    func openRetryGate() {
+        retryGate.reset()
+    }
+
+    /// Signs in and loads again. A cancelled sign-in changes nothing.
+    func retry(afterSignIn signIn: AccountStore.SignInAttempt) async {
+        guard await signIn() else { return }
+        openRetryGate()
+        await retry()
+    }
+
+    /// Signs in and requests the failed stats again. A cancelled sign-in changes nothing.
+    func retryStats(afterSignIn signIn: AccountStore.SignInAttempt) async {
+        guard await signIn() else { return }
+        openRetryGate()
+        retryStats()
+    }
+
     /// What the header headline shows, based on the stats loaded so far.
     enum HeadlineState: Equatable {
         case loading

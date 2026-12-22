@@ -188,6 +188,52 @@ struct SearchByTextModelTests {
         #expect(model.code == "")
     }
 
+    private func rateLimitedModel(
+        clock: TestClock, limited: FailureSwitch, calls: CallCounter
+    ) -> SearchByTextModel {
+        let model = SearchByTextModel(
+            recents: freshStore(),
+            search: { _ throws(DiscogsError) in
+                calls.count += 1
+                if limited.isOn { throw .rateLimited }
+                return []
+            },
+            now: { clock.date }
+        )
+        model.artist = "The Beatles"
+        return model
+    }
+
+    @Test func signingInAfterARateLimitRepeatsTheSearch() async {
+        let limited = FailureSwitch()
+        let calls = CallCounter()
+        let model = rateLimitedModel(clock: TestClock(), limited: limited, calls: calls)
+        _ = await model.submit()
+        #expect(!model.canRetry)
+        limited.isOn = false
+
+        _ = await model.retry(afterSignIn: signInAttempt(returning: testAccount))
+
+        #expect(calls.count == 2)
+        #expect(model.canRetry)
+        #expect(model.status == .noResults)
+    }
+
+    @Test func cancellingSignInKeepsTheMessageAndTheWait() async {
+        let clock = TestClock()
+        let calls = CallCounter()
+        let model = rateLimitedModel(clock: clock, limited: FailureSwitch(), calls: calls)
+        _ = await model.submit()
+
+        _ = await model.retry(afterSignIn: signInAttempt(returning: nil))
+
+        #expect(model.status == .content(for: .rateLimited))
+        #expect(!model.canRetry)
+        #expect(calls.count == 1)
+        clock.advance(by: 60)
+        #expect(model.canRetry)
+    }
+
     #if DEBUG
     @Test func pastedLetItBeFixtureGivesTheWordsItsCleanupTestExpects() {
         #expect(SearchByTextModel.pastedWords(from: "LET ITBE") == ["LET ITBE"])

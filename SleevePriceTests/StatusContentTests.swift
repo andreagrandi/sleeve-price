@@ -50,6 +50,19 @@ struct StatusContentTests {
         #expect(content.tint == Color.sp.warning)
         #expect(content.identifier == "status.rateLimited")
         #expect(content.retryDelay == .seconds(60))
+        #expect(content.guestMessage == "Discogs is busy. Sign in with your free Discogs account to keep searching, or try again in a minute.")
+    }
+
+    @Test func onlyAGuestAtTheRateLimitIsOfferedSignIn() {
+        let rateLimited = StatusContent.content(for: .rateLimited)
+        #expect(rateLimited.offersSignIn(username: nil))
+        #expect(!rateLimited.offersSignIn(username: "example"))
+        #expect(!StatusContent.content(for: .offline).offersSignIn(username: nil))
+        #expect(!StatusContent.noResults.offersSignIn(username: nil))
+    }
+
+    @Test func offlineHasNoGuestMessage() {
+        #expect(StatusContent.content(for: .offline).guestMessage == nil)
     }
 
     @Test(arguments: [
@@ -63,6 +76,7 @@ struct StatusContentTests {
         #expect(content.tint == Color.sp.error)
         #expect(content.identifier == "status.failed")
         #expect(content.retryDelay == nil)
+        #expect(content.guestMessage == nil)
     }
 
     @Test func gateStaysOpenWithoutADelay() {

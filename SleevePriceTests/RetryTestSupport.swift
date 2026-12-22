@@ -1,4 +1,6 @@
 import Foundation
+import SleevePriceKit
+@testable import SleevePrice
 
 /// A clock the tests move by hand, so backoff checks need no waiting.
 final class TestClock: @unchecked Sendable {
@@ -35,3 +37,23 @@ final class CallCounter: @unchecked Sendable {
         set { lock.withLock { value = newValue } }
     }
 }
+
+private struct EmptyAccountStorage: AccountStorage {
+    func load() -> DiscogsAccount? { nil }
+    func save(_ account: DiscogsAccount) {}
+    func delete() {}
+}
+
+/// A real store around a stubbed Discogs sign-in. A nil account is a sign-in the user cancelled.
+@MainActor
+func signInAttempt(returning account: DiscogsAccount?) -> AccountStore.SignInAttempt {
+    let store = AccountStore(
+        account: nil,
+        storage: EmptyAccountStorage(),
+        client: DiscogsClient(credentials: DiscogsCredentials(key: "k", secret: "s")),
+        signIn: { _ in account }
+    )
+    return { await store.signIn(authorize: { _ in nil }) }
+}
+
+let testAccount = DiscogsAccount(username: "example", accessToken: OAuthToken(token: "tok", secret: "sec"))
