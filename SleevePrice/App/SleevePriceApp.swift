@@ -85,6 +85,8 @@ struct SleevePriceApp: App {
             session = FixtureURLProtocol.session()
             // Never the real Keychain item: -SignedInAs example starts signed in.
             storage = FixtureAccountStorage(username: process.value(afterFlag: "-SignedInAs"))
+        } else if process.hasFlag("-LimitDiscogsGuests") {
+            session = GuestLimitURLProtocol.session()
         }
         #endif
         let account = AccountStore.savedAccount(in: storage)
