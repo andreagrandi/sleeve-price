@@ -133,15 +133,19 @@ Apple asks that the support URL lead to contact information. The About page link
 | Field | Value |
 |---|---|
 | Version | 1.1 |
-| Build | 2 |
+| Build | 3 |
 | Copyright | `2026 Andrea Grandi` |
 
 App Store Connect adds the copyright symbol. The name matches `LICENSE`.
 
-What's New is limit 4000 characters. App Store Connect hides the field for an app's first version. If it shows it, use this text, count 41:
+What's New is limit 4000 characters. The text is the version's section of `CHANGELOG.md`. Count: 560.
 
 ```text
-First release of Sleeve Price for iPhone.
+- Sign in to your Discogs account from Settings. It is optional, and it means other people's searches no longer slow yours down.
+- When Discogs is busy, you can sign in from the message and your search continues at once.
+- Searches ask Discogs for less, so you are less likely to have to wait when many people use the app at once.
+- With "For sale only" on, the app no longer repeats a failed request over and over. It shows what went wrong and lets you try again.
+- While prices are still loading, the app says that the price shown is the lowest found so far.
 ```
 
 ## Pricing and availability

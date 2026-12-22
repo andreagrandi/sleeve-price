@@ -153,7 +153,7 @@ Check: the Save button changes to Saved, and "Add for Review" is enabled.
 
 Under App Store Version Release, choose "Manually release this version" for the first release. The app then waits after approval until you click "Release This Version", so the website link and any announcement can go out together.
 
-Automatic release publishes as soon as Apple approves. Phased release, offered for updates, spreads an update over 7 days to users with automatic updates on. It does not apply to a first release.
+Automatic release publishes as soon as Apple approves. Version 1.1 uses it. Phased release, offered for updates, spreads an update over 7 days to users with automatic updates on. It does not apply to a first release.
 
 ## 10. Submit for review
 
@@ -184,4 +184,4 @@ Check: https://sleeveprice.app shows the App Store badge and the link opens the 
 1. Read every Apple page linked here again, and update this guide.
 2. Raise the version or the build number.
 3. Repeat steps 4 to 10. App information, privacy, pricing and compliance carry over, but check them against the new build.
-4. Fill in "What's New in This Version", which App Store Connect shows from the second version on.
+4. Fill in "What's New in This Version", which App Store Connect shows from the second version on. The text is in `listing.md`.
