@@ -54,6 +54,21 @@ Debug builds replay recorded Discogs responses, so you need no credentials or ne
 
 See the README in the fixture folder for how to record them again.
 
+## Italian translations
+
+The app follows the language you choose in iOS. To preview Italian in Xcode, edit the SleevePrice scheme and set App Language to Italian under Run, Options.
+
+Use SwiftUI text literals or `LocalizedStringKey` for labels and `String(localized:)` for text a model builds. Keep Discogs identifiers and stored values in their original form. The two fixed English notices are listed in [the Discogs notes](docs/discogs-terms.md).
+
+When you change copy, build the app in Xcode and translate the new or changed entries in `SleevePrice/Localizable.xcstrings`. Update `SleevePrice/InfoPlist.xcstrings` alongside permission prompts in `Config/Info.plist`. Include the translations in the same change.
+
+CI checks the strings the compiler extracts, including keys missing from the catalog. It also checks translation status, placeholders and permission prompts. To run the check locally, use the same Derived Data directory for both commands.
+
+```sh
+xcodebuild build-for-testing -project SleevePrice.xcodeproj -scheme SleevePrice -destination 'platform=iOS Simulator,name=iPhone 17' -derivedDataPath build/DerivedData
+bash scripts/check-italian.sh build/DerivedData
+```
+
 ## Screenshots
 
 The App Store and website screenshots come from the Simulator, in fixture mode, with a fictional record journey: "The Velvet Hours - Low Tide Radio" and three other invented albums. Marketing images must never show real records, because real artists, albums and covers are protected material.

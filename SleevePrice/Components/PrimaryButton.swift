@@ -7,7 +7,7 @@ struct PrimaryButton: View {
         case trailing
     }
 
-    let title: String
+    let title: LocalizedStringKey
     var systemImage: String?
     var imagePlacement: ImagePlacement = .leading
     var isLoading = false

@@ -2,7 +2,7 @@ import SwiftUI
 
 /// A chip that opens a filter menu and shows the chosen value once one is set.
 struct FilterChip: View {
-    let title: String
+    let title: LocalizedStringKey
     var selectedValue: String?
     let action: () -> Void
 
@@ -11,7 +11,7 @@ struct FilterChip: View {
     var body: some View {
         Button(action: action) {
             HStack(spacing: Spacing.xs) {
-                Text(selectedValue.map { "\(title): \($0)" } ?? title)
+                (selectedValue.map { Text("\(Text(title)): \($0)") } ?? Text(title))
                     .spTextStyle(.labelMd)
                 Image(systemName: "arrowtriangle.down.fill")
                     .font(.system(size: 8))

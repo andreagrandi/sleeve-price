@@ -54,24 +54,27 @@ struct PressingListView: View {
 
     static func badgeTitle(for code: ScannedCode) -> String {
         switch code {
-        case .barcode(let value): "Barcode found · \(value)"
-        case .catalogueNumber(let value): "Catalogue no. found · \(value)"
+        case .barcode(let value): String(localized: "Barcode found · \(value)")
+        case .catalogueNumber(let value): String(localized: "Catalogue no. found · \(value)")
         }
     }
 
     private var filterChips: some View {
-        HStack(spacing: Spacing.sm) {
+        let countryName = model.filters.country.map(DiscogsLabels.country)
+        return FlowLayout {
             Menu {
                 Picker("Country of pressing", selection: countryBinding) {
                     Text("Any").tag(String?.none)
-                    ForEach(model.availableCountries, id: \.self) { country in
-                        Text(country).tag(String?.some(country))
+                    ForEach(DiscogsLabels.sortedCountries(model.availableCountries), id: \.self) { country in
+                        Text(DiscogsLabels.country(country)).tag(String?.some(country))
                     }
                 }
             } label: {
-                FilterChip(title: "Country of pressing", selectedValue: model.filters.country, action: {})
+                FilterChip(title: "Country of pressing", selectedValue: countryName, action: {})
                     .allowsHitTesting(false)
             }
+            .accessibilityLabel("Country of pressing")
+            .accessibilityValue(countryName ?? String(localized: "Any"))
             .accessibilityIdentifier("result.filter.country")
             Menu {
                 Picker("Year", selection: yearBinding) {
@@ -114,6 +117,7 @@ struct PressingListView: View {
                     PressingRow(
                         pressing: pressing,
                         priceLine: model.priceLine(for: pressing),
+                        isDimmed: model.isUnavailableForSale(pressing),
                         isScanned: pressing.releaseID == model.scannedPressing?.releaseID
                     )
                 }

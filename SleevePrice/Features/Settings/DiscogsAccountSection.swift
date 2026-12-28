@@ -41,7 +41,7 @@ struct DiscogsAccountSection: View {
                 note(message, color: Color.sp.error, id: "settings.account.error")
             } else if account.username == nil {
                 note(
-                    "Optional. With your own account, other people's searches do not slow yours down.",
+                    String(localized: "Optional. With your own account, other people's searches do not slow yours down."),
                     color: Color.sp.onSurfaceVariant,
                     id: "settings.account.note"
                 )
@@ -49,7 +49,7 @@ struct DiscogsAccountSection: View {
         }
     }
 
-    private func button(_ title: String, id: String, action: @escaping @MainActor () async -> Void) -> some View {
+    private func button(_ title: LocalizedStringKey, id: String, action: @escaping @MainActor () async -> Void) -> some View {
         Button {
             Task { await action() }
         } label: {

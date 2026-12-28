@@ -164,9 +164,7 @@ final class ResultModel {
     var visiblePressings: [Pressing] {
         guard filters.forSaleOnly else { return pressings }
         return pressings.filter { pressing in
-            if pressing.releaseID == scannedPressing?.releaseID { return true }
-            guard case .loaded(let stats) = self.stats[pressing.releaseID] else { return true }
-            return Self.isForSale(stats)
+            pressing.releaseID == scannedPressing?.releaseID || !isUnavailableForSale(pressing)
         }
     }
 
@@ -405,13 +403,18 @@ final class ResultModel {
         case .none, .loading:
             return nil
         case .failed:
-            return "Price unavailable"
+            return String(localized: "Price unavailable")
         case .loaded(let stats):
             guard Self.isForSale(stats), let price = stats.lowestPrice else {
-                return "None for sale"
+                return String(localized: "None for sale")
             }
-            return "\(formatter.fromPrice(price)) · \(stats.forSaleCount) for sale"
+            return String(localized: "from \(formatter.amount(price)) · \(stats.forSaleCount) for sale")
         }
+    }
+
+    func isUnavailableForSale(_ pressing: Pressing) -> Bool {
+        guard case .loaded(let value) = stats[pressing.releaseID] else { return false }
+        return !Self.isForSale(value)
     }
 
     private static func isForSale(_ stats: PressingStats) -> Bool {

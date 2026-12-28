@@ -1,0 +1,22 @@
+{
+  "sourceLanguage" : "en",
+  "strings" : {
+    "NSCameraUsageDescription" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sleeve Price reads the record cover to find its price. Photos stay on your iPhone."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sleeve Price legge la copertina del disco per trovarne il prezzo. Le foto restano sul tuo iPhone."
+          }
+        }
+      }
+    }
+  },
+  "version" : "1.0"
+}

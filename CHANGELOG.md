@@ -4,6 +4,7 @@ What changed in Sleeve Price for the people who use it. Each entry is written so
 
 ## 1.1
 
+- Sleeve Price is now available in Italian.
 - Sign in to your Discogs account from Settings. It is optional, and it means other people's searches no longer slow yours down.
 - When Discogs is busy, you can sign in from the message and your search continues at once.
 - Searches ask Discogs for less, so you are less likely to have to wait when many people use the app at once.

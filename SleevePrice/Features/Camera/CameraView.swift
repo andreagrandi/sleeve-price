@@ -257,7 +257,7 @@ struct CameraView: View {
                 .overlay(Circle().stroke(Color.sp.outlineVariant, lineWidth: 1))
         }
         .accessibilityLabel("Torch")
-        .accessibilityValue(model.isTorchOn ? "On" : "Off")
+        .accessibilityValue(model.isTorchOn ? Text("On") : Text("Off"))
         .accessibilityIdentifier("camera.torch")
     }
 

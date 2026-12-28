@@ -3,7 +3,7 @@ import SwiftUI
 /// A round 44pt button with a single icon, used in screen headers.
 struct IconButton: View {
     let systemImage: String
-    let accessibilityLabel: String
+    let accessibilityLabel: LocalizedStringKey
     let action: () -> Void
 
     var body: some View {

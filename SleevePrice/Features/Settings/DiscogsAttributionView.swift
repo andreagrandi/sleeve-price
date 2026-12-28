@@ -12,7 +12,7 @@ struct DiscogsAttributionView: View {
                     TwoLineList {
                         VStack(alignment: .leading, spacing: Spacing.md) {
                             // The wording is fixed by the Discogs API terms, see docs/discogs-terms.md.
-                            Text("This application uses Discogs’ API but is not affiliated with, sponsored or endorsed by Discogs. ‘Discogs’ is a trademark of Zink Media, LLC.")
+                            Text(verbatim: "This application uses Discogs’ API but is not affiliated with, sponsored or endorsed by Discogs. ‘Discogs’ is a trademark of Zink Media, LLC.")
                                 .spTextStyle(.bodyMd)
                                 .foregroundStyle(Color.sp.onSurface)
                                 .accessibilityIdentifier("attribution.notice")

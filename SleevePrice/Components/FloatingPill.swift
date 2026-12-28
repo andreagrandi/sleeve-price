@@ -2,7 +2,7 @@ import SwiftUI
 
 /// A pill button that floats over a screen, such as "Scan another".
 struct FloatingPill: View {
-    let title: String
+    let title: LocalizedStringKey
     let systemImage: String
     let action: () -> Void
 

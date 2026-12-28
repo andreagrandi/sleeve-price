@@ -56,9 +56,9 @@ final class AccountStore {
         } catch DiscogsError.cancelled {
             return false
         } catch DiscogsError.offline {
-            errorMessage = "You're offline. Connect to the internet and try again."
+            errorMessage = String(localized: "You're offline. Connect to the internet and try again.")
         } catch {
-            errorMessage = "Could not sign in to Discogs. Try again."
+            errorMessage = String(localized: "Could not sign in to Discogs. Try again.")
         }
         return false
     }
@@ -68,7 +68,7 @@ final class AccountStore {
         do {
             try storage.delete()
         } catch {
-            errorMessage = "Could not sign out. Try again."
+            errorMessage = String(localized: "Could not sign out. Try again.")
             return
         }
         username = nil
@@ -80,7 +80,7 @@ final class AccountStore {
     func watchForRejectedTokens() async {
         for await token in client.rejectedTokens where token == accessToken {
             await signOut()
-            errorMessage = "Discogs ended your session. Sign in again."
+            errorMessage = String(localized: "Discogs ended your session. Sign in again.")
         }
     }
 }

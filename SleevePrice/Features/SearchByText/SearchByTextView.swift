@@ -170,11 +170,11 @@ struct SearchByTextView: View {
         .padding(.bottom, Spacing.xs)
     }
 
-    private func prompt(_ text: String) -> Text {
+    private func prompt(_ text: LocalizedStringKey) -> Text {
         Text(text).foregroundColor(Color.sp.onSurfaceVariant)
     }
 
-    private func field<Content: View>(label: String, @ViewBuilder content: () -> Content) -> some View {
+    private func field<Content: View>(label: LocalizedStringKey, @ViewBuilder content: () -> Content) -> some View {
         VStack(alignment: .leading, spacing: Spacing.xs) {
             Text(label)
                 .spTextStyle(.labelMd)

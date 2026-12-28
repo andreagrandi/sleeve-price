@@ -9,6 +9,10 @@ public struct PriceFormatter: Sendable {
     }
 
     public func fromPrice(_ price: Price) -> String {
+        "from \(amount(price))"
+    }
+
+    public func amount(_ price: Price) -> String {
         var amount = price.amount
         var rounded = Decimal()
         NSDecimalRound(&rounded, &amount, 0, .up)
@@ -19,7 +23,6 @@ public struct PriceFormatter: Sendable {
         formatter.currencyCode = price.currencyCode
         formatter.minimumFractionDigits = 0
         formatter.maximumFractionDigits = 0
-        let text = formatter.string(from: rounded as NSDecimalNumber) ?? "\(rounded) \(price.currencyCode)"
-        return "from \(text)"
+        return formatter.string(from: rounded as NSDecimalNumber) ?? "\(rounded) \(price.currencyCode)"
     }
 }

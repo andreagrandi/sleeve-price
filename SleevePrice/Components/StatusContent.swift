@@ -4,15 +4,15 @@ import SwiftUI
 /// The icon, copy and colour of one error or empty state, shared by every screen that shows it.
 struct StatusContent: Equatable {
     let systemImage: String
-    let title: String
-    let message: String
+    let title: LocalizedStringResource
+    let message: LocalizedStringResource
     let tint: Color
     /// Accessibility identifier of the title.
     let identifier: String
     /// How long "Try again" stays disabled after this state appears.
     var retryDelay: Duration?
     /// The message for someone without a Discogs account. When set, the state offers sign-in.
-    var guestMessage: String?
+    var guestMessage: LocalizedStringResource?
 
     /// True when this state asks the person with this username, or nobody, to sign in.
     func offersSignIn(username: String?) -> Bool {

@@ -19,8 +19,9 @@ struct PickAlbumModel {
     }
 
     var countLine: String {
-        let matches = rows.count == 1 ? "1 match" : "\(rows.count) matches"
-        return "\(matches) found on Discogs. Tap a release to check prices."
+        rows.count == 1
+            ? String(localized: "1 match found on Discogs. Tap a release to check prices.")
+            : String(localized: "\(rows.count) matches found on Discogs. Tap a release to check prices.")
     }
 
     private static func row(for result: SearchResult, code: ScannedCode?) -> Row {
