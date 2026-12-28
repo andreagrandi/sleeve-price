@@ -3,7 +3,7 @@ import SwiftUI
 /// A centred message card with one or two actions pinned to the bottom, for empty and error states.
 struct StatusView: View {
     struct Action {
-        let title: String
+        let title: LocalizedStringKey
         var systemImage: String?
         var accessibilityIdentifier: String?
         var isEnabled = true
@@ -11,8 +11,8 @@ struct StatusView: View {
     }
 
     let systemImage: String
-    let title: String
-    let message: String
+    let title: LocalizedStringResource
+    let message: LocalizedStringResource
     var tint: Color = Color.sp.accentBright
     var titleIdentifier: String?
     let primaryAction: Action
@@ -102,7 +102,7 @@ extension StatusView {
     /// `message` replaces the content's own message when set.
     init(
         content: StatusContent,
-        message: String? = nil,
+        message: LocalizedStringResource? = nil,
         primaryAction: Action,
         secondaryAction: Action? = nil,
         tertiaryAction: Action? = nil,
@@ -122,7 +122,7 @@ extension StatusView {
     }
 }
 
-private let previewMessage = "No clear text or barcode was detected. Try another angle in brighter light, or type the artist and title instead."
+private let previewMessage: LocalizedStringResource = "No clear text or barcode was detected. Try another angle in brighter light, or type the artist and title instead."
 
 #Preview("Light") {
     StatusView(

@@ -7,7 +7,7 @@ struct SecondaryButton: View {
         case text
     }
 
-    let title: String
+    let title: LocalizedStringKey
     var systemImage: String?
     var style: Style = .filled
     let action: () -> Void

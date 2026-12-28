@@ -14,6 +14,17 @@ public enum CountryFlag {
     /// Country names as Discogs writes them, sorted, for the Settings choice lists.
     public static let countryNames: [String] = (Array(codes.keys) + ["Europe"]).sorted()
 
+    public static func regionCode(for name: String) -> String? {
+        switch name {
+        case "United Kingdom": "GB"
+        case "United States": "US"
+        case "Slovak Republic": "SK"
+        // A modern flag does not give the right name for a former country.
+        case "Czechoslovakia", "Yugoslavia": nil
+        default: codes[name]
+        }
+    }
+
     private static let codes: [String: String] = [
         "UK": "GB", "US": "US", "Canada": "CA", "Germany": "DE", "France": "FR", "Italy": "IT", "Spain": "ES",
         "Netherlands": "NL", "Belgium": "BE", "Japan": "JP", "Australia": "AU", "New Zealand": "NZ",

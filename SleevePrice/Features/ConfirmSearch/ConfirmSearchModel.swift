@@ -34,7 +34,7 @@ final class ConfirmSearchModel {
 
     /// The barcode is shown only when one was read.
     var barcodeBadgeTitle: String? {
-        barcode.map { "Barcode found · \($0)" }
+        barcode.map { String(localized: "Barcode found · \($0)") }
     }
 
     var canSearch: Bool {

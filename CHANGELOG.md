@@ -2,6 +2,10 @@
 
 What changed in Sleeve Price for the people who use it. Each entry is written so it can go into "What's New in This Version" in App Store Connect.
 
+## Unreleased
+
+- Sleeve Price is now available in Italian.
+
 ## 1.1
 
 - Sign in to your Discogs account from Settings. It is optional, and it means other people's searches no longer slow yours down.

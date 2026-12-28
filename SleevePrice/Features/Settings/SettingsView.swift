@@ -32,17 +32,22 @@ struct SettingsView: View {
                         TwoLineList {
                             row(
                                 "Minimum media condition",
-                                value: settings.minimumCondition?.shortCode ?? "Any",
+                                value: settings.minimumCondition?.shortCode ?? String(localized: "Any"),
                                 choice: .condition,
                                 id: "settings.condition"
                             )
-                            row("Ships from", value: settings.shipsFrom ?? "Any", choice: .shipsFrom, id: "settings.shipsFrom")
+                            row(
+                                "Ships from",
+                                value: settings.shipsFrom.map(DiscogsLabels.country) ?? String(localized: "Any"),
+                                choice: .shipsFrom,
+                                id: "settings.shipsFrom"
+                            )
                         }
                     }
                     TwoLineList {
                         row(
                             "Preferred country of pressing",
-                            value: settings.preferredCountry ?? "None",
+                            value: settings.preferredCountry.map(DiscogsLabels.country) ?? String(localized: "None"),
                             choice: .preferredCountry,
                             id: "settings.preferredCountry"
                         )
@@ -68,11 +73,11 @@ struct SettingsView: View {
         .background(Color.sp.background)
     }
 
-    private func row(_ title: String, value: String, choice: SettingsChoice, id: String) -> some View {
+    private func row(_ title: LocalizedStringKey, value: String, choice: SettingsChoice, id: String) -> some View {
         row(title, value: value, route: .settingsChoice(choice), id: id)
     }
 
-    private func row(_ title: String, value: String?, route: Route, id: String) -> some View {
+    private func row(_ title: LocalizedStringKey, value: String?, route: Route, id: String) -> some View {
         Button {
             router.push(route)
         } label: {
@@ -85,7 +90,7 @@ struct SettingsView: View {
                     Text(value)
                         .spTextStyle(.bodyMd)
                         .foregroundStyle(Color.sp.onSurfaceVariant)
-                        .lineLimit(1)
+                        .multilineTextAlignment(.trailing)
                 }
                 Image(systemName: "chevron.right")
                     .font(.system(size: 16))
@@ -152,7 +157,7 @@ struct SettingsChoiceView: View {
         .background(Color.sp.background)
     }
 
-    private var title: String {
+    private var title: LocalizedStringKey {
         switch choice {
         case .currency: "Currency"
         case .condition: "Minimum media condition"
@@ -172,36 +177,36 @@ struct SettingsChoiceView: View {
             }
         case .condition:
             let any = Option(
-                id: "any", title: "Any", isSelected: settings.minimumCondition == nil,
+                id: "any", title: String(localized: "Any"), isSelected: settings.minimumCondition == nil,
                 select: { settings.setMinimumCondition(nil) }
             )
             return [any] + MediaCondition.allCases.map { condition in
                 Option(
-                    id: condition.shortCode, title: condition.discogsName,
+                    id: condition.shortCode, title: DiscogsLabels.condition(condition),
                     isSelected: settings.minimumCondition == condition,
                     select: { settings.setMinimumCondition(condition) }
                 )
             }
         case .shipsFrom:
             let any = Option(
-                id: "any", title: "Any", isSelected: settings.shipsFrom == nil,
+                id: "any", title: String(localized: "Any"), isSelected: settings.shipsFrom == nil,
                 select: { settings.setShipsFrom(nil) }
             )
-            return [any] + (ShipsFrom.regions + ShipsFrom.countries).map { name in
+            return [any] + (ShipsFrom.regions + DiscogsLabels.sortedCountries(ShipsFrom.countries)).map { name in
                 Option(
-                    id: name, title: name, isSelected: settings.shipsFrom == name,
+                    id: name, title: DiscogsLabels.country(name), isSelected: settings.shipsFrom == name,
                     select: { settings.setShipsFrom(name) }
                 )
             }
         case .preferredCountry:
-            return countryOptions(anyTitle: "None", selected: settings.preferredCountry, select: settings.setPreferredCountry)
+            return countryOptions(anyTitle: String(localized: "None"), selected: settings.preferredCountry, select: settings.setPreferredCountry)
         }
     }
 
     private func countryOptions(anyTitle: String, selected: String?, select: @escaping (String?) -> Void) -> [Option] {
         let first = Option(id: "any", title: anyTitle, isSelected: selected == nil, select: { select(nil) })
-        return [first] + CountryFlag.countryNames.map { name in
-            Option(id: name, title: name, isSelected: selected == name, select: { select(name) })
+        return [first] + DiscogsLabels.sortedCountries(CountryFlag.countryNames).map { name in
+            Option(id: name, title: DiscogsLabels.country(name), isSelected: selected == name, select: { select(name) })
         }
     }
 }

@@ -4,9 +4,10 @@ enum AppLaunch {
     /// Launches the app on the recorded Discogs fixtures with a fixed language, the splash and animations off.
     /// Settings and recent searches start empty unless `reset` is false, as in the second launch of a relaunch test.
     @MainActor
-    static func launch(reset: Bool = true, arguments: [String] = []) -> XCUIApplication {
+    static func launch(reset: Bool = true, arguments: [String] = [], locale: String = "en_US") -> XCUIApplication {
         let app = XCUIApplication()
-        app.launchArguments = ["-UseDiscogsFixtures", "-UITesting", "-AppleLanguages", "(en)", "-AppleLocale", "en_US"]
+        let language = locale.prefix(while: { $0 != "_" })
+        app.launchArguments = ["-UseDiscogsFixtures", "-UITesting", "-AppleLanguages", "(\(language))", "-AppleLocale", locale]
             + (reset ? ["-ResetSettings", "-ResetRecentSearches"] : [])
             + arguments
         app.launch()

@@ -4,7 +4,7 @@ import SwiftUI
 struct ScreenHeader<Trailing: View>: View {
     @Environment(AppRouter.self) private var router
 
-    let title: String
+    let title: LocalizedStringKey
     let titleIdentifier: String
     @ViewBuilder var trailing: () -> Trailing
 
@@ -12,6 +12,8 @@ struct ScreenHeader<Trailing: View>: View {
         ZStack {
             Text(title)
                 .spTextStyle(.titleLg)
+                .multilineTextAlignment(.center)
+                .padding(.horizontal, 44)
                 .foregroundStyle(Color.sp.onSurface)
                 .accessibilityIdentifier(titleIdentifier)
             HStack {
@@ -28,7 +30,7 @@ struct ScreenHeader<Trailing: View>: View {
 }
 
 extension ScreenHeader where Trailing == EmptyView {
-    init(title: String, titleIdentifier: String) {
+    init(title: LocalizedStringKey, titleIdentifier: String) {
         self.init(title: title, titleIdentifier: titleIdentifier, trailing: { EmptyView() })
     }
 }

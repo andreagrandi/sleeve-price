@@ -96,7 +96,7 @@ struct AboutView: View {
         .accessibilityIdentifier("about.author")
     }
 
-    private func linkRow(_ title: String, systemImage: String, url: URL, id: String) -> some View {
+    private func linkRow(_ title: LocalizedStringKey, systemImage: String, url: URL, id: String) -> some View {
         Button {
             page = IdentifiableURL(url: url)
         } label: {

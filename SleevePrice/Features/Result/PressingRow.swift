@@ -6,6 +6,7 @@ struct PressingRow: View {
     let pressing: Pressing
     /// Nil while the stats are loading, which shows a shimmer.
     let priceLine: String?
+    var isDimmed = false
     /// The pressing the user found by code. It gets an accent outline.
     var isScanned = false
 
@@ -51,12 +52,8 @@ struct PressingRow: View {
         .contentShape(Rectangle())
     }
 
-    private var isDimmed: Bool {
-        priceLine == "None for sale"
-    }
-
     private var heading: String {
-        let country = pressing.country ?? "Unknown country"
+        let country = pressing.country.map(DiscogsLabels.country) ?? String(localized: "Unknown country")
         let place = [CountryFlag.emoji(for: pressing.country), country].compactMap { $0 }.joined(separator: " ")
         return [place, pressing.year.map(String.init)].compactMap { $0 }.joined(separator: " · ")
     }

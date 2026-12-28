@@ -31,7 +31,7 @@ struct ResultHeaderView: View {
             Button {
                 onAttribution?()
             } label: {
-                Text("Data provided by Discogs")
+                Text(verbatim: "Data provided by Discogs")
                     .spTextStyle(.labelSm)
                     .underline()
                     .foregroundStyle(Color.sp.onSurfaceVariant)
@@ -117,31 +117,36 @@ struct ResultHeaderView: View {
     }
 
     private func headlineText(for summary: PriceSummary) -> some View {
-        let text = formatter.fromPrice(summary.lowestPrice)
-        let prefix = "from "
-        let price = text.hasPrefix(prefix) ? String(text.dropFirst(prefix.count)) : text
-        return (Text(prefix) + Text(price).foregroundColor(Color.sp.accentBright))
+        let price = Text(formatter.amount(summary.lowestPrice)).foregroundColor(Color.sp.accentBright)
+        return Text("from \(price)")
             .spTextStyle(.displayLgMobile, tabular: true)
             .foregroundStyle(Color.sp.onSurface)
             .accessibilityIdentifier("result.headline")
     }
 
     static func countLine(for summary: PriceSummary, isPartial: Bool) -> String {
-        let copies = summary.copiesForSale == 1 ? "1 vinyl copy" : "\(summary.copiesForSale) vinyl copies"
-        let pressings = summary.pressingsForSale == 1 ? "1 pressing" : "\(summary.pressingsForSale) pressings"
-        return "\(copies) for sale across \(pressings)" + (isPartial ? " so far" : "")
+        let copies = summary.copiesForSale == 1
+            ? String(localized: "1 vinyl copy")
+            : String(localized: "\(summary.copiesForSale) vinyl copies")
+        let pressings = summary.pressingsForSale == 1
+            ? String(localized: "1 pressing")
+            : String(localized: "\(summary.pressingsForSale) pressings")
+        return isPartial
+            ? String(localized: "\(copies) for sale across \(pressings) so far")
+            : String(localized: "\(copies) for sale across \(pressings)")
     }
 
     static func noteText(isPartial: Bool) -> String {
-        let price = isPartial ? "Lowest price found so far." : "Lowest listed price."
-        return "\(price) Shipping not included. Condition not guaranteed."
+        isPartial
+            ? String(localized: "Lowest price found so far. Shipping not included. Condition not guaranteed.")
+            : String(localized: "Lowest listed price. Shipping not included. Condition not guaranteed.")
     }
 }
 
 private struct CompactStatus: View {
     let content: StatusContent
     /// Replaces the content's own message when set.
-    var message: String?
+    var message: LocalizedStringResource?
 
     var body: some View {
         HStack(alignment: .top, spacing: Spacing.md) {

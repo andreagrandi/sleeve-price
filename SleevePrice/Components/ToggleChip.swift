@@ -2,7 +2,7 @@ import SwiftUI
 
 /// A chip that switches a filter on or off.
 struct ToggleChip: View {
-    let title: String
+    let title: LocalizedStringKey
     @Binding var isOn: Bool
 
     var body: some View {
