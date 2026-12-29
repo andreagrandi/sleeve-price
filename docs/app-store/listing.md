@@ -1,6 +1,6 @@
 # App Store listing
 
-Every App Store Connect field for Sleeve Price, ready to paste. Written on 2026-12-20 for 1.0 in #130, and updated for 1.1.
+This listing covers Sleeve Price 1.2.0. The original listing for version 1.0 was written on 2026-12-20 in #130.
 
 Limits come from Apple's [App information](https://developer.apple.com/help/app-store-connect/reference/app-information/app-information) and [Platform version information](https://developer.apple.com/help/app-store-connect/reference/app-information/platform-version-information) pages, read on 2026-12-20. Counts are Unicode characters, and bytes where Apple counts bytes. Every text below is plain ASCII, so characters and bytes are equal. Check the limits again before each submission.
 
@@ -132,20 +132,16 @@ Apple asks that the support URL lead to contact information. The About page link
 
 | Field | Value |
 |---|---|
-| Version | 1.1 |
-| Build | 3 |
+| Version | 1.2.0 |
+| Build | 4 |
 | Copyright | `2026 Andrea Grandi` |
 
 App Store Connect adds the copyright symbol. The name matches `LICENSE`.
 
-What's New is limit 4000 characters. The text is the version's section of `CHANGELOG.md`. Count: 560.
+Apple limits What's New to 4,000 characters. Use the entry for this version from `CHANGELOG.md`.
 
 ```text
-- Sign in to your Discogs account from Settings. It is optional, and it means other people's searches no longer slow yours down.
-- When Discogs is busy, you can sign in from the message and your search continues at once.
-- Searches ask Discogs for less, so you are less likely to have to wait when many people use the app at once.
-- With "For sale only" on, the app no longer repeats a failed request over and over. It shows what went wrong and lets you try again.
-- While prices are still loading, the app says that the price shown is the lowest found so far.
+- Sleeve Price is now available in Italian.
 ```
 
 ## Pricing and availability

@@ -2,7 +2,7 @@
 
 What changed in Sleeve Price for the people who use it. Each entry is written so it can go into "What's New in This Version" in App Store Connect.
 
-## Unreleased
+## 1.2.0
 
 - Sleeve Price is now available in Italian.
 
