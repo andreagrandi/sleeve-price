@@ -30,7 +30,7 @@ jobs:
             --jq '.jobs[] | select(.conclusion == "cancelled" and (.runner_name // "") == "") | .id')
           for job in $jobs; do
             if gh api "repos/$REPO/check-runs/$job/annotations" --jq '.[].message' \
-              | grep -q "not acquired by Runner"; then
+              | grep -F "not acquired by Runner"; then
               echo "Job $job never got a runner. Re-running run $RUN_ID."
               gh run rerun "$RUN_ID" --repo "$REPO"
               exit 0
