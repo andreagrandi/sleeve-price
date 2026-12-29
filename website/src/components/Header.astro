@@ -4,13 +4,14 @@ import AppStoreButton from './AppStoreButton.astro';
 const path = Astro.url.pathname;
 const links = [
   { href: '/about/', label: 'About' },
+  { href: '/resources/', label: 'Resources' },
   { href: '/privacy/', label: 'Privacy' },
 ];
 ---
 
 <header class="w-full border-b-2 border-deep-teal bg-surface">
   <div
-    class="mx-auto flex max-w-6xl items-center justify-between gap-gutter-sm px-gutter-md py-gutter-md md:gap-gutter-lg md:px-page-margin"
+    class="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-gutter-sm px-gutter-md py-gutter-md md:flex-nowrap md:gap-gutter-lg md:px-page-margin"
   >
     <a href="/" class="flex shrink-0 items-center gap-gutter-sm">
       <!-- The artwork fills about three quarters of the icon, so the image is drawn larger than its slot and pulled in with negative margins. -->
@@ -23,7 +24,11 @@ const links = [
       />
       <span class="font-headline text-label-lg font-extrabold text-on-surface md:text-headline-sm">Sleeve Price</span>
     </a>
-    <nav aria-label="Primary" class="flex items-center gap-gutter-sm md:gap-gutter-md lg:gap-gutter-lg">
+    <!-- On phones the links get their own row, because they do not fit next to the name. -->
+    <nav
+      aria-label="Primary"
+      class="flex w-full items-center justify-between gap-gutter-sm md:w-auto md:justify-start md:gap-gutter-md lg:gap-gutter-lg"
+    >
       {
         links.map(({ href, label }) => (
           <a
