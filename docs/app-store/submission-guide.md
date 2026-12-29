@@ -153,14 +153,14 @@ Check: the Save button changes to Saved, and "Add for Review" is enabled.
 
 Under App Store Version Release, choose "Manually release this version" for the first release. The app then waits after approval until you click "Release This Version", so the website link and any announcement can go out together.
 
-Automatic release publishes as soon as Apple approves. Version 1.1 uses it. Phased release, offered for updates, spreads an update over 7 days to users with automatic updates on. It does not apply to a first release.
+Versions 1.1 and 1.2.0 use automatic release. Apple publishes the update as soon as it approves the version. Phased release spreads an update over 7 days for users with automatic updates on. It does not apply to a first release.
 
 ## 10. Submit for review
 
 Apple: [Submit an app](https://developer.apple.com/help/app-store-connect/manage-submissions-to-app-review/submit-an-app).
 
-1. Click "Add for Review" on the version page. App Store Connect lists anything still missing.
-2. Click "Submit to App Review".
+1. Click "Add for Review" on the version page. Choose a draft or create one. The version stays in "Ready for Review" until you submit the draft.
+2. Check the version and build in the draft. Click "Submit for Review" to send it to Apple.
 
 Check: the version status changes to "Waiting for Review".
 
