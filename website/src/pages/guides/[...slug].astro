@@ -25,11 +25,12 @@ const fullSet = ['identify-a-pressing', 'no-barcode', 'vinyl-value']
   .every((slug) => guides.some((guide) => guide.slug === slug));
 const title = fullSet ? 'Vinyl record collecting guides' : `Collector guides to ${topics}`;
 const heading = fullSet ? 'Guides for vinyl collectors' : `Guides to ${topics}`;
+const includesGrading = featured.slug === 'vinyl-grading';
 const intro = fullSet
-  ? 'Start with the record in your hands. Find it by catalogue number, compare pressings and check what similar copies sold for.'
+  ? `Start with the record in your hands. Find it by catalogue number, compare pressings${includesGrading ? ', read the grades' : ''} and check what similar copies sold for.`
   : `Start with the record in your hands. Learn how to ${tasks}.`;
 const description = fullSet
-  ? 'Find a record without a barcode, tell similar pressings apart and use recent sales to estimate what your copy is worth.'
+  ? `Find a record without a barcode, tell similar pressings apart${includesGrading ? ', compare record and sleeve grades' : ''} and use recent sales to estimate what your copy is worth.`
   : `Learn how to ${tasks}. Follow a worked example with a record from your collection.`;
 ---
 

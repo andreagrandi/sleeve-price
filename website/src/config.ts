@@ -9,6 +9,7 @@ const appStoreCampaigns: Record<string, string> = {
   '/guides/identify-a-pressing/': 'web_pressing',
   '/guides/no-barcode/': 'web_no_barcode',
   '/guides/vinyl-value/': 'web_value',
+  '/guides/vinyl-grading/': 'web_grading',
 };
 
 export function appStoreUrlForPage(pathname: string) {

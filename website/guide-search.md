@@ -4,9 +4,9 @@
 
 The Search Console report for `sleeveprice.app` returned no rows for 30 November through 27 December 2026, Pacific time. It grouped final results by page and query. Traffic and search volume remain unknown. Collector questions and English search results informed the wording below.
 
-These briefs describe the private preview with all three articles. The public index covers only approved topics. Each page uses the same title, description and 1200 by 630 image for Open Graph and Twitter. The header link "See the app" and each article's "Explore Sleeve Price" link go to `/`. The breadcrumbs lead to `/` and `/guides/`. "All guides" returns to the index. Show a related link only when its destination is available in that build.
+The public index covers only approved topics. Follow the [preview instructions](README.md#preview-and-approve-an-english-guide) to check drafts alongside published articles. Each page uses the same title, description and 1200 by 630 image for Open Graph and Twitter. The header link "See the app" and each article's "Explore Sleeve Price" link go to `/`. The breadcrumbs lead to `/` and `/guides/`. "All guides" returns to the index. Show a related link only when its destination is available in that build.
 
-The badges and footer link share the [App Store campaign](src/config.ts) for the page where the reader clicks. The index uses `web_guides`. The pressing, barcode and valuation guides use `web_pressing`, `web_no_barcode` and `web_value` respectively. A reader who follows "See the app" and then clicks a homepage badge uses `web_home_en`.
+The badges and footer link share the [App Store campaign](src/config.ts) for the page where the reader clicks. The index uses `web_guides`. The pressing, barcode, valuation and grading guides use `web_pressing`, `web_no_barcode`, `web_value` and `web_grading` respectively. A reader who follows "See the app" and then clicks a homepage badge uses `web_home_en`.
 
 ## Guide index
 
@@ -19,11 +19,11 @@ Searches included `vinyl record collecting guides identify price records beginne
 | URL | `/guides/` |
 | Title | Vinyl record collecting guides \| Sleeve Price |
 | H1 | Guides for vinyl collectors |
-| Introduction | Start with the record in your hands. Find it by catalogue number, compare pressings and check what similar copies sold for. |
-| Description | Find a record without a barcode, tell similar pressings apart and use recent sales to estimate what your copy is worth. |
-| H2s in order | Which pressing do I have? / More guides |
-| Links | Feature `/guides/identify-a-pressing/`. Follow with `/guides/no-barcode/` and `/guides/vinyl-value/`. Feature grading once available. |
-| Social image | Use the featured guide's artwork. The preview uses `/guides/identify-a-pressing/art.png`. |
+| Introduction | Start with the record in your hands. Find it by catalogue number, compare pressings, read the grades and check what similar copies sold for. |
+| Description | Find a record without a barcode, tell similar pressings apart, compare record and sleeve grades and use recent sales to estimate what your copy is worth. |
+| H2s in order | What does VG+ mean on a vinyl record? / More guides |
+| Links | Feature `/guides/vinyl-grading/`. Follow with `/guides/identify-a-pressing/`, `/guides/no-barcode/` and `/guides/vinyl-value/`. |
+| Social image | The index uses the featured article's artwork at `/guides/vinyl-grading/art.png`. |
 
 ## Which pressing do I have?
 
@@ -76,11 +76,32 @@ Searches included `how much is my vinyl record worth sold prices vs asking price
 | H1 | How much is my vinyl record worth? |
 | Description | Compare completed sales of the same vinyl pressing, check the disc and sleeve grades and see when to leave a high sale out of your estimate. |
 | H2s in order | How much did the last buyer pay? / Why bother looking at individual sales if I already have the median? / An example with hypothetical prices / How reliable is the estimate? / What does "from €13" mean? / Read next |
-| Links | `/guides/identify-a-pressing/` and, once published, `/guides/vinyl-grading/` |
+| Links | `/guides/identify-a-pressing/` and `/guides/vinyl-grading/` |
 | Social image | `/guides/vinyl-value/art.png` shows a vinyl record with two price tags and a euro symbol. |
 | App detail | `result-price.webp` shows a starting price of €13 across nine pressings. |
 
 For a record fair, ask "What did you find in a seller's notes that made you leave a sale out of a price comparison?"
+
+## What does VG+ mean on a vinyl record?
+
+English, 30 December 2026. Target `what does VG+ mean on a vinyl record`. A buyer looking at a listing wants to know whether the mark on the vinyl will make a noise and what might be wrong with the cover. The Search Console check above returned no page and query rows, so we have no traffic estimate.
+
+We searched for `vinyl grading chart VG+ vs VG record sleeve condition Discogs what does VG+ mean on vinyl record crackle`. [Discogs](https://support.discogs.com/hc/en-us/articles/360001566193-How-To-Grade-Items) describes the Goldmine grades. [Tim Neely in Goldmine](https://goldminemag.com/blogs/magazine/collecting-101-grading-your-records) explains how sellers inspect records. A buyer still has to work out how two grades in the same listing affect their choice.
+
+Collectors asked [how much surface noise other listeners put up with](https://www.reddit.com/r/vinyl/comments/1rt44q3/how_much_surface_noise_do_yall_tolerate/) and [whether a seller can judge a sealed record](https://www.reddit.com/r/vinyl/comments/1yjim5u/some_sellers_need_a_reminder/). The guide compares two examples of the same pressing. Moving the plus sign changes which copy a listener might choose. The quiet piano intro gives the buyer a specific question to ask the seller.
+
+Related searches include `VG plus vs VG vinyl`, `Very Good Plus`, `Discogs media and sleeve condition`, `record jacket grading`, `Goldmine vinyl grading chart` and `NM or M-`. Follow-up questions include `does VG vinyl skip` and `is a sealed record mint`. Leave prices and completed sales to the valuation guide.
+
+| Page element | Preview |
+| --- | --- |
+| URL | `/guides/vinyl-grading/` |
+| Title | What does VG+ mean on a vinyl record? \| Sleeve Price |
+| H1 | What does VG+ mean on a vinyl record? |
+| Description | Compare Discogs vinyl grades from Mint to Poor. Find out what VG+ and VG mean for the sound of a record and the condition of its sleeve. |
+| H2s in order | Would you buy a record described as Good? / How much difference does the plus sign make? / Which of these two copies would you buy? / Does a sealed record qualify as Mint? / What if I only want to see records graded VG+ or better? / Read next |
+| Links | `/guides/vinyl-grading/#grades` opens the table. Link to `/guides/vinyl-value/` and, once published, `/guides/record-fair/`. |
+| Social image | `/guides/vinyl-grading/art.png` shows a record partly out of its sleeve with a VG+ label. |
+| App detail | `discogs-settings.webp` shows the minimum media condition set to Any. Both badges and the footer link use `web_grading`. |
 
 ## Ideas for later guides
 

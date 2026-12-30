@@ -4,7 +4,7 @@ import sitemap from './src/integrations/sitemap.mjs';
 
 const guidePreview = process.env.GUIDE_PREVIEW?.trim() || '';
 // Add each filename without its extension after the maintainer approves that guide.
-const approvedGuideSlugs = ['identify-a-pressing', 'no-barcode', 'vinyl-value'];
+const approvedGuideSlugs = ['identify-a-pressing', 'no-barcode', 'vinyl-value', 'vinyl-grading'];
 
 export default defineConfig({
   site: 'https://sleeveprice.app',

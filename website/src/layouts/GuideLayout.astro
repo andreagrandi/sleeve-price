@@ -1,5 +1,6 @@
 ---
 import AppStoreButton from '../components/AppStoreButton.astro';
+import VinylGrades from '../components/VinylGrades.astro';
 import { guides, isGuidePreview, type Guide } from '../guides/guides';
 import BaseLayout from './BaseLayout.astro';
 
@@ -72,6 +73,7 @@ const schema = [
         </div>
         <img class="guide-art" src={article.art} alt="" width="1200" height="630" />
       </div>
+      {article.slug === 'vinyl-grading' && <VinylGrades />}
       <div class="guide-reading">
         <div class="guide-prose"><Content /></div>
         <aside class="guide-note">
