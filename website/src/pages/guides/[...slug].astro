@@ -1,0 +1,88 @@
+---
+import { guides, isGuidePreview } from '../../guides/guides';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import GuideLayout from '../../layouts/GuideLayout.astro';
+import '../../styles/guides.css';
+
+export function getStaticPaths() {
+  if (!guides.length) return [];
+  return [
+    { params: { slug: undefined } },
+    ...guides.map(({ slug }) => ({ params: { slug } })),
+  ];
+}
+
+const article = guides.find(({ slug }) => slug === Astro.params.slug);
+const featured = guides.find(({ slug }) => slug === 'vinyl-grading')
+  ?? guides.find(({ slug }) => slug === 'identify-a-pressing')
+  ?? guides[0];
+const rest = guides.filter((guide) => guide !== featured);
+
+const list = new Intl.ListFormat('en-GB');
+const topics = list.format(guides.map(({ category }) => category.toLowerCase()));
+const tasks = list.format(guides.map(({ task }) => task));
+const fullSet = ['identify-a-pressing', 'no-barcode', 'vinyl-value']
+  .every((slug) => guides.some((guide) => guide.slug === slug));
+const title = fullSet ? 'Vinyl record collecting guides' : `Collector guides to ${topics}`;
+const heading = fullSet ? 'Guides for vinyl collectors' : `Guides to ${topics}`;
+const intro = fullSet
+  ? 'Start with the record in your hands. Find it by catalogue number, compare pressings and check what similar copies sold for.'
+  : `Start with the record in your hands. Learn how to ${tasks}.`;
+const description = fullSet
+  ? 'Find a record without a barcode, tell similar pressings apart and use recent sales to estimate what your copy is worth.'
+  : `Learn how to ${tasks}. Follow a worked example with a record from your collection.`;
+---
+
+{article ? (
+  <GuideLayout article={article} />
+) : (
+  <BaseLayout
+    title={`${title} | Sleeve Price`}
+    description={description}
+    guide
+    noindex={isGuidePreview}
+    twitterCard="summary_large_image"
+    ogImage={{ src: featured.art, alt: featured.imageAlt }}
+  >
+    <div class="guide-wrap">
+      <div class="guide-shelf-heading">
+        <h1>{heading}</h1>
+        <p>{intro}</p>
+      </div>
+      <a class="guide-lead-story" href={featured.href}>
+        <img class:list={['guide-art', { 'guide-art-light': featured.slug === 'no-barcode' }]}
+          src={featured.art} alt="" width="1200" height="630" />
+        <div class="guide-lead-copy">
+          <div class="guide-meta"><span class="guide-tag">Featured guide</span>{featured.category}</div>
+          <h2>{featured.heading}</h2>
+          <p>{featured.summary}</p>
+          <span class="guide-read">Read the guide</span>
+        </div>
+      </a>
+      {rest.length > 0 && (
+        <section class="guide-section" aria-labelledby="more-guides-heading">
+          <div class="guide-section-head">
+            <h2 id="more-guides-heading">More guides</h2>
+          </div>
+          <div class="guide-tiles">
+            {rest.map((guide) => (
+              <a class="guide-tile" href={guide.href}>
+                <img class:list={['guide-art', { 'guide-art-light': guide.slug === 'no-barcode' }]}
+                  src={guide.art} alt="" width="1200" height="630" />
+                <div class="guide-tile-copy">
+                  <span class="guide-meta">{guide.category}</span>
+                  <h3>{guide.heading}</h3>
+                  <p>{guide.summary}</p>
+                  <span class="guide-read">Read guide</span>
+                </div>
+              </a>
+            ))}
+          </div>
+        </section>
+      )}
+      <p class="guide-bottom">
+        Looking for record markets, podcasts or reviews? <a href="/resources/">Browse resources</a>.
+      </p>
+    </div>
+  </BaseLayout>
+)}

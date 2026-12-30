@@ -2,11 +2,32 @@
 
 The site at https://sleeveprice.app. See the main README for how to run, build and deploy it.
 
+## Preview and approve an English guide
+
+Edit a [guide draft](src/guides/articles/) in Markdown. The fields at the top supply the opening answer, app tip and search preview. Compare the result with the [dated search briefs](guide-search.md).
+
+Run these commands from `website/` and open `/guides/` on the local server. To review a single draft alongside approved articles, replace `all` in both commands with its filename without `.md`. Rebuild after edits.
+
+```sh
+GUIDE_PREVIEW=all npm run build
+GUIDE_PREVIEW=all npm run preview -- --host 127.0.0.1
+```
+
+The preview writes to `.guide-preview/`. Its guide pages carry `noindex` and stay out of the sitemap. Keep this directory local. Cloudflare serves `dist/`.
+
+Add each approved article's filename without `.md` to `approvedGuideSlugs` in [astro.config.mjs](astro.config.mjs). Run `node --test` and `npm run build` without `GUIDE_PREVIEW`. The public build includes only approved articles. The first approval adds the index and menu links in both languages. The Italian link says "Guide in inglese". Check each article, its artwork and the sitemap in `dist/` before release.
+
 ## English and Italian pages
 
 The [homepage search notes](homepage-search.md) record the search results, Search Console checks and preview copy for `/` and `/it/`. After `npm run build`, check that each homepage in `dist/` links to itself as canonical and lists both languages as alternates.
 
-The [navigation paths](src/navigation.ts) pair each English page with its Italian version. Open each route directly on a phone and a desktop. Check that the header and footer keep the current language and that switching languages takes you to the same page. On the homepages, follow the link to the steps. Check the App Store badges against `APP_STORE_URL` in `src/config.ts`. Italian pages use [Apple's Italian badge](https://tools.applemediaservices.com/api/badges/download-on-the-app-store/black/it-it).
+The [navigation paths](src/navigation.ts) pair each English page with its Italian version. Open each route directly on a phone and a desktop. Check that the header and footer keep the current language and that switching languages takes you to the same page. On the homepages, follow the link to the steps. Italian pages use [Apple's Italian badge](https://tools.applemediaservices.com/api/badges/download-on-the-app-store/black/it-it).
+
+## App Store campaigns
+
+The badges and footer link use the campaign for the current page in [src/config.ts](src/config.ts). The homepages use `web_home_en` and `web_home_it`. Each guide and the index have their own campaign. The site passes no visitor identifiers to Apple.
+
+When adding a guide, map its path to a unique campaign name in `appStoreCampaigns`. All [campaign links](https://developer.apple.com/help/app-store-connect-analytics/acquisition/campaign-links/) share the provider token `pt=128697439` and `mt=8`. Only the campaign name in `ct` changes. Pages without a campaign use the plain `APP_STORE_URL`.
 
 The two 1200 by 630 pixel previews in `public/images/home-en.png` and `public/images/home-it.png` use the fictional Low Tide Radio sleeve from `public/images/screens/camera.webp`. The example price comes from `public/images/screens/result.webp`.
 
@@ -54,7 +75,7 @@ The homepage describes the iOS app and links to the App Store. Its [SoftwareAppl
 
 Before we added the Italian homepage on 30 December 2026, the local build had four sitemap entries. Home, About, Privacy and Resources each had one title, one H1, an English language tag, ordered headings, a distinct description and one absolute canonical URL. Open Graph and Twitter previews used the app icon and matching text. Only the homepage had JSON-LD. Its name, operating system, description and download link matched the page.
 
-To repeat the browser check, run `npm run preview` and open each page in a clean browser profile. Check the Network and Storage panels for third-party requests, scripts, cookies and stored data. The local check found none. With JavaScript off, open `/resources/` directly at 375 and 1440 pixels wide. Follow the logo to the homepage. On both pages, compare the badges and footer link with `APP_STORE_URL` in `src/config.ts`.
+To repeat the browser check, run `npm run preview` and open each page in a clean browser profile. Check the Network and Storage panels for third-party requests, scripts, cookies and stored data. The local check found none. With JavaScript off, open `/resources/` directly at 375 and 1440 pixels wide. Follow the logo to the homepage. On both pages, check the badges and footer link against [the campaign settings](#app-store-campaigns).
 
 After deployment, check the responses with GET.
 
@@ -84,7 +105,7 @@ Use the 28 complete days from 2 through 29 December 2026 as the baseline. Repeat
 1. In Search Console, open Performance for the website. Filter by one landing page at a time, then group its Queries by topic. For example, check record price searches on `/` and vinyl podcast searches on `/resources/`. Record impressions, clicks and click-through rate for each group. Divide total clicks by total impressions when impressions are positive. Some queries stay private, so keep the page totals too. Check the [generative AI report](https://developers.google.com/search/blog/2026/12/search-generative-ai-insights) separately when available. Its results overlap with search totals.
 2. In [Cloudflare AI Crawl Control](https://developers.cloudflare.com/ai-crawl-control/features/analyze-ai-traffic/), filter by host, crawler and path. Check Metrics for response codes and look for blocks or challenges. For the table above, use Cloudflare's GraphQL `httpRequestsAdaptiveGroups` with `requestSource: eyeball` and `verifiedBotCategory: Search Engine Crawler`. Group by user agent, hostname, path and edge response status. Keep verified requests separate from user-agent tests. Cloudflare may sample requests.
 3. Check Top referrers for AI referrals if the plan includes it. For community referrals, use available HTTP reports and filter by referring domain and landing page. Exclude bots and asset requests. Referrers can be missing, and several requests can come from one person. Keep these figures separate from search clicks.
-4. In App Store Connect Analytics, create a [campaign link](https://developer.apple.com/help/app-store-connect-analytics/acquisition/campaign-links/) for the site when available. Use a campaign name for the placement, never a visitor identifier. Keep the standard link in `src/config.ts` as the fallback. Without a campaign link, attribution is unavailable. Filter by campaign and record First-Time Downloads. Apple credits the most recent eligible link within 24 hours. Allow at least 24 hours for reporting. Apple hides metrics below five.
+4. In App Store Connect Analytics, filter by [campaign](#app-store-campaigns) and record First-Time Downloads. Apple credits the most recent eligible link within 24 hours. Allow at least 24 hours for reporting. A campaign needs at least five first-time downloads from distinct users to appear.
 
 Do not add rows together or divide downloads by crawler requests. These sources count different events and can overlap.
 

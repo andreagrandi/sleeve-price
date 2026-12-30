@@ -15,6 +15,9 @@ interface Props {
   locale?: Locale;
   languageAlternates?: Record<Locale, string>;
   twitterCard?: 'summary' | 'summary_large_image';
+  ogType?: 'website' | 'article';
+  guide?: boolean;
+  noindex?: boolean;
   ogImage?: {
     src: string;
     alt: string;
@@ -27,6 +30,9 @@ const {
   locale = 'en',
   languageAlternates,
   twitterCard = 'summary',
+  ogType = 'website',
+  guide = false,
+  noindex = false,
   ogImage = {
     src: '/images/app-icon.png',
     alt: locale === 'it'
@@ -49,11 +55,12 @@ const ogLocale = locale === 'it' ? 'it_IT' : 'en_US';
     <link rel="icon" type="image/png" href="/favicon.png" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     <link rel="canonical" href={canonicalUrl} />
+    {noindex && <meta name="robots" content="noindex, nofollow" />}
     {languageAlternates &&
       Object.entries(languageAlternates).map(([alternateLocale, alternatePath]) => (
         <link rel="alternate" hreflang={alternateLocale} href={new URL(alternatePath, Astro.site).toString()} />
       ))}
-    <meta property="og:type" content="website" />
+    <meta property="og:type" content={ogType} />
     <meta property="og:site_name" content="Sleeve Price" />
     <meta property="og:locale" content={ogLocale} />
     <meta property="og:title" content={title} />
@@ -67,9 +74,10 @@ const ogLocale = locale === 'it' ? 'it_IT' : 'en_US';
     <meta name="twitter:image" content={ogImageUrl} />
     <meta name="twitter:image:alt" content={ogImage.alt} />
     <title>{title}</title>
+    <slot name="head" />
   </head>
   <body class="flex min-h-screen flex-col bg-surface font-body text-on-surface antialiased">
-    <Header locale={locale} languageAlternates={languageAlternates} />
+    <Header locale={locale} languageAlternates={languageAlternates} guide={guide} />
     <main class="flex-1">
       <slot />
     </main>

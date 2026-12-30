@@ -1,5 +1,26 @@
-// The App Store link for Sleeve Price. While it is empty, the site shows "Coming soon" instead of the badge.
-export const APP_STORE_URL = 'https://apps.apple.com/app/id6848826272';
+const appStoreId = '6848826272';
+export const APP_STORE_URL = appStoreId ? `https://apps.apple.com/app/id${appStoreId}` : '';
+
+const appStoreProviderToken = '128697439';
+const appStoreCampaigns: Record<string, string> = {
+  '/': 'web_home_en',
+  '/it/': 'web_home_it',
+  '/guides/': 'web_guides',
+  '/guides/identify-a-pressing/': 'web_pressing',
+  '/guides/no-barcode/': 'web_no_barcode',
+  '/guides/vinyl-value/': 'web_value',
+};
+
+export function appStoreUrlForPage(pathname: string) {
+  const campaign = appStoreCampaigns[pathname];
+  if (!APP_STORE_URL || !campaign) return APP_STORE_URL;
+
+  const url = new URL(`https://apps.apple.com/app/apple-store/id${appStoreId}`);
+  url.searchParams.set('pt', appStoreProviderToken);
+  url.searchParams.set('ct', campaign);
+  url.searchParams.set('mt', '8');
+  return url.href;
+}
 
 export const SOURCE_CODE_URL = 'https://github.com/andreagrandi/sleeve-price';
 

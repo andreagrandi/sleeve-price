@@ -1,5 +1,5 @@
 ---
-import { APP_STORE_URL } from '../config';
+import { appStoreUrlForPage } from '../config';
 import type { Locale } from '../navigation';
 
 interface Props {
@@ -11,6 +11,7 @@ interface Props {
 }
 
 const { class: className = '', badgeClass = 'h-10', locale = 'en' } = Astro.props;
+const appStoreUrl = appStoreUrlForPage(Astro.url.pathname);
 const badgeSrc = locale === 'it' ? '/images/app-store-badge-it.svg' : '/images/app-store-badge.svg';
 const badgeAlt = locale === 'it' ? 'Scarica su App Store' : 'Download on the App Store';
 const fallbackLabel = locale === 'it' ? 'Disponibile a breve' : 'Coming soon';
@@ -18,8 +19,8 @@ const fallbackContext = locale === 'it' ? "sull'App Store" : 'to the App Store';
 ---
 
 {
-  APP_STORE_URL ? (
-    <a href={APP_STORE_URL} class="inline-flex shrink-0">
+  appStoreUrl ? (
+    <a href={appStoreUrl} class="inline-flex shrink-0">
       <img src={badgeSrc} alt={badgeAlt} class:list={['w-auto', badgeClass]} />
     </a>
   ) : (
