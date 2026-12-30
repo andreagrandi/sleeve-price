@@ -12,13 +12,23 @@ interface Props {
   title: string;
   description: string;
   canonicalPath?: string;
-  ogImage?: string;
+  ogImage?: {
+    src: string;
+    alt: string;
+  };
 }
 
-const { title, description, canonicalPath = Astro.url.pathname, ogImage = '/images/app-icon.png' } = Astro.props;
-const siteUrl = 'https://sleeveprice.app';
-const canonicalUrl = new URL(canonicalPath, siteUrl).toString();
-const ogImageUrl = new URL(ogImage, siteUrl).toString();
+const {
+  title,
+  description,
+  canonicalPath = Astro.url.pathname,
+  ogImage = {
+    src: '/images/app-icon.png',
+    alt: 'Sleeve Price app icon showing a vinyl record in a sunset sleeve beside a euro symbol',
+  },
+} = Astro.props;
+const canonicalUrl = new URL(canonicalPath, Astro.site).toString();
+const ogImageUrl = new URL(ogImage.src, Astro.site).toString();
 ---
 
 <!doctype html>
@@ -37,11 +47,12 @@ const ogImageUrl = new URL(ogImage, siteUrl).toString();
     <meta property="og:description" content={description} />
     <meta property="og:url" content={canonicalUrl} />
     <meta property="og:image" content={ogImageUrl} />
-    <meta property="og:image:alt" content="Sleeve Price app icon" />
+    <meta property="og:image:alt" content={ogImage.alt} />
     <meta name="twitter:card" content="summary" />
     <meta name="twitter:title" content={title} />
     <meta name="twitter:description" content={description} />
     <meta name="twitter:image" content={ogImageUrl} />
+    <meta name="twitter:image:alt" content={ogImage.alt} />
     <title>{title}</title>
   </head>
   <body class="flex min-h-screen flex-col bg-surface font-body text-on-surface antialiased">
