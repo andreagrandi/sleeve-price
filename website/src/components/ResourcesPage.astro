@@ -1,0 +1,177 @@
+---
+// A short, hand-picked list, not a directory. Check each site before describing it, and do not add record shops.
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { pagePaths, type Locale } from '../navigation';
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+const italian = locale === 'it';
+const inEnglish = italian ? 'In inglese' : 'English';
+const inItalian = italian ? 'In italiano' : 'Italian';
+
+const groups = [
+  {
+    id: 'podcasts',
+    title: italian ? 'Podcast' : 'Podcasts',
+    intro: italian
+      ? 'Da ascoltare mentre pulisci i dischi, li metti in ordine o sfogli i vinili al mercatino.'
+      : 'Something to listen to while you clean, sort or flip records.',
+    resources: [
+      {
+        name: 'The Vinyl Guide',
+        href: 'https://www.thevinylguide.com/',
+        note: inEnglish,
+        text: italian
+          ? 'Musicisti, produttori e collezionisti raccontano i loro dischi e le loro carriere. Tra le oltre 570 puntate puoi cercare un artista di cui hai già un disco sullo scaffale e ascoltare la sua storia direttamente dalla sua voce.'
+          : 'Interviews with musicians, producers and collectors about their records and careers. There are more than 570 episodes, so you can look for an artist you already have on your shelves and hear the story from them.',
+      },
+      {
+        name: 'We Buy Records',
+        href: 'https://podcasts.apple.com/us/podcast/we-buy-records/id1456163688',
+        note: inEnglish,
+        text: italian
+          ? "Paul Field e Tim Scullion gestiscono due negozi di dischi, uno in Serbia e l'altro nell'East Sussex. Parlano di collezionismo e a volte di vendita. Raccontano i loro viaggi a caccia di dischi, danno consigli sulla pulizia e recensiscono le nuove uscite in vinile."
+          : 'Paul Field and Tim Scullion both run record shops, one in Serbia and one in East Sussex. They talk about collecting and sometimes selling, with cleaning tips, reports from record-buying trips to different cities and reviews of new vinyl.',
+      },
+      {
+        name: "It's All About Vinyl",
+        href: 'https://podcasts.apple.com/us/podcast/its-all-about-vinyl/id1867167512',
+        note: inEnglish,
+        text: italian
+          ? "Mark Roland e Push, fondatori della rivista Electronic Sound, parlano di dischi e della cultura musicale. Si parte dai singoli a 12 pollici, dai formati dimenticati, dalle vecchie classifiche e dalle riviste musicali, ma spesso si finisce a parlare di tutt'altro."
+          : 'Mark Roland and Push, the founders of Electronic Sound magazine, talk about records and the culture around them. Expect 12-inch singles, forgotten formats, old charts and music magazines, and conversations that often wander off course.',
+      },
+      {
+        name: 'Adventures in Record Collecting',
+        href: 'https://www.recordcollectingpod.com/',
+        note: inEnglish,
+        text: italian
+          ? "Sunny Schomaker racconta un disco alla volta, dagli anni Cinquanta a oggi, e il piacere di rovistare tra i vinili nell'epoca dello streaming. Alterna recensioni, storia della musica e abitudini da collezionista. C'è anche un blog."
+          : 'Sunny Schomaker talks about one record at a time, from the 1950s to today, and about the pleasure of digging through crates instead of streaming. Episodes mix reviews, music history and collecting habits, and there is a blog too.',
+      },
+    ],
+  },
+  {
+    id: 'markets',
+    title: italian ? 'Mercatini e prezzi' : 'Markets and prices',
+    intro: italian
+      ? 'Dove cercare dischi nei mercatini e online, e a quanto si vendono quelli più rari.'
+      : 'Where to find records, in person and online, and what the rare ones sell for.',
+    resources: [
+      {
+        name: 'Vintagery',
+        href: 'https://vintagery.it/mercatini/raccolte/carta-e-vinile',
+        note: inItalian,
+        text: italian
+          ? "Da Pistoia, Vintagery raccoglie i mercatini dell'usato, le fiere di antiquariato e i negozi vintage di tutta Italia. Il link porta ai mercatini dove trovi dischi, libri e fumetti. Per ciascuno puoi controllare le date, gli orari e se l'ingresso è gratuito."
+          : 'A directory of flea markets, antique fairs and vintage shops in Italy, run from Pistoia, in Tuscany. This link opens the markets where you can find records, books and comics, with dates, opening hours and whether entry is free.',
+      },
+      {
+        name: italian ? 'Le app per chi colleziona vinili secondo Techprincess' : 'Techprincess: apps for vinyl collectors',
+        href: 'https://techprincess.it/vinili-migliori-app-scansionare-catalogare-dischi/',
+        note: inItalian,
+        text: italian
+          ? 'Marco Brunasso consiglia le app per comprare e catalogare dischi. La guida passa in rassegna Discogs, Vinted, eBay e MusicBuddy. Spiega quali foto chiedere, come valutare i venditori e come leggere le sigle che indicano lo stato di conservazione dei dischi.'
+          : 'A guide by Marco Brunasso to the apps he suggests for buying and cataloguing records. It covers Discogs, Vinted, eBay and MusicBuddy, with advice on asking for photos, checking sellers and learning the grading terms before you buy.',
+      },
+      {
+        name: 'Jazz Collector',
+        href: 'https://jazzcollector.com/',
+        note: inEnglish,
+        text: italian
+          ? 'Sul suo blog per collezionisti di vinili jazz, Al Perlman segue le aste di LP rari su eBay e ne racconta le condizioni e il prezzo di vendita. Trovi anche una guida ai prezzi di oltre 5.000 dischi, consigli per chi colleziona vinili e un podcast dedicato alla musica.'
+          : 'A blog for people who collect jazz on vinyl. Al Perlman follows rare LPs on eBay and writes about their condition and the price they sold for. There is also a price guide with more than 5,000 records, plus collecting tips and a podcast about the music itself.',
+      },
+    ],
+  },
+  {
+    id: 'reviews',
+    title: italian ? 'Recensioni e guide' : 'Reviews and guides',
+    intro: italian
+      ? 'Quale edizione cercare e come farla suonare al meglio.'
+      : 'Which pressing to look for, and how to get the best sound from it.',
+    resources: [
+      {
+        name: 'Vinyl Review',
+        href: 'https://vinylreview.co.uk/reviews/',
+        note: inEnglish,
+        text: italian
+          ? 'Phil recensisce solo gli album che possiede e che ha ascoltato almeno due volte. A ciascuno dà due voti, uno per la musica e uno per la qualità della stampa. Aggiunge note sul suono, le etichette e i numeri di catalogo. Ha recensito anche Sleeve Price.'
+          : 'Phil only reviews albums he owns and has played at least twice. Each one gets two scores, one for the music and one for the pressing, with notes on sound, labels and catalogue numbers. He has also reviewed Sleeve Price.',
+      },
+      {
+        name: 'The Vinyl Cut',
+        href: 'https://www.vinylcut.net/',
+        note: inEnglish,
+        text: italian
+          ? "Ned Lannamann segue le novità in vinile e recensisce soprattutto le ristampe. Le sue recensioni aiutano a capire se vale la pena comprare una nuova edizione di un classico. Sul sito c'è anche la sua selezione delle migliori ristampe del 2026."
+          : 'Vinyl news and in-depth reviews by Ned Lannamann, with a focus on reissues. It is a good place to check whether a new pressing of a classic album is worth buying, and it has a list of the best reissues of 2026.',
+      },
+      {
+        name: 'Sound Matters',
+        href: 'https://www.yoursoundmatters.com/',
+        note: inEnglish,
+        text: italian
+          ? 'Marc Henshall spiega come far suonare al meglio i dischi. Trovi guide per pulire e conservare i vinili, consigli per chi compra il primo giradischi e recensioni di impianti e accessori hi-fi.'
+          : 'Marc Henshall writes about getting the best sound from your records. You will find guides to cleaning and storing vinyl, advice for people buying their first turntable, and reviews of hi-fi gear and accessories.',
+      },
+    ],
+  },
+];
+---
+
+<BaseLayout
+  locale={locale}
+  languageAlternates={pagePaths.resources}
+  title={italian ? 'Podcast, mercatini e recensioni di vinili - Sleeve Price' : 'Vinyl podcasts, record markets and reviews - Sleeve Price'}
+  description={italian
+    ? 'Una selezione di podcast, mercatini, fiere, guide ai prezzi e siti di recensioni per chi colleziona dischi in vinile.'
+    : 'A short list of vinyl resources for record collectors: podcasts, flea markets and fairs, price guides and record review sites.'}
+>
+  <div class="mx-auto flex w-full max-w-4xl flex-col gap-gutter-xl px-gutter-md py-gutter-xl md:gap-section md:px-page-margin md:py-section">
+    <section class="flex flex-col gap-gutter-md md:gap-gutter-lg">
+      <span
+        class="inline-flex items-center self-start rounded-full border-2 border-deep-teal bg-tertiary px-gutter-md py-gutter-xs font-label text-label-sm text-on-tertiary"
+      >
+        {italian ? 'Risorse per chi colleziona vinili' : 'Vinyl resources'}
+      </span>
+      <h1 class="text-balance font-display text-display-lg-mobile text-on-surface md:text-display-lg">
+        {italian ? 'Podcast, mercatini e recensioni per chi colleziona dischi.' : 'Podcasts, markets and reviews for record collectors.'}
+      </h1>
+      <p class="text-pretty font-body text-body-md text-on-surface md:text-body-lg">
+        {italian
+          ? "Una selezione di siti e podcast per scoprire dischi, trovarli e scegliere l'edizione giusta. Nessuno paga per comparire in questa lista."
+          : 'A short list of places to hear about records, find them and choose the right pressing. Nobody pays to be here.'}
+      </p>
+    </section>
+
+    {
+      groups.map(({ id, title, intro, resources }) => (
+        <section class="flex flex-col gap-gutter-md md:gap-gutter-lg" aria-labelledby={`${id}-heading`}>
+          <div class="flex flex-col gap-gutter-xs">
+            <h2 id={`${id}-heading`} class="font-headline text-headline-lg-mobile text-on-surface md:text-headline-lg">
+              {title}
+            </h2>
+            <p class="font-body text-body-md text-on-surface">{intro}</p>
+          </div>
+          <ul class="grid grid-cols-1 gap-gutter-md md:grid-cols-2 md:gap-gutter-lg">
+            {resources.map(({ name, href, note, text }) => (
+              <li class="flex flex-col gap-gutter-sm rounded-lg border-2 border-deep-teal bg-surface-container p-gutter-md md:p-gutter-lg">
+                <h3 class="font-headline text-headline-sm text-on-surface">
+                  <a href={href} class="underline">
+                    {name}
+                  </a>
+                </h3>
+                <p class="text-pretty font-body text-body-md text-on-surface">{text}</p>
+                <p class="mt-auto font-mono text-mono-sm text-on-surface">{note}</p>
+              </li>
+            ))}
+          </ul>
+        </section>
+      ))
+    }
+  </div>
+</BaseLayout>
