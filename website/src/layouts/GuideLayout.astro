@@ -1,0 +1,105 @@
+---
+import AppStoreButton from '../components/AppStoreButton.astro';
+import { guides, isGuidePreview, type Guide } from '../guides/guides';
+import BaseLayout from './BaseLayout.astro';
+
+interface Props {
+  article: Guide;
+}
+
+const { article } = Astro.props;
+const { Content } = article;
+const related = article.related
+  .map((slug) => guides.find((guide) => guide.slug === slug && guide !== article))
+  .filter((guide) => guide !== undefined)
+  .slice(0, 2);
+
+const breadcrumbs = [
+  { name: 'Home', path: '/' },
+  { name: 'Guides', path: '/guides/' },
+  { name: article.topic, path: article.href },
+];
+const schema = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: breadcrumbs.map(({ name, path }, index) => ({
+      '@type': 'ListItem',
+      position: index + 1,
+      name,
+      item: new URL(path, Astro.site),
+    })),
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'Article',
+    headline: article.heading,
+    description: article.description,
+    image: new URL(article.art, Astro.site),
+    mainEntityOfPage: new URL(article.href, Astro.site),
+    articleSection: article.category,
+  },
+];
+---
+
+<BaseLayout
+  title={article.title}
+  description={article.description}
+  guide
+  noindex={isGuidePreview}
+  ogType="article"
+  twitterCard="summary_large_image"
+  ogImage={{ src: article.art, alt: article.imageAlt }}
+>
+  <script slot="head" type="application/ld+json" set:html={JSON.stringify(schema).replaceAll('<', '\\u003c')} />
+  <div class="guide-wrap">
+    <nav class="guide-breadcrumbs" aria-label="Breadcrumb">
+      {breadcrumbs.map(({ name, path }) => path === article.href ? (
+        <span aria-current="page">{name}</span>
+      ) : (
+        <><a href={path}>{name}</a><span aria-hidden="true">/</span></>
+      ))}
+    </nav>
+    <article>
+      <div class="guide-article-intro">
+        <div class="guide-intro-copy">
+          <div class="guide-meta">
+            <span class="guide-tag">{article.category}</span>
+            <span>{article.readingMinutes} min read</span>
+          </div>
+          <h1>{article.heading}</h1>
+          <p>{article.answer}</p>
+        </div>
+        <img class="guide-art" src={article.art} alt="" width="1200" height="630" />
+      </div>
+      <div class="guide-reading">
+        <div class="guide-prose"><Content /></div>
+        <aside class="guide-note">
+          <span class="guide-kicker">In Sleeve Price</span>
+          <h2>{article.tipHeading}</h2>
+          <p>{article.tip}</p>
+          <img class="guide-screenshot" src={article.screenshot} alt={article.screenshotAlt} />
+          <a class="guide-more" href="/">Explore Sleeve Price</a>
+          <AppStoreButton />
+        </aside>
+      </div>
+    </article>
+    <nav class="guide-related" aria-label="More guides">
+      <div class="guide-section-head">
+        {related.length > 0 && <h2>Read next</h2>}
+        <a class="guide-more" href="/guides/">All guides</a>
+      </div>
+      {related.length > 0 && (
+        <div class="guide-next">
+          {related.map((guide) => (
+            <a href={guide.href}>
+              <img src={guide.art} alt="" width="1200" height="630" />
+              <strong>{guide.heading}</strong>
+              <span class="guide-read" aria-hidden="true"></span>
+            </a>
+          ))}
+        </div>
+      )}
+    </nav>
+  </div>
+</BaseLayout>

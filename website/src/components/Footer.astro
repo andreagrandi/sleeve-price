@@ -1,5 +1,5 @@
 ---
-import { APP_STORE_URL, DISCOGS_DISCLAIMER, SOURCE_CODE_URL } from '../config';
+import { appStoreUrlForPage, DISCOGS_DISCLAIMER, SOURCE_CODE_URL } from '../config';
 import WaveDivider from './WaveDivider.astro';
 import { navigationLinks, type Locale } from '../navigation';
 
@@ -9,10 +9,11 @@ interface Props {
 
 const { locale = 'en' } = Astro.props;
 const year = new Date().getFullYear();
+const appStoreUrl = appStoreUrlForPage(Astro.url.pathname);
 const links = [
   ...navigationLinks(locale),
   { href: SOURCE_CODE_URL, label: locale === 'it' ? 'Codice sorgente' : 'Source code' },
-  ...(APP_STORE_URL ? [{ href: APP_STORE_URL, label: 'App Store' }] : []),
+  ...(appStoreUrl ? [{ href: appStoreUrl, label: 'App Store' }] : []),
 ];
 const attribution = locale === 'it' ? 'Dati forniti da' : 'Data provided by';
 ---

@@ -5,15 +5,18 @@ import { pagePaths, navigationLinks, type Locale } from '../navigation';
 interface Props {
   locale?: Locale;
   languageAlternates?: Record<Locale, string>;
+  guide?: boolean;
 }
 
-const { locale = 'en', languageAlternates } = Astro.props;
+const { locale = 'en', languageAlternates, guide = false } = Astro.props;
 const otherLocale = locale === 'it' ? 'en' : 'it';
 const path = Astro.url.pathname;
-const links = navigationLinks(locale);
+const links = guide
+  ? [{ href: '/', label: 'See the app' }, ...navigationLinks(locale)]
+  : navigationLinks(locale);
 ---
 
-<header class="w-full border-b-2 border-deep-teal bg-surface">
+<header class:list={['w-full border-b-2 border-deep-teal bg-surface', { 'guide-header': guide }]}>
   <div
     class="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-gutter-sm px-gutter-md py-gutter-md md:flex-nowrap md:gap-gutter-lg md:px-page-margin"
   >
@@ -27,7 +30,10 @@ const links = navigationLinks(locale);
           height="512"
           class="-m-1.5 h-11 w-11 md:-m-2 md:h-14 md:w-14"
         />
-        <span class="font-headline text-label-lg font-extrabold text-on-surface md:text-headline-sm">Sleeve Price</span>
+        <span class="font-headline text-label-lg font-extrabold text-on-surface md:text-headline-sm">
+          Sleeve Price
+          {guide && <small class="block font-label text-label-sm font-semibold">Vinyl price scanner for iPhone</small>}
+        </span>
       </a>
       {
         languageAlternates && (
