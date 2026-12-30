@@ -1,20 +1,26 @@
 ---
 import { APP_STORE_URL } from '../config';
+import type { Locale } from '../navigation';
 
 interface Props {
   // Sizing for the "Coming soon" label, shown while APP_STORE_URL is empty.
   class?: string;
   // Sizing for Apple's badge, shown once APP_STORE_URL is set.
   badgeClass?: string;
+  locale?: Locale;
 }
 
-const { class: className = '', badgeClass = 'h-10' } = Astro.props;
+const { class: className = '', badgeClass = 'h-10', locale = 'en' } = Astro.props;
+const badgeSrc = locale === 'it' ? '/images/app-store-badge-it.svg' : '/images/app-store-badge.svg';
+const badgeAlt = locale === 'it' ? 'Scarica su App Store' : 'Download on the App Store';
+const fallbackLabel = locale === 'it' ? 'Disponibile a breve' : 'Coming soon';
+const fallbackContext = locale === 'it' ? "sull'App Store" : 'to the App Store';
 ---
 
 {
   APP_STORE_URL ? (
     <a href={APP_STORE_URL} class="inline-flex shrink-0">
-      <img src="/images/app-store-badge.svg" alt="Download on the App Store" class:list={['w-auto', badgeClass]} />
+      <img src={badgeSrc} alt={badgeAlt} class:list={['w-auto', badgeClass]} />
     </a>
   ) : (
     <span
@@ -24,7 +30,7 @@ const { class: className = '', badgeClass = 'h-10' } = Astro.props;
         className,
       ]}
     >
-      Coming soon<span class="sr-only md:not-sr-only">&nbsp;to the App Store</span>
+      {fallbackLabel}<span class="sr-only md:not-sr-only">&nbsp;{fallbackContext}</span>
     </span>
   )
 }

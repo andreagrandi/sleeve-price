@@ -1,15 +1,24 @@
 ---
 import { APP_STORE_URL, SOURCE_CODE_URL } from '../config';
 import WaveDivider from './WaveDivider.astro';
+import { navigationLinks, type Locale } from '../navigation';
 
+interface Props {
+  locale?: Locale;
+}
+
+const { locale = 'en' } = Astro.props;
 const year = new Date().getFullYear();
 const links = [
-  { href: '/about/', label: 'About' },
-  { href: '/resources/', label: 'Resources' },
-  { href: '/privacy/', label: 'Privacy' },
-  { href: SOURCE_CODE_URL, label: 'Source code' },
+  ...navigationLinks(locale),
+  { href: SOURCE_CODE_URL, label: locale === 'it' ? 'Codice sorgente' : 'Source code' },
   ...(APP_STORE_URL ? [{ href: APP_STORE_URL, label: 'App Store' }] : []),
 ];
+const attribution = locale === 'it' ? 'Dati forniti da' : 'Data provided by';
+const disclaimer =
+  locale === 'it'
+    ? "Sleeve Price usa l'API di Discogs. Discogs non è affiliata a Sleeve Price e non sponsorizza né approva l'app."
+    : 'Sleeve Price uses the Discogs API but is not affiliated with, sponsored or endorsed by Discogs.';
 ---
 
 <WaveDivider />
@@ -21,21 +30,21 @@ const links = [
       <div class="flex flex-col gap-gutter-xs">
         <span class="font-headline text-headline-sm text-on-surface-dark">Sleeve Price</span>
         <span class="font-body text-label-sm text-on-surface-dark">
-          Data provided by <a href="https://www.discogs.com" class="underline">Discogs</a> · © {year} Sleeve Price
+          {attribution} <a href="https://www.discogs.com" class="underline">Discogs</a> · © {year} Sleeve Price
         </span>
       </div>
-      <nav aria-label="Footer" class="flex flex-wrap items-center gap-x-gutter-lg gap-y-gutter-sm">
+      <nav aria-label={locale === 'it' ? 'Piè di pagina' : 'Footer'} class="flex flex-wrap items-center gap-x-gutter-lg gap-y-gutter-sm">
         {
           links.map(({ href, label }) => (
             <a href={href} class="font-label text-label-lg text-on-surface-dark hover:underline">
-              {label}
+              {label}{locale === 'it' && href !== APP_STORE_URL && ' in inglese'}
             </a>
           ))
         }
       </nav>
     </div>
     <p class="font-body text-label-sm text-on-surface-dark opacity-80">
-      Sleeve Price uses the Discogs API but is not affiliated with, sponsored or endorsed by Discogs.
+      {disclaimer}
     </p>
   </div>
 </footer>

@@ -2,6 +2,14 @@
 
 The site at https://sleeveprice.app. See the main README for how to run, build and deploy it.
 
+## English and Italian homepages
+
+The [homepage search notes](homepage-search.md) record the search results, Search Console checks and preview copy for `/` and `/it/`. After `npm run build`, check that each homepage in `dist/` links to itself as canonical and lists both languages as alternates.
+
+Open each route directly on a phone and a desktop. Follow the link to the steps, switch languages and check the App Store badges against `APP_STORE_URL` in `src/config.ts`. The Italian page uses [Apple's Italian badge](https://tools.applemediaservices.com/api/badges/download-on-the-app-store/black/it-it). About, Resources and Privacy have English pages only.
+
+The two 1200 by 630 pixel previews in `public/images/home-en.png` and `public/images/home-it.png` use the fictional Low Tide Radio sleeve from `public/images/screens/camera.webp`. The example price comes from `public/images/screens/result.webp`.
+
 ## Search and crawler access
 
 On 30 December 2026, before the redirect, a public GET returned 200 for `/`, `/about/`, `/privacy/` and `/resources/` on `https://sleeveprice.app`. The same check returned 200 for `https://www.sleeveprice.app/resources/?ref=check`. Both `/sitemap.xml` and `/sitemap-index.xml` returned 404.
@@ -44,7 +52,7 @@ Run `npm ci`, `node --test` and `npm run build` here. Compare the entries in `di
 
 The homepage describes the iOS app and links to the App Store. Its [SoftwareApplication markup](https://developers.google.com/search/docs/appearance/structured-data/software-app) omits ratings, reviews and offers because the page shows none. The price on the result screen belongs to a record.
 
-On 30 December 2026 the local build had four sitemap entries. Home, About, Privacy and Resources each had one title, one H1, an English language tag, ordered headings, a distinct description and one absolute canonical URL. Open Graph and Twitter previews used the app icon and matching text. Only the homepage had JSON-LD. Its name, operating system, description and download link matched the page.
+Before we added the Italian homepage on 30 December 2026, the local build had four sitemap entries. Home, About, Privacy and Resources each had one title, one H1, an English language tag, ordered headings, a distinct description and one absolute canonical URL. Open Graph and Twitter previews used the app icon and matching text. Only the homepage had JSON-LD. Its name, operating system, description and download link matched the page.
 
 To repeat the browser check, run `npm run preview` and open each page in a clean browser profile. Check the Network and Storage panels for third-party requests, scripts, cookies and stored data. The local check found none. With JavaScript off, open `/resources/` directly at 375 and 1440 pixels wide. Follow the logo to the homepage. On both pages, compare the badges and footer link with `APP_STORE_URL` in `src/config.ts`.
 
