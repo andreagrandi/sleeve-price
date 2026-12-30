@@ -11,7 +11,8 @@ import { querySelector, querySelectorAll } from "ultrahtml/selector";
 const websiteRoot = resolve(fileURLToPath(new URL("../..", import.meta.url)));
 const siteUrl = "https://sleeveprice.app";
 const approvedSlug = "identify-a-pressing";
-const pendingSlugs = ["no-barcode", "vinyl-value"];
+const gradingSlug = "vinyl-grading";
+const pendingSlugs = ["no-barcode", "vinyl-value", gradingSlug];
 const buildOutputs = new Map();
 
 async function buildSite({ approval, preview } = {}) {
@@ -110,12 +111,15 @@ test("publishes only the approved guide and exposes it in navigation and sitemap
 
 test("keeps a private preview noindex and out of the sitemap", async () => {
   const directory = buildOutputs.get("preview");
-  const preview = await readOutput(directory, "guides/vinyl-value/index.html");
   const sitemap = await readOutput(directory, "sitemap.xml");
 
-  assert.ok(preview);
-  assert.match(preview, /<meta[^>]+name=["']robots["'][^>]+content=["'][^"']*noindex[^"']*["']/i);
-  assert.equal(sitemap.includes("/guides/vinyl-value/"), false);
+  for (const slug of pendingSlugs) {
+    const preview = await readOutput(directory, `guides/${slug}/index.html`);
+    assert.ok(preview, slug);
+    const robots = querySelector(parse(preview), 'meta[name="robots"]');
+    assert.match(robots.attributes.content, /\bnoindex\b/);
+    assert.equal(sitemap.includes(`/guides/${slug}/`), false, slug);
+  }
 });
 
 test("all App Store badges and footer links use the campaign for their page", async () => {
@@ -129,6 +133,7 @@ test("all App Store badges and footer links use the campaign for their page", as
     ["approved", "guides/identify-a-pressing/", 3, "web_pressing"],
     ["preview", "guides/no-barcode/", 3, "web_no_barcode"],
     ["preview", "guides/vinyl-value/", 3, "web_value"],
+    ["preview", `guides/${gradingSlug}/`, 3, "web_grading"],
   ]) {
     const document = parse(await readOutput(buildOutputs.get(build), `${path}index.html`));
     const links = querySelectorAll(document, "a")
@@ -140,6 +145,10 @@ test("all App Store badges and footer links use the campaign for their page", as
     assert.deepEqual(links, Array(count).fill(expected), `${build} /${path}`);
   }
 });
+
+function text(node) {
+  return node?.children?.map((child) => child.value ?? text(child)).join("") ?? "";
+}
 
 test("renders article metadata and structured content for the approved guide", async () => {
   const directory = buildOutputs.get("approved");
@@ -155,7 +164,6 @@ test("renders article metadata and structured content for the approved guide", a
   const meta = (name, value) => querySelectorAll(document, "meta").find(
     (node) => node.attributes?.[name] === value,
   )?.attributes?.content;
-  const text = (node) => node?.children?.map((child) => child.value ?? text(child)).join("") ?? "";
   const jsonLd = querySelectorAll(document, 'script[type="application/ld+json"]').map(text).join(" ");
 
   assert.equal(text(titleNode), "How to identify a vinyl pressing | Sleeve Price");
@@ -184,4 +192,33 @@ test("renders article metadata and structured content for the approved guide", a
   assert.equal(indexCanonical?.attributes?.href, `${siteUrl}/guides/`);
   assert.equal(querySelectorAll(indexDocument, "h1").length, 1);
   assert.doesNotMatch(indexJsonLd, /Article/);
+});
+
+test("compares record, sound and sleeve grades between the opening answer and the article", async () => {
+  const directory = buildOutputs.get("preview");
+  const html = await readOutput(directory, `guides/${gradingSlug}/index.html`);
+  assert.ok(html);
+
+  const document = parse(html);
+  const intro = querySelector(document, ".guide-article-intro");
+  const grades = querySelector(document, "#grades");
+  const reading = querySelector(document, ".guide-reading");
+  assert.match(text(intro), /Media: VG\+, Sleeve: VG/);
+  assert.match(text(reading), /Media: VG, Sleeve: VG\+/);
+  assert.ok(intro.loc[0].start < grades.loc[0].start);
+  assert.ok(grades.loc[0].start < reading.loc[0].start);
+
+  const table = querySelector(grades, "table");
+  assert.ok(text(querySelector(table, "caption")).trim());
+  assert.match(querySelector(table, "a").attributes.href, /support\.discogs\.com\/hc\/en-us\/articles\/360001566193/);
+  const columns = querySelectorAll(table, 'th[scope="col"]').map(text);
+  assert.equal(columns.length, 4);
+  assert.match(columns.join(" "), /grade.*record.*listen.*sleeve/i);
+  assert.deepEqual(querySelectorAll(table, 'th[scope="row"] .guide-grade-name').map(text), [
+    "M, Mint", "NM or M-, Near Mint", "VG+, Very Good Plus", "VG, Very Good",
+    "G+ or G, Good Plus or Good", "F or P, Fair or Poor",
+  ]);
+  for (const row of querySelectorAll(table, "tbody tr")) {
+    assert.equal(querySelectorAll(row, "td").length, 3);
+  }
 });
