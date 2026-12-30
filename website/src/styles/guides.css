@@ -173,18 +173,12 @@
 
 .guide-grade-copy { display: block; }
 
-.guide-grade-example {
-  display: inline-flex;
-  margin-top: 0.625rem;
-  border: 1px solid currentColor;
-  border-radius: var(--radius-full);
-  padding: 0.2rem 0.55rem;
-  font: 600 var(--text-label-sm)/1.3 var(--font-body);
-}
-
-.guide-grade--vg-plus { background: var(--color-cream); }
-.guide-grade--vg { background: #fff1d2; }
-.guide-grade--highlight .guide-grade-example { background: var(--color-surface); }
+.guide-grade--mint { --grade-color: #9ee3b8; }
+.guide-grade--near-mint { --grade-color: #d4edaf; }
+.guide-grade--vg-plus { --grade-color: #fff0a8; }
+.guide-grade--vg { --grade-color: var(--color-cream); }
+.guide-grade--good { --grade-color: #ffc29c; }
+.guide-grade--fair { --grade-color: #ffadad; }
 
 .guide-note, .guide-lead-story, .guide-tile, .guide-next a {
   background: var(--color-surface-container);
@@ -262,6 +256,7 @@
   }
   .guide-grades tbody { display: grid; gap: 0.75rem; }
   .guide-grades tr {
+    background: var(--grade-color);
     border: var(--rule);
     border-radius: var(--radius-lg);
     padding: 0.875rem;
@@ -283,6 +278,9 @@
 }
 
 @media (min-width: 48rem) {
+  .guide-grades tbody tr > * { background: var(--grade-color); }
+  .guide-grades tbody tr:last-child th { border-bottom-left-radius: var(--radius-md); }
+  .guide-grades tbody tr:last-child td:last-child { border-bottom-right-radius: var(--radius-md); }
   .guide-article-intro { grid-template-columns: 1.48fr 1fr; }
   .guide-reading { grid-template-columns: minmax(0, 690px) minmax(17rem, 1fr); gap: clamp(2rem, 5vw, 4.75rem); }
   .guide-lead-story { grid-template-columns: 0.92fr 1.08fr; }
