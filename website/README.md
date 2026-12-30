@@ -2,6 +2,84 @@
 
 The site at https://sleeveprice.app. See the main README for how to run, build and deploy it.
 
+## Search and crawler access
+
+On 30 December 2026, before the redirect, a public GET returned 200 for `/`, `/about/`, `/privacy/` and `/resources/` on `https://sleeveprice.app`. The same check returned 200 for `https://www.sleeveprice.app/resources/?ref=check`. Both `/sitemap.xml` and `/sitemap-index.xml` returned 404.
+
+Both hosts returned 200 for `/robots.txt`. Cloudflare confirmed that it served the Content Signals Policy as comments only. We saw no `User-agent`, `Disallow`, `Content-Signal` or `Sitemap` directives. The [Cloudflare policy](https://developers.cloudflare.com/bots/additional-configurations/managed-robots-txt/) by itself sets no preferences. When Cloudflare generates managed rules, it prepends them to an existing file that returns 200. Our file adds only the sitemap location. Leave training preferences and edge blocks in place.
+
+Cloudflare classified the following requests as search engine crawlers from 2 through 29 December 2026, in UTC. These are HTTP status codes. Unknown means the report showed no matching evidence.
+
+| Crawler | sleeveprice.app | www.sleeveprice.app |
+| --- | --- | --- |
+| Googlebot | 200 on `/` and `/robots.txt` | 200 on `/`, `/privacy/` and `/robots.txt` |
+| Bingbot | 200 on `/` and `/robots.txt` | Unknown |
+| OAI-SearchBot | 200 on `/robots.txt`. Page access unknown. | 200 on `/robots.txt`. Page access unknown. |
+
+Separate tests on 30 December sent the user-agent strings `Googlebot`, `bingbot` and `OAI-SearchBot` from a local machine. All three got 200 for `/robots.txt`, `/` and `/resources/` on the main host. These simulations do not prove that the crawlers fetched or indexed those pages.
+
+[Google's search guidance](https://developers.google.com/search/docs/fundamentals/ai-optimization-guide) calls for crawlable links, indexable pages and content eligible for snippets. [OpenAI distinguishes three uses](https://developers.openai.com/api/docs/bots). OAI-SearchBot serves search, ChatGPT-User fetches pages on a user's request and GPTBot collects training data. A fetch alone tells us nothing about a visit or a download.
+
+### Redirect www
+
+Keep both custom domains in `wrangler.jsonc`. Cloudflare's [static asset redirects](https://developers.cloudflare.com/workers/static-assets/redirects/) cannot match a hostname. A [Single Redirect](https://developers.cloudflare.com/rules/url-forwarding/single-redirects/create-api/) on the `sleeveprice.app` zone handles www before the request reaches the site. The site build does not install or update this rule.
+
+On 30 December 2026 we installed [the www rule](cloudflare/www-redirect.json) in the `http_request_dynamic_redirect` phase. A GET for `https://www.sleeveprice.app/resources/?ref=check` returned a single 301 to `https://sleeveprice.app/resources/?ref=check`, then 200. The same check preserved encoded spaces and repeated query parameters. Compare the live rule with the file from this directory using the Cloudflare CLI.
+
+```sh
+cf rulesets entrypoint get http_request_dynamic_redirect --zone sleeveprice.app
+cf bot-management get --zone sleeveprice.app
+```
+
+If you need to restore the rule, first check whether the phase already has a ruleset. Update an existing rule in place or append the rule to that ruleset. Only create a ruleset if the phase has none. Use `--validate-only` to check the request before applying it.
+
+```sh
+cf rulesets create --zone sleeveprice.app --kind zone --phase http_request_dynamic_redirect \
+  --name "Single Redirects" --rules "$(jq -cs '.' cloudflare/www-redirect.json)" --validate-only
+```
+
+### Check a deployment
+
+Run `npm ci`, `node --test` and `npm run build` here. Compare the entries in `dist/sitemap.xml` with the absolute canonical links in the published HTML. Each public, indexable page should appear once. Keep drafts out of the published routes. Mark any public preview with `<meta name="robots" content="noindex">`.
+
+The homepage describes the iOS app and links to the App Store. Its [SoftwareApplication markup](https://developers.google.com/search/docs/appearance/structured-data/software-app) omits ratings, reviews and offers because the page shows none. The price on the result screen belongs to a record.
+
+On 30 December 2026 the local build had four sitemap entries. Home, About, Privacy and Resources each had one title, one H1, an English language tag, ordered headings, a distinct description and one absolute canonical URL. Open Graph and Twitter previews used the app icon and matching text. Only the homepage had JSON-LD. Its name, operating system, description and download link matched the page.
+
+To repeat the browser check, run `npm run preview` and open each page in a clean browser profile. Check the Network and Storage panels for third-party requests, scripts, cookies and stored data. The local check found none. With JavaScript off, open `/resources/` directly at 375 and 1440 pixels wide. Follow the logo to the homepage. On both pages, compare the badges and footer link with `APP_STORE_URL` in `src/config.ts`.
+
+After deployment, check the responses with GET.
+
+```sh
+curl -sS https://sleeveprice.app/robots.txt
+curl -fsS https://sleeveprice.app/sitemap.xml
+curl -sS -L --max-redirs 1 -D - -o /dev/null 'https://www.sleeveprice.app/resources/?ref=check'
+```
+
+Check that any existing restrictions remain and that the sitemap directive points to the XML that returned 200. Record the date and final live sitemap URL before submitting it in Search Console. Access and submission are a separate follow-up. Expect one permanent redirect to `https://sleeveprice.app/resources/?ref=check`, then 200.
+
+## Measure visits and downloads
+
+The [privacy policy](https://sleeveprice.app/privacy/) rules out site analytics scripts, cookies and tracking pixels. Use the existing provider reports on demand. They cannot tell us whether someone scanned a record, found a price or opened Discogs in the app.
+
+Use the 28 complete days from 2 through 29 December 2026 as the baseline. Repeat on 27 January 2027 for 30 December 2026 through 26 January 2027. Record each provider's time zone, reporting delays and the actual deployment date. If the change ships mid-period, also compare the first 28 complete days after deployment. Keep unavailable or suppressed values distinct from zero.
+
+| Sample measure | 2 to 29 December | 30 December to 26 January |
+| --- | --- | --- |
+| Crawler requests by bot, path and status | See access table above. Counts omitted. | Unavailable |
+| Google search impressions, clicks and click-through rate by landing page and query | Unavailable | Unavailable |
+| Google generative AI impressions, clicks and click-through rate | Unavailable | Unavailable |
+| AI referrals by referring site and landing page | Unavailable | Unavailable |
+| Community referrals by referring site and landing page | Unavailable | Unavailable |
+| First-time downloads attributed to the site campaign | Unavailable | Unavailable |
+
+1. In Search Console, open Performance for the website. Filter by one landing page at a time, then group its Queries by topic. For example, check record price searches on `/` and vinyl podcast searches on `/resources/`. Record impressions, clicks and click-through rate for each group. Divide total clicks by total impressions when impressions are positive. Some queries stay private, so keep the page totals too. Check the [generative AI report](https://developers.google.com/search/blog/2026/12/search-generative-ai-insights) separately when available. Its results overlap with search totals.
+2. In [Cloudflare AI Crawl Control](https://developers.cloudflare.com/ai-crawl-control/features/analyze-ai-traffic/), filter by host, crawler and path. Check Metrics for response codes and look for blocks or challenges. For the table above, use Cloudflare's GraphQL `httpRequestsAdaptiveGroups` with `requestSource: eyeball` and `verifiedBotCategory: Search Engine Crawler`. Group by user agent, hostname, path and edge response status. Keep verified requests separate from user-agent tests. Cloudflare may sample requests.
+3. Check Top referrers for AI referrals if the plan includes it. For community referrals, use available HTTP reports and filter by referring domain and landing page. Exclude bots and asset requests. Referrers can be missing, and several requests can come from one person. Keep these figures separate from search clicks.
+4. In App Store Connect Analytics, create a [campaign link](https://developer.apple.com/help/app-store-connect-analytics/acquisition/campaign-links/) for the site when available. Use a campaign name for the placement, never a visitor identifier. Keep the standard link in `src/config.ts` as the fallback. Without a campaign link, attribution is unavailable. Filter by campaign and record First-Time Downloads. Apple credits the most recent eligible link within 24 hours. Allow at least 24 hours for reporting. Apple hides metrics below five.
+
+Do not add rows together or divide downloads by crawler requests. These sources count different events and can overlap.
+
 ## App screenshots
 
 The landing page uses app screens from `public/images/screens/` and close-up crops for the feature callouts from `public/images/details/`. All of them are WebP files made from the PNGs in `screenshots/` at the root of the repository. They show only the fictional album "The Velvet Hours - Low Tide Radio", never real records.

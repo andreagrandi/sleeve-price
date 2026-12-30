@@ -5,6 +5,18 @@ import AppStoreButton from '../components/AppStoreButton.astro';
 import WaveDivider from '../components/WaveDivider.astro';
 import { APP_STORE_URL } from '../config';
 
+const homeDescription =
+  'Take a photo of a record sleeve or its barcode with your iPhone to see the lowest listed price on Discogs and every vinyl pressing with its own price.';
+
+const softwareApplication = {
+  '@context': 'https://schema.org',
+  '@type': 'SoftwareApplication',
+  name: 'Sleeve Price',
+  operatingSystem: 'iOS',
+  description: homeDescription,
+  downloadUrl: APP_STORE_URL || undefined,
+};
+
 const steps = [
   {
     title: 'Scan the sleeve or the barcode.',
@@ -97,10 +109,9 @@ const features = [
 ];
 ---
 
-<BaseLayout
-  title="Sleeve Price: scan a sleeve, check the price"
-  description="Take a photo of a record sleeve or its barcode with your iPhone to see the lowest listed price on Discogs and every vinyl pressing."
->
+<BaseLayout title="Sleeve Price: scan a sleeve, check the price" description={homeDescription}>
+  <script type="application/ld+json" set:html={JSON.stringify(softwareApplication)} />
+
   <section class="mx-auto max-w-6xl px-gutter-md py-gutter-xl md:px-page-margin md:py-section">
     <div class="grid grid-cols-1 items-center gap-gutter-xl lg:grid-cols-12">
       <div class="flex flex-col items-start gap-gutter-md md:gap-gutter-lg lg:col-span-6">
@@ -113,8 +124,7 @@ const features = [
           Scan a sleeve. Check the price.
         </h1>
         <p class="max-w-prose font-body text-body-md text-pretty text-on-surface md:text-body-lg">
-          Take a photo of a record sleeve or its barcode with your iPhone to see the lowest listed price on Discogs and
-          every vinyl pressing with its own price.
+          {homeDescription}
         </p>
         <AppStoreButton class="px-gutter-lg py-gutter-md text-label-lg" badgeClass="h-12" />
       </div>
@@ -174,7 +184,9 @@ const features = [
 
   <section
     class="mx-auto flex max-w-6xl flex-col gap-gutter-xl px-gutter-md py-gutter-xl md:gap-section md:px-page-margin md:py-section"
+    aria-labelledby="features-heading"
   >
+    <h2 id="features-heading" class="sr-only">Features</h2>
     {
       features.map(({ title, text, screen, detail }, index) => (
         <div class="grid grid-cols-1 items-center gap-gutter-lg lg:grid-cols-12 lg:gap-gutter-xl">
