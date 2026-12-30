@@ -12,7 +12,6 @@ import type { Locale } from '../navigation';
 interface Props {
   title: string;
   description: string;
-  canonicalPath?: string;
   locale?: Locale;
   languageAlternates?: Record<Locale, string>;
   twitterCard?: 'summary' | 'summary_large_image';
@@ -25,16 +24,17 @@ interface Props {
 const {
   title,
   description,
-  canonicalPath = Astro.url.pathname,
   locale = 'en',
   languageAlternates,
   twitterCard = 'summary',
   ogImage = {
     src: '/images/app-icon.png',
-    alt: 'Sleeve Price app icon showing a vinyl record in a sunset sleeve beside a euro symbol',
+    alt: locale === 'it'
+      ? "L'icona di Sleeve Price mostra un vinile, un tramonto sulla copertina e il simbolo dell'euro"
+      : 'Sleeve Price app icon showing a vinyl record in a sunset sleeve beside a euro symbol',
   },
 } = Astro.props;
-const canonicalUrl = new URL(canonicalPath, Astro.site).toString();
+const canonicalUrl = new URL(languageAlternates?.[locale] ?? Astro.url.pathname, Astro.site).toString();
 const ogImageUrl = new URL(ogImage.src, Astro.site).toString();
 const ogLocale = locale === 'it' ? 'it_IT' : 'en_US';
 ---

@@ -1,6 +1,6 @@
 ---
 import AppStoreButton from './AppStoreButton.astro';
-import { homePaths, navigationLinks, type Locale } from '../navigation';
+import { pagePaths, navigationLinks, type Locale } from '../navigation';
 
 interface Props {
   locale?: Locale;
@@ -18,7 +18,7 @@ const links = navigationLinks(locale);
     class="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-gutter-sm px-gutter-md py-gutter-md md:flex-nowrap md:gap-gutter-lg md:px-page-margin"
   >
     <div class="flex w-full shrink-0 items-center justify-between gap-gutter-md md:w-auto">
-      <a href={homePaths[locale]} class="flex items-center gap-gutter-sm">
+      <a href={pagePaths.home[locale]} class="flex items-center gap-gutter-sm">
         <!-- The artwork fills about three quarters of the icon, so the image is drawn larger than its slot and pulled in with negative margins. -->
         <img
           src="/images/app-icon.png"
@@ -51,14 +51,13 @@ const links = navigationLinks(locale);
         links.map(({ href, label }) => (
           <a
             href={href}
-            hreflang="en"
             aria-current={path === href ? 'page' : undefined}
             class:list={[
               'font-label text-label-sm text-on-surface md:text-label-lg',
               path === href ? 'underline' : 'hover:underline',
             ]}
           >
-            {label}{locale === 'it' && <span class="text-xs"> EN</span>}
+            {label}
           </a>
         ))
       }

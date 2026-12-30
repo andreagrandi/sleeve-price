@@ -2,11 +2,11 @@
 
 The site at https://sleeveprice.app. See the main README for how to run, build and deploy it.
 
-## English and Italian homepages
+## English and Italian pages
 
 The [homepage search notes](homepage-search.md) record the search results, Search Console checks and preview copy for `/` and `/it/`. After `npm run build`, check that each homepage in `dist/` links to itself as canonical and lists both languages as alternates.
 
-Open each route directly on a phone and a desktop. Follow the link to the steps, switch languages and check the App Store badges against `APP_STORE_URL` in `src/config.ts`. The Italian page uses [Apple's Italian badge](https://tools.applemediaservices.com/api/badges/download-on-the-app-store/black/it-it). About, Resources and Privacy have English pages only.
+The [navigation paths](src/navigation.ts) pair each English page with its Italian version. Open each route directly on a phone and a desktop. Check that the header and footer keep the current language and that switching languages takes you to the same page. On the homepages, follow the link to the steps. Check the App Store badges against `APP_STORE_URL` in `src/config.ts`. Italian pages use [Apple's Italian badge](https://tools.applemediaservices.com/api/badges/download-on-the-app-store/black/it-it).
 
 The two 1200 by 630 pixel previews in `public/images/home-en.png` and `public/images/home-it.png` use the fictional Low Tide Radio sleeve from `public/images/screens/camera.webp`. The example price comes from `public/images/screens/result.webp`.
 

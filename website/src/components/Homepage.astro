@@ -4,7 +4,7 @@ import AppStoreButton from './AppStoreButton.astro';
 import WaveDivider from './WaveDivider.astro';
 import { APP_STORE_URL } from '../config';
 import { homepageCopy, homepageFeatures } from '../homepage';
-import { homePaths, type Locale } from '../navigation';
+import { pagePaths, type Locale } from '../navigation';
 
 interface Props {
   locale: Locale;
@@ -27,9 +27,8 @@ const softwareApplication = {
 <BaseLayout
   title={copy.title}
   description={copy.description}
-  canonicalPath={homePaths[locale]}
   locale={locale}
-  languageAlternates={homePaths}
+  languageAlternates={pagePaths.home}
   twitterCard="summary_large_image"
   ogImage={copy.ogImage}
 >
@@ -165,7 +164,7 @@ const softwareApplication = {
       class="flex min-w-0 flex-col items-start justify-between gap-gutter-md rounded-lg border-2 border-deep-teal bg-surface-container p-gutter-lg md:flex-row md:items-center md:gap-gutter-lg md:p-gutter-xl"
     >
       <p class="font-body text-body-md text-on-surface md:text-body-lg">{copy.privacyText}</p>
-      <a href="/privacy/" hreflang="en" class="shrink-0 font-label text-label-lg text-on-surface underline">{copy.privacyLink}</a>
+      <a href={pagePaths.privacy[locale]} class="shrink-0 font-label text-label-lg text-on-surface underline">{copy.privacyLink}</a>
     </div>
   </section>
 

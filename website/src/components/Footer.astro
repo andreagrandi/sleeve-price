@@ -1,5 +1,5 @@
 ---
-import { APP_STORE_URL, SOURCE_CODE_URL } from '../config';
+import { APP_STORE_URL, DISCOGS_DISCLAIMER, SOURCE_CODE_URL } from '../config';
 import WaveDivider from './WaveDivider.astro';
 import { navigationLinks, type Locale } from '../navigation';
 
@@ -15,10 +15,6 @@ const links = [
   ...(APP_STORE_URL ? [{ href: APP_STORE_URL, label: 'App Store' }] : []),
 ];
 const attribution = locale === 'it' ? 'Dati forniti da' : 'Data provided by';
-const disclaimer =
-  locale === 'it'
-    ? "Sleeve Price usa l'API di Discogs. Discogs non è affiliata a Sleeve Price e non sponsorizza né approva l'app."
-    : 'Sleeve Price uses the Discogs API but is not affiliated with, sponsored or endorsed by Discogs.';
 ---
 
 <WaveDivider />
@@ -37,14 +33,14 @@ const disclaimer =
         {
           links.map(({ href, label }) => (
             <a href={href} class="font-label text-label-lg text-on-surface-dark hover:underline">
-              {label}{locale === 'it' && href !== APP_STORE_URL && ' in inglese'}
+              {label}
             </a>
           ))
         }
       </nav>
     </div>
     <p class="font-body text-label-sm text-on-surface-dark opacity-80">
-      {disclaimer}
+      {DISCOGS_DISCLAIMER[locale]}
     </p>
   </div>
 </footer>

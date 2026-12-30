@@ -58,7 +58,7 @@ export const homepageCopy = {
     ],
     featuresTitle: 'Funzioni',
     privacyText: "Puoi usare Sleeve Price senza un account. L'app non raccoglie statistiche di utilizzo e non traccia le tue attività.",
-    privacyLink: "Leggi l'informativa sulla privacy in inglese",
+    privacyLink: "Leggi l'informativa sulla privacy",
     downloadTitle: 'A caccia di vinili?',
     downloadText: 'Scarica Sleeve Price per iPhone prima del prossimo giro al mercatino.',
     ogImage: {
