@@ -85,7 +85,106 @@ curl -fsS https://sleeveprice.app/sitemap.xml
 curl -sS -L --max-redirs 1 -D - -o /dev/null 'https://www.sleeveprice.app/resources/?ref=check'
 ```
 
-Check that any existing restrictions remain and that the sitemap directive points to the XML that returned 200. Record the date and final live sitemap URL before submitting it in Search Console. Access and submission are a separate follow-up. Expect one permanent redirect to `https://sleeveprice.app/resources/?ref=check`, then 200.
+Check that any existing restrictions remain and that the sitemap directive points to the XML that returned 200. Expect one permanent redirect to `https://sleeveprice.app/resources/?ref=check`, then 200.
+
+On 30 December 2026, `https://sleeveprice.app/sitemap.xml` returned 200 with four pages. The live robots file advertised the same URL. Google fetched and processed the submitted sitemap that day. It reported four URLs, no errors and no warnings. Check the latest fetch in [Search Console Sitemaps](https://search.google.com/search-console/sitemaps?resource_id=sc-domain%3Asleeveprice.app).
+
+### Authorize Search Console access
+
+Sign in to Search Console and confirm ownership of the Domain property `sleeveprice.app`. Keep the desktop client and saved credentials outside the repositories. The report needs only `webmasters.readonly`.
+
+On macOS, install `gcloud`, `jq` and `uvx`. Open Google's [Personal mode setup](https://console.cloud.google.com/auth/overview/personal) with the account that owns the domain. Select a Personal project, choose `Desktop app` and tick `Use this client for an AI-powered agent`. Enable the Search Console API in that project. Only the account that created the [Personal app](https://support.google.com/cloud/answer/15544987?hl=en) can authorize it. The seven-day limit for test users does not apply.
+
+Before downloading, run `mkdir -m 700 -p "$HOME/.config/sleeve-price/search-console"` and `chmod 700 "$HOME/.config/sleeve-price/search-console"`. Download the Desktop client JSON to `$HOME/.config/sleeve-price/search-console/client.json`, then run this block once in a Mac shell. It saves the read-only credentials. Do not repeat this block for routine reports.
+
+```sh
+(
+  set -e
+  set -o pipefail
+  export CLOUDSDK_CONFIG="$HOME/.config/sleeve-price/search-console"
+  umask 077
+  chmod 600 "$CLOUDSDK_CONFIG/client.json"
+  unset GOOGLE_APPLICATION_CREDENTIALS
+
+  uvx --with click --from google-auth-oauthlib google-oauthlib-tool \
+    --client-secrets "$CLOUDSDK_CONFIG/client.json" \
+    --scope "https://www.googleapis.com/auth/webmasters.readonly" \
+    --save \
+    --credentials "$CLOUDSDK_CONFIG/readonly.json"
+)
+```
+
+### Run a Search Console report
+
+On 30 December 2026, Google listed `sc-domain:sleeveprice.app` with `siteOwner` access. The query for 30 November through 27 December 2026 in Pacific time succeeded. Google returned no page and query rows. Search traffic for this period remains unknown.
+
+Run this block on demand. The dates cover 28 days and exclude the last three days to allow for reporting delays.
+
+```sh
+(
+  set -e
+  set -o pipefail
+  export CLOUDSDK_CONFIG="$HOME/.config/sleeve-price/search-console"
+  unset GOOGLE_APPLICATION_CREDENTIALS
+
+  token="$(
+    jq -e '. + {type: "authorized_user"}' "$CLOUDSDK_CONFIG/readonly.json" |
+      GOOGLE_APPLICATION_CREDENTIALS=/dev/stdin \
+        gcloud auth application-default print-access-token
+  )"
+  sites="$(
+    printf 'Authorization: Bearer %s\n' "$token" |
+      curl -qfsS --header @- \
+        "https://searchconsole.googleapis.com/webmasters/v3/sites"
+  )"
+  printf '%s\n' "$sites" | jq -e 'has("error") | not' >/dev/null
+  property="$(printf '%s\n' "$sites" | jq -er '
+    [.siteEntry[]?
+      | select(
+          .siteUrl == "sc-domain:sleeveprice.app" and
+          (.permissionLevel == "siteOwner" or
+           .permissionLevel == "siteFullUser" or
+           .permissionLevel == "siteRestrictedUser")
+        )
+      | [.siteUrl, .permissionLevel]]
+    | if length == 1 then .[0] | @tsv
+      else error("Search Console property was not found")
+      end
+  ')"
+  printf 'Search Console property: %s\n' "$property"
+
+  start_date="$(TZ=America/Los_Angeles date -v-30d +%F)"
+  end_date="$(TZ=America/Los_Angeles date -v-3d +%F)"
+  request="$(jq -cn \
+    --arg startDate "$start_date" \
+    --arg endDate "$end_date" \
+    '{startDate: $startDate, endDate: $endDate,
+      dimensions: ["page", "query"], dataState: "final"}')"
+  response="$(
+    printf 'Authorization: Bearer %s\n' "$token" |
+      curl -qfsS --header @- \
+        --header "Content-Type: application/json" \
+        --data "$request" \
+        --request POST \
+        "https://searchconsole.googleapis.com/webmasters/v3/sites/sc-domain%3Asleeveprice.app/searchAnalytics/query"
+  )"
+  printf '%s\n' "$response" | jq -e 'has("error") | not' >/dev/null
+  row_count="$(printf '%s\n' "$response" | jq -er '(.rows // []) | length')"
+  printf 'Pacific date range: %s through %s, rows: %s\n' \
+    "$start_date" "$end_date" "$row_count"
+  printf '%s\n' "$response" | jq -r '
+    (["page", "query", "clicks", "impressions", "ctr", "position"] | @tsv),
+    ((.rows // [])[]? |
+      [(.keys[0] // ""), (.keys[1] // ""), .clicks, .impressions, .ctr, .position] |
+      @tsv)
+  '
+  if [ "$row_count" -eq 0 ]; then
+    printf '%s\n' "Google returned no page and query rows for this range."
+  fi
+)
+```
+
+An omitted `rows` field or `rows: []` in a successful response means Google returned no page and query rows for this range. Record the printed dates, row count and named columns. A zero row count is not a zero visit count. Final results can lag beyond three days. The printed interval is the requested period.
 
 ## Measure visits and downloads
 
